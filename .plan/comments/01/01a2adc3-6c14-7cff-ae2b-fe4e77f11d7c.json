@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2adc3-6c14-7cff-ae2b-fe4e77f11d7c",
+  "ticketId": "01a2ad87-3eb6-745c-8eba-36ac05edffaf",
+  "body": "Both checklist model PLAN111 and stateful API PLAN112 completed; strict typing and inheritance/expansion/coverage regression verified.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T15:13:15.284Z"
+}

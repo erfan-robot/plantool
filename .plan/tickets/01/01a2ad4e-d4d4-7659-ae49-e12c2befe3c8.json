@@ -5,7 +5,7 @@
   "title": "Type planning schemas, fields, blueprints and checklists",
   "kind": "task",
   "description": "Split into small leaves as needed; use shared records and narrow validated unknown values, retain existing .plan behavior.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,11 +14,17 @@
   "acceptance": [
     {
       "text": "Schema/field/checklist/blueprint regression tests pass",
-      "met": false
+      "met": true
     }
   ],
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T13:05:54.382Z",
-  "updatedAt": "2026-12-25T13:05:54.382Z"
+  "updatedAt": "2026-12-25T15:13:15.777Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Canonical TypeScript schema, fields, blueprints and checklists completed via PLAN94, PLAN95, PLAN96 and its children. Next migration stage PLAN86.",
+    "verifiedBy": "135 total Deno tests passed, one optional model ignored; child acceptance and plan validate/check verified."
+  },
+  "completedAt": "2026-12-25T15:13:15.777Z"
 }

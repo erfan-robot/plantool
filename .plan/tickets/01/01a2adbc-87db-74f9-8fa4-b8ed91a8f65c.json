@@ -5,7 +5,7 @@
   "title": "Type checklist inheritance, coverage, expansion and project API",
   "kind": "task",
   "description": "Migrate remaining checklist resolution, suggestions, coverage, apply, answer, skip and project integration to TypeScript. Retain stored JSON and public API/CLI/MCP/UI behavior; split further if needed.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,29 @@
   "acceptance": [
     {
       "text": "Inheritance, expansion dependencies and coverage remain correct",
-      "met": false
+      "met": true
     },
     {
       "text": "Strict public contract and full regression suite pass",
-      "met": false
+      "met": true
     }
   ],
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T15:05:43.643Z",
-  "updatedAt": "2026-12-25T15:05:43.643Z"
+  "updatedAt": "2026-12-25T15:13:14.753Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Canonical strict checklists.ts stateful API, inheritance, coverage, expansion, decisions and project host types; legacy checklists.js forwards. Existing behavior and JSON retained. Regression includes child override precedence, cycles, dry-run no mutation and actual dependencies.",
+    "verifiedBy": "deno task check: 133 core + 2 Pages tests passed, one opt-in ignored; five focused checklist tests; strict positive and negative type checks; plan validate/check and Pages export.",
+    "changedFiles": [
+      "src/checklists.ts",
+      "src/checklists.js",
+      "src/index.d.ts",
+      "deno.json",
+      "deno-tests/checklist-api-check.ts",
+      "test/checklists.test.js"
+    ]
+  },
+  "completedAt": "2026-12-25T15:13:14.753Z"
 }
