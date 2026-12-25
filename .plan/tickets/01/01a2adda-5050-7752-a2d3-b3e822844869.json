@@ -5,7 +5,7 @@
   "title": "Type canonical ticket creation and mutation API",
   "kind": "task",
   "description": "Type ticket validation, lifecycle, parent graph helpers, idempotency, numbering and revision-safe mutation. Split further if needed; retain canonical persisted format and optimistic concurrency.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,28 @@
   "acceptance": [
     {
       "text": "Ticket, idempotency, keys, completion and hierarchy regressions pass",
-      "met": false
+      "met": true
     },
     {
       "text": "Unknown input validated and public contract strict",
-      "met": false
+      "met": true
     }
   ],
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T15:38:15.503Z",
-  "updatedAt": "2026-12-25T17:00:36.935Z"
+  "updatedAt": "2026-12-25T17:08:57.348Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Both children complete: PLAN-119 canonical ticket input validation and strict public input contracts; PLAN-120 canonical stateful TypeScript API and hierarchy helpers. All old workflow and API regressions passed.",
+    "verifiedBy": "Full Deno check passed 147 tests with one opt-in ignored; native plan validation and design checks.",
+    "changedFiles": [
+      "src/ticket-api.ts",
+      "src/ticket-model.ts",
+      "src/index.js",
+      "src/index.d.ts",
+      "src/planning-types.ts"
+    ]
+  },
+  "completedAt": "2026-12-25T17:08:57.348Z"
 }

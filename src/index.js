@@ -17,11 +17,12 @@ export { DEFAULT_COMPONENT_KINDS, normalizeSchema } from './design.js';
 
 import { DEFAULT_STATUSES, RELATION_TYPES } from './planning-types.ts';
 export { DEFAULT_STATUSES, RELATION_TYPES } from './planning-types.ts';
-import { PlanError, NotFoundError, ValidationError, CycleError, ConflictError, UnsupportedSchemaVersionError, StorageError, OpenWorkError } from './errors.ts';
+import { PlanError, NotFoundError, ValidationError, CycleError, ConflictError, UnsupportedSchemaVersionError, StorageError } from './errors.ts';
 export { PlanError, NotFoundError, ValidationError, CycleError, ConflictError, UnsupportedSchemaVersionError, StorageError, OpenWorkError } from './errors.ts';
-import { UUID_RE, KEY_RE, uuidv7, deriveKey, ticketKey, nowIso, validIsoDate, idPath, canonical, hash, stableJson, checkId, exists, assertSafePath } from './storage-primitives.ts';
+import { UUID_RE, KEY_RE, uuidv7, deriveKey, ticketKey, nowIso, validIsoDate, idPath, canonical, hash, checkId, exists, assertSafePath } from './storage-primitives.ts';
 export { uuidv7, deriveKey, ticketKey } from './storage-primitives.ts';
-import { assertTicketMutation, ticketInputValidator } from './ticket-model.ts';
+import { ticketInputValidator } from './ticket-model.ts';
+import { ticketApi, childIndex, descendants } from './ticket-api.ts';
 import { readJson, writeJson, cached, listJson, _store } from './record-storage.ts';
 export { _store } from './record-storage.ts';
 
@@ -34,7 +35,15 @@ export async function openProject(options = {}) {
   p.ticketKey = t => ticketKey(p, t);
   p.resolveTicket = ref => ticketRef(p, ref);
   p.keys = keysApi(p, withLock);
-  p.tickets = ticketApi(p); p.documents = documentApi(p); p.comments = commentApi(p); p.relations = relationApi(p);
+  p.tickets = ticketApi(p, {
+    validate: validateTicketInput,
+    lock: (id, fn) => withLock(p, id, fn),
+    template: kind => p.blueprints?.template?.(kind),
+    graph: () => workGraph(p),
+    readiness: readinessOf,
+    rollup: async id => (await buildTree(p,id))[0].rollup,
+    settle: ticket => p.decisions?.settle?.(ticket)
+  }); p.documents = documentApi(p); p.comments = commentApi(p); p.relations = relationApi(p);
   p.validate = () => validateProject(p);
   p.search = (query, options) => searchProject(p, query, options);
   p.searchPage = (query, options) => searchPage(p, query, options);
@@ -64,77 +73,13 @@ export async function openProject(options = {}) {
 
 const validateTicketInput = ticketInputValidator({ validateCodePlanShape, validatePlanningFields });
 
-function ticketApi(p) {
-  return {
-    async create(input) {
-      assertTicketMutation(input, 'create');
-      if (input?.parentId && !UUID_RE.test(input.parentId)) input = { ...input, parentId: await ticketRef(p, input.parentId) };
-      const statuses = p.config.statuses;
-      validateTicketInput(input, statuses, p.config);
-      const requestHash = input.requestKey ? hash(stableJson(Object.fromEntries(Object.entries(input).filter(([key]) => key !== 'requestKey')))) : undefined;
-      // A blueprint may carry a description template; a ticket created without a description starts with it.
-      if (!input.description && !input.origin) { const template = await p.blueprints?.template?.(input.kind ?? 'task'); if (template) input = { ...input, description: template }; }
-      const parentRec = input.parentId ? (await readJson(idPath(path.join(p.dir, 'tickets'), input.parentId))).value : null;
-      if (input.kind === 'option' && parentRec?.kind !== 'decision') throw new ValidationError('An option must be a child of a decision');
-      return withLock(p, 'ticket-number', async () => {
-      const tickets = await listJson(p, 'tickets');
-      if (input.requestKey) {
-        const existing = tickets.find(ticket => ticket.requestKey === input.requestKey);
-        if (existing) {
-          if (existing.requestHash !== requestHash) throw new ConflictError('This requestKey was already used with a different ticket payload', { id: existing.id });
-          return existing;
-        }
-      }
-      const number = tickets.reduce((m, x) => Math.max(m, Number.isInteger(x.number) ? x.number : 0), 0) + 1;
-      const date = nowIso(), kind = input.kind ?? 'task', status=input.status??(kind==='feature'&&statuses.includes('in_planning')?'in_planning':statuses[0]); const rec = { schemaVersion: 1, id: uuidv7(), number, title: input.title.trim(), kind, description: input.description ?? '', status, priority: input.priority ?? 'normal', labels: input.labels ?? [], properties: input.properties ?? {}, parentId: input.parentId ?? null, ...(input.requestKey ? { requestKey: input.requestKey, requestHash } : {}), ...(input.codePlan ? { codePlan: input.codePlan } : {}), ...(input.checklist ? { checklist: input.checklist } : {}), ...(input.origin ? { origin: input.origin } : {}), ...Object.fromEntries(['why','acceptance','todos','files','size','assumptions','evaluation','decision','option','createdBy','refs','outcome','repro','risks'].filter(k=>input[k]!==undefined&&k!=='requestKey'&&input[k]!==null&&input[k]!==''&&!(Array.isArray(input[k])&&!input[k].length)).map(k=>[k,input[k]])), ...(status === 'done' ? { completedAt: date } : {}), createdAt: date, updatedAt: date };
-      return writeJson(p, 'tickets', rec, { create: true });
-      });
-    },
-    async get(id) { return (await this.getVersioned(id)).ticket; },
-    async getVersioned(id) { id = await ticketRef(p, id); const file=idPath(path.join(p.dir,'tickets'),id);await assertSafePath(p.dir,file);const r = await readJson(file); return {ticket:r.value,revision:r.revision}; },
-    async list({ status, parentId, limit = 5000 } = {}) { const a = await listJson(p, 'tickets'); return a.filter(x => (!status || x.status === status) && (parentId === undefined || x.parentId === parentId)).sort(sortRecords).slice(0, limit); },
-    async update(id, patch, {expectedRevision, force = false} = {}) {
-      assertTicketMutation(patch, 'update');
-      id = await ticketRef(p, id); if (patch.parentId && !UUID_RE.test(patch.parentId)) patch = { ...patch, parentId: await ticketRef(p, patch.parentId) };
-      return withLock(p, `ticket-write-${id}`, async()=>{
-      const file = idPath(path.join(p.dir, 'tickets'), id); await assertSafePath(p.dir,file); const current = await readJson(file), rec = current.value;
-      if(expectedRevision&&expectedRevision!==current.revision)throw new ConflictError(`Record changed since it was read: ${id}`,{id});
-      const next = { ...rec, ...patch, id, number: rec.number, schemaVersion: 1, createdAt: rec.createdAt, updatedAt: nowIso() };
-      if (next.status === 'done' && rec.status !== 'done') { next.completedAt = next.updatedAt; delete next.completedAtSource; }
-      else if (next.status !== 'done') { delete next.completedAt; delete next.completedAtSource; }
-      else if (rec.completedAt !== undefined) next.completedAt = rec.completedAt;
-      else { next.completedAt=rec.updatedAt; next.completedAtSource='updatedAt'; }
-      validateTicketInput(next, p.config.statuses, p.config, true); if (next.parentId === id) throw new CycleError('A ticket cannot be its own parent');
-      if (next.parentId) await ensureCanParent(p, id, next.parentId);
-      if (next.status === 'done' && rec.status !== 'done' && !force) {
-        const g = await workGraph(p), openChildren = g.descendants(id).filter(x => x.status !== 'done' && x.status !== 'cancelled'), blockers = g.openBlockers(id);
-        if (openChildren.length || blockers.length) throw new OpenWorkError(`Ticket still has ${openChildren.length} open descendant(s) and ${blockers.length} open blocker(s); finish them first or use force`, { id, openChildren: openChildren.map(x => x.id), blockers: blockers.map(x => x.id) });
-      }
-      const written = await writeJson(p, 'tickets', next, { expectedRevision: current.revision });
-      if (next.status === 'done' && rec.status !== 'done') await p.decisions?.settle?.(next);
-      return written;
-      });
-    },
-    async move(id, parentId) { return this.update(id, { parentId: parentId ?? null }); },
-    async rollup(id) { const rows = await buildTree(p,id); return rows[0].rollup; },
-    async readiness(id) { id = await ticketRef(p, id);const g=await workGraph(p),ticket=g.byId.get(id),result=readinessOf(g,ticket),incoming=g.explicitEdges.filter(r=>r.targetId===id);return {ready:result.ready,blockers:incoming.map(r=>({relationshipId:r.id,ticket:g.byId.get(r.sourceId)??null})),reasons:result.reasons}; }
-  };
-}
 const isFinished = t => t?.status==='done' || t?.status==='cancelled';
-function descendants(all, id) { const map = childIndex(all), out = [], stack = [...(map.get(id) ?? [])].reverse(); while(stack.length) { const cur=stack.pop(); out.push(cur); const c=map.get(cur.id)??[]; for(let i=c.length-1;i>=0;i--) stack.push(c[i]); } return out; }
-function childIndex(all) { const m=new Map(); for(const t of all) { if(!m.has(t.parentId)) m.set(t.parentId,[]); m.get(t.parentId).push(t); } for(const v of m.values()) v.sort(sortRecords); return m; }
-async function ensureCanParent(p, id, parentId) {
-  const all=await listJson(p,'tickets'), map=new Map(all.map(x=>[x.id,x]));
-  if(!map.has(parentId)) throw new NotFoundError(`Parent ticket not found: ${parentId}`);
-  let cur=parentId; const seen=new Set();
-  while(cur) { if(cur===id) throw new CycleError('Move would create a parent cycle',{id,parentId}); if(seen.has(cur)) throw new CycleError('Existing parent cycle detected',{id:cur}); seen.add(cur); cur=map.get(cur)?.parentId??null; }
-}
 /** Preorder tree rows with derived rollups. fields:'row' returns a lightweight projection for navigation; withTotal returns {items,total}. */
 export async function buildTree(p, id = null, { maxDepth = Infinity, limit = 5000, offset = 0, fields = 'full', withTotal = false } = {}) {
   const all=await listJson(p,'tickets'), idx=childIndex(all), roots=id?[await p.tickets.get(id)]:idx.get(null)??[];
-  const ordered=[], stack=[];
+  const ordered=[], stack=[], seen=new Set();
   for(let i=roots.length-1;i>=0;i--) stack.push({ticket:roots[i],depth:0});
-  while(stack.length) { const item=stack.pop(); ordered.push(item); const cs=idx.get(item.ticket.id)??[]; for(let i=cs.length-1;i>=0;i--) stack.push({ticket:cs[i],depth:item.depth+1}); }
+  while(stack.length) { const item=stack.pop(); if(seen.has(item.ticket.id))throw new CycleError('Existing parent cycle detected',{id:item.ticket.id});seen.add(item.ticket.id); ordered.push(item); const cs=idx.get(item.ticket.id)??[]; for(let i=cs.length-1;i>=0;i--) stack.push({ticket:cs[i],depth:item.depth+1}); }
   const rel=await listJson(p,'relationships'), stats=new Map(), rollups=new Map(), byId=new Map(all.map(x=>[x.id,x]));
   const openBlocked=new Set(rel.filter(r=>r.type==='blocks'&&!isFinished(byId.get(r.sourceId))).map(r=>r.targetId));
   for(let i=ordered.length-1;i>=0;i--) {
