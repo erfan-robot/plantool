@@ -5,7 +5,7 @@
   "title": "Type documents, comments, relationships and project validation APIs",
   "kind": "task",
   "description": "Migrate remaining canonical document, comment and relationship storage APIs plus validateProject checks incrementally; preserve Markdown headers, graph cycle detection, references and record revisions.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -24,5 +24,11 @@
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T15:38:15.803Z",
-  "updatedAt": "2026-12-25T17:13:17.675Z"
+  "updatedAt": "2026-12-25T18:31:38.008Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Documents, comments, relationships and read-only project diagnostics migrated through PLAN-121, PLAN-122 and PLAN-123.",
+    "verifiedBy": "All three child tickets done, deno task check passed"
+  },
+  "completedAt": "2026-12-25T18:31:38.008Z"
 }
