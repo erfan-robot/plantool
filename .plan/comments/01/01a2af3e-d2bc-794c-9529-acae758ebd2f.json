@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2af3e-d2bc-794c-9529-acae758ebd2f",
+  "ticketId": "01a2af06-e581-7f40-bc59-b6778f5ccc24",
+  "body": "Strict TypeScript graph projections behind narrow loaders; preserve dependency snapshot bytes, provider stages, scope, caps and stable relation layers. Malformed envelopes and missing UUID roots return explicit errors.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T22:07:39.709Z"
+}

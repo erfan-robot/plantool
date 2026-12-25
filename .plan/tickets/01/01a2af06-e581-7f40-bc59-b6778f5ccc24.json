@@ -5,7 +5,7 @@
   "title": "Type dependency and relation graph projections",
   "kind": "task",
   "description": "Migrate dependency snapshot and bounded edge/node projection, relation graph layers and deterministic sorting with typed narrow graph hosts. Preserve explicit/provider grouping, endpoints and stale snapshots.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,30 @@
   "acceptance": [
     {
       "text": "Graph results compile strictly",
-      "met": false
+      "met": true
     },
     {
       "text": "Existing scope/cap/snapshot/layer tests pass",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T21:06:34.497Z",
-  "updatedAt": "2026-12-25T21:06:34.497Z"
+  "updatedAt": "2026-12-25T22:07:39.653Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Strict TypeScript graph projections behind narrow loaders; preserve dependency snapshot bytes, provider stages, scope, caps and stable relation layers. Malformed envelopes and missing UUID roots return explicit errors.",
+    "verifiedBy": "deno task check: 167 core tests + 2 Pages tests passed, one opt-in ignored; dependency and relation compatibility, snapshot byte regression, malformed input, legacy cycles and dangling relations",
+    "changedFiles": [
+      "src/graph-projections.ts",
+      "src/roadmap-deps.js",
+      "src/relation-graph.js",
+      "deno.json",
+      "deno-tests/graph-projections-check.ts",
+      "test/roadmap-deps.test.js",
+      "test/relation-graph.test.js"
+    ]
+  },
+  "completedAt": "2026-12-25T22:07:39.653Z"
 }

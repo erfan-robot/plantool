@@ -158,3 +158,28 @@ test('CLI, project API and HTTP return the same data', async t => {
   assert.deepEqual(await response.json(), api);
   assert.equal((await fetch(`${app.url}/api/roadmap/graph?limit=0`)).status, 400);
 });
+
+test('graph validates envelopes and missing UUIDs, tolerates legacy cycles and dangling relations', async t => {
+  const {p}=await project(t);
+  const {uuidv7}=await import('../src/index.js');
+  const {relationGraphFrom}=await import('../src/graph-projections.ts');
+  for(const options of [null, [], 12, 'not options']) await assert.rejects(()=>p.relationGraph(options),{code:'VALIDATION'});
+  await assert.rejects(()=>p.relationGraph({root:uuidv7()}),{code:'NOT_FOUND'});
+  const a=await p.tickets.create({title:'A'});
+  const b=await p.tickets.create({title:'B'});
+  const c=await p.tickets.create({title:'C'});
+  const edge=(sourceId,targetId)=>({sourceId,targetId,type:'blocks'});
+  const relations=[edge(a.id,b.id),edge(b.id,a.id),edge(c.id,a.id),edge(a.id,uuidv7())];
+  const host={tickets:()=>Promise.resolve([a,b,c]),relations:()=>Promise.resolve(relations),resolveTicket:ref=>Promise.resolve(ref),ticketKey:t=>p.ticketKey(t)};
+  const result=await relationGraphFrom(host);
+  assert.equal(result.totalNodes,3);
+  assert.equal(result.edges.length,3);
+  assert.equal(byKey(result,c.id).layer,0);
+  assert.equal(byKey(result,a.id).layer,1);
+  assert.equal(byKey(result,b.id).layer,0);
+  relations.reverse();
+  assert.deepEqual(await relationGraphFrom(host),result);
+  const limited=await relationGraphFrom(host,{limit:1});
+  assert.equal(limited.nodes.length,1);
+  assert.equal(limited.edges.length,0);
+});

@@ -5,7 +5,7 @@
   "title": "Type canonical Next ranking and graph projections",
   "kind": "task",
   "description": "Migrate Next ranking, dependency projection, relation graph layers and snapshot contracts; preserve public committed-only ranking and deterministic ordering. Split if needed.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -24,5 +24,11 @@
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T20:50:58.343Z",
-  "updatedAt": "2026-12-25T21:06:34.030Z"
+  "updatedAt": "2026-12-25T22:07:40.023Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Both PLAN132 and PLAN133 verified; canonical next ranker and typed graph projections complete.",
+    "verifiedBy": "strict Deno typecheck, 169 tests across core and Pages; CLI/API/HTTP parity and public claim privacy tests"
+  },
+  "completedAt": "2026-12-25T22:07:40.023Z"
 }
