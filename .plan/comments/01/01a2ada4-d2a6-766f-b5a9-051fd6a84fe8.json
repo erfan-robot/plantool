@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ada4-d2a6-766f-b5a9-051fd6a84fe8",
+  "ticketId": "01a2ad87-3db0-7333-b1ce-615712b2fb8b",
+  "body": "Canonical strict TypeScript for blueprint definitions, validation and API. Public typed blueprint contracts retain JS compatibility, existing project JSON, template and CLI/MCP/UI behavior. Regression covers malformed blueprint metadata and own-property lookup for custom fields, including constructor.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T14:39:49.926Z"
+}

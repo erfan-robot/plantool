@@ -217,14 +217,16 @@ function checkValue(def: FieldDefinition, v: unknown, where: string): void {
  * and reported as warnings so that kinds can change without data loss. */
 export function validateFields(t: FieldRecord, config: FieldConfig = {}): void {
   for (const def of FIELD_DEFS) {
-    const v = t[def.name];
+    const v = Object.hasOwn(t, def.name) ? t[def.name] : undefined;
     if (v !== undefined && v !== null && !def.internal) {
       checkValue(def, v, def.name);
     }
   }
   const properties = isRecord(t.properties) ? t.properties : {};
   for (const def of customFields(config)) {
-    const v = properties[def.name];
+    const v = Object.hasOwn(properties, def.name)
+      ? properties[def.name]
+      : undefined;
     if (v !== undefined && v !== null) {
       checkValue(def, v, `properties.${def.name}`);
     }
@@ -292,13 +294,17 @@ export function fieldWarnings(
   const kind = isText(t.kind) ? t.kind : "task", out: string[] = [];
   for (const def of FIELD_DEFS) {
     if (
-      t[def.name] !== undefined && t[def.name] !== null &&
+      Object.hasOwn(t, def.name) && t[def.name] !== undefined &&
+      t[def.name] !== null &&
       !def.kinds.includes(kind)
     ) out.push(def.name);
   }
   const props = isRecord(t.properties) ? t.properties : {};
   for (const def of customFields(config)) {
-    if (props[def.name] !== undefined && !def.kinds.includes(kind)) {
+    if (
+      Object.hasOwn(props, def.name) && props[def.name] !== undefined &&
+      !def.kinds.includes(kind)
+    ) {
       out.push(`properties.${def.name}`);
     }
   }
