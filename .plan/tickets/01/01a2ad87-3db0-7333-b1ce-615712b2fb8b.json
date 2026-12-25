@@ -5,7 +5,7 @@
   "title": "Type blueprint definitions and project blueprint validation",
   "kind": "task",
   "description": "Migrate blueprint field expectations/templates and validation against new field definitions. Preserve existing project config and CLI/MCP/UI behavior.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,11 +14,26 @@
   "acceptance": [
     {
       "text": "Blueprint regression and metadata validation pass",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T14:07:31.248Z",
-  "updatedAt": "2026-12-25T14:07:31.248Z"
+  "updatedAt": "2026-12-25T14:39:49.882Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Canonical strict TypeScript for blueprint definitions, validation and API. Public typed blueprint contracts retain JS compatibility, existing project JSON, template and CLI/MCP/UI behavior. Regression covers malformed blueprint metadata and own-property lookup for custom fields, including constructor.",
+    "verifiedBy": "deno task check: 131 core tests and one Pages test passed, one opt-in ignored; five focused blueprint/field tests pass; strict positive and negative type checks; plan validate/check and Pages export.",
+    "changedFiles": [
+      "src/blueprints.ts",
+      "src/blueprints.js",
+      "src/fields.ts",
+      "src/index.d.ts",
+      "deno.json",
+      "deno-tests/blueprints-check.ts",
+      "test/blueprints.test.js"
+    ]
+  },
+  "completedAt": "2026-12-25T14:39:49.882Z"
 }

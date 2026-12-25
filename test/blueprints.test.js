@@ -87,3 +87,29 @@ test('blueprints are changed through the API: sections, a new project field, tem
   assert.equal((await p.blueprints.describe('bug')).source, 'built-in'); assert.equal(p.config.fields.length, 1);
   await assert.rejects(p.blueprints.save('story', {}), { code: 'VALIDATION' });
 });
+
+test('typed blueprint boundary rejects malformed project metadata, preserves valid templates and checks own custom fields', async t => {
+  const p = await project(t);
+  const { file } = await p.blueprints.init('bug');
+  const abs = path.join(p.root, file);
+  for (const invalid of [
+    { kind: 'bug', title: 42, expects: [] },
+    { kind: 'bug', description: [], expects: [] },
+    { kind: 'bug', expects: [{ field: 'description', optional: 'false' }] },
+    { kind: 'bug', expects: [{ field: 'description', when: 'always' }] },
+    { kind: 'bug', expects: [null] },
+    { kind: 'bug', expects: [{ field: 'description' }, { field: 'description' }] }
+  ]) {
+    await fs.writeFile(abs, JSON.stringify(invalid));
+    await assert.rejects(p.blueprints.list(), { code: 'VALIDATION' });
+  }
+  await fs.writeFile(abs, JSON.stringify({ kind: 'bug', title: 'Bug', expects: [{ field: 'description' }] }));
+  await p.blueprints.expect('bug', 'constructor', { type: 'text' });
+  const ticket = await p.tickets.create({ title: 'Bug', kind: 'bug', description: 'Reported' });
+  let expected = await p.blueprints.expected(ticket.id);
+  assert.ok(expected.missing.includes('constructor'));
+  assert.equal(expected.items.find(i => i.field === 'constructor').flag, '--set constructor=VALUE');
+  await p.tickets.update(ticket.id, { properties: { constructor: 'explicit' } });
+  expected = await p.blueprints.expected(ticket.id);
+  assert.ok(!expected.missing.includes('constructor'));
+});
