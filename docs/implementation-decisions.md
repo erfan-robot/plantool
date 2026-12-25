@@ -2,6 +2,13 @@
 
 This file records material choices made while implementing the first usable release against the merged planning contract.
 
+## Deno migration baseline (2026-12-25)
+
+- Keep Plantool's canonical records, CLI/MCP and optional semantic capability stable while introducing Deno-only offline tasks and strict TypeScript in bounded leaves. New Deno CI complements existing Node CI until release parity; pinned published installations remain unchanged.
+- Prefer Deno built-ins and no mandatory third-party runtime packages. Deno and Git are explicit prerequisites; optional embedding integration remains separate.
+- SQLite's derived cache may be quarantined only for a confirmed corruption diagnostic or schema mismatch. Deno 2.9's Node-compatible SQLite error has no numeric error code, so allow its two exact canonical corruption diagnostics; all other errors propagate.
+- See [the baseline and dependency inventory](evolution/DENO-BASELINE.md) and PLAN-82/83.
+
 ## Ticket editing, search and checks (2026-11-26)
 
 - The ticket list filter matches title, visible ticket key and UUID, including loaded descendants. Exact key and UUID-prefix searches also work in global keyword search.

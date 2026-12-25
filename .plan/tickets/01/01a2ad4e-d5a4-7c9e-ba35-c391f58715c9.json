@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ad4e-d5a4-7c9e-ba35-c391f58715c9",
+  "number": 86,
+  "title": "Type canonical storage, ticket and decision APIs",
+  "kind": "task",
+  "description": "Extract typed storage/record APIs from index.js, split before implementation. Preserve atomic writes, revision tokens, symlink protections and record compatibility.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad4e-d22a-72f0-b3f2-5db3aa9c4d48",
+  "why": "Make core persistence maintainable without a second implementation.",
+  "acceptance": [
+    {
+      "text": "Canonical data and ticket lifecycle regression tests pass",
+      "met": false
+    },
+    {
+      "text": "No unchecked runtime source at completion",
+      "met": false
+    }
+  ],
+  "size": "l",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T13:05:54.596Z",
+  "updatedAt": "2026-12-25T13:05:54.596Z"
+}

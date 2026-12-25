@@ -1,3 +1,4 @@
+import { isRepairableCacheError } from '../src/sqlite-errors.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -115,4 +116,20 @@ test('with an index the create hint embeds only the new ticket and reuses the st
   const withIndex = await relatedByEmbedding(p, { title: 'Trade offer flow' }, tickets, { embedder: counting, minStrength: -Infinity });
   assert.equal(calls.pop(), 1, 'with an index only the new ticket is embedded');
   assert.equal(withIndex.length, withoutIndex.length);
+});
+
+test('repair classification accepts only schema mismatch or explicit SQLite corruption', () => {
+  for (const error of [
+    { code: 'SCHEMA' }, { errcode: 11 }, { errcode: 26 },
+    { code: 'ERR_SQLITE_ERROR', message: 'file is not a database' },
+    { code: 'ERR_SQLITE_ERROR', message: 'database disk image is malformed' },
+  ]) assert.equal(isRepairableCacheError(error), true);
+  for (const error of [
+    null, undefined, 'file is not a database', new Error('file is not a database'),
+    { code: 'ERR_SQLITE_ERROR', message: 'database is locked' },
+    { code: 'ERR_SQLITE_ERROR', message: 'attempt to write a readonly database' },
+    { code: 'ERR_SQLITE_ERROR', message: 'file is not a database', errcode: 5 },
+    { code: 'EACCES', message: 'file is not a database' },
+    { errcode: 10 }, { errcode: 14 },
+  ]) assert.equal(isRepairableCacheError(error), false);
 });

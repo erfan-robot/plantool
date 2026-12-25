@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ad4e-d4d4-7659-ae49-e12c2befe3c8",
+  "number": 85,
+  "title": "Type planning schemas, fields, blueprints and checklists",
+  "kind": "task",
+  "description": "Split into small leaves as needed; use shared records and narrow validated unknown values, retain existing .plan behavior.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad4e-d22a-72f0-b3f2-5db3aa9c4d48",
+  "why": "Provide typed contracts for planning core.",
+  "acceptance": [
+    {
+      "text": "Schema/field/checklist/blueprint regression tests pass",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T13:05:54.382Z",
+  "updatedAt": "2026-12-25T13:05:54.382Z"
+}

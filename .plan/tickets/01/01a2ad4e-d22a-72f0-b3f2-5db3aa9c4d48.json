@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ad4e-d22a-72f0-b3f2-5db3aa9c4d48",
+  "number": 82,
+  "title": "Migrate Plantool to dependency-free Deno and strict TypeScript",
+  "kind": "feature",
+  "description": "Owner-prioritized E01/E02: Deno and Git only for offline core, strict TypeScript source incrementally, preserve CLI/MCP/.plan compatibility. Optional semantic model integrations remain separately installable.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": null,
+  "why": "Reduce runtime setup, improve agent readability, avoid npm or Node CLI in the owner's workflow.",
+  "acceptance": [
+    {
+      "text": "Deno-native core works offline with no mandatory package downloads",
+      "met": false
+    },
+    {
+      "text": "All first-party runtime source is strict TypeScript",
+      "met": false
+    },
+    {
+      "text": "Existing CLI/MCP, data, server and regression suites pass",
+      "met": false
+    },
+    {
+      "text": "Optional semantic/model integrations retain explicit capabilities and safe fallback",
+      "met": false
+    }
+  ],
+  "size": "xl",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T13:05:53.705Z",
+  "updatedAt": "2026-12-25T13:05:55.419Z"
+}

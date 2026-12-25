@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ad52-1184-7d16-8f29-c79d1e9e1b40",
+  "ticketId": "01a2ad4e-d2f3-78d2-801e-e2b54a06745e",
+  "body": "Deno 2.9.10 offline baseline, isolated Deno tasks/CI, strict typed SQLite error classification and safe cache repair. Native PLAN-82 with dependency-ordered migration tickets 84–89 is tracked. Locally verified; independent PR CI and owner merge remain separate gates.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T13:09:26.532Z"
+}

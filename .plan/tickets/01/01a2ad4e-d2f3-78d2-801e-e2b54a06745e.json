@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ad4e-d2f3-78d2-801e-e2b54a06745e",
+  "number": 83,
+  "title": "Establish Deno baseline and preserve SQLite repair parity",
+  "kind": "task",
+  "description": "E01/E02a: run existing suite under pinned Deno with no packages, record compatibility inventory, handle Deno SQLite corruption diagnostic without broadening cache deletion, provide Deno tasks and parallel Deno CI while retaining existing Node CI.",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad4e-d22a-72f0-b3f2-5db3aa9c4d48",
+  "why": "Make the migration measurable and keep current behavior working before renaming runtime source.",
+  "acceptance": [
+    {
+      "text": "Full existing Deno suite passes with only opt-in real model test skipped",
+      "met": true
+    },
+    {
+      "text": "Deno CLI and MCP/HTTP fixtures work without npm or Node CLI",
+      "met": true
+    },
+    {
+      "text": "SQLite quarantine only for confirmed corruption or schema mismatch",
+      "met": true
+    },
+    {
+      "text": "Deno task test and CI run without installing dependencies",
+      "met": true
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "refs": [
+    "src/semantic.js",
+    "test/semantic.test.js",
+    ".github/workflows/ci.yml",
+    "README.md"
+  ],
+  "createdAt": "2026-12-25T13:05:53.907Z",
+  "updatedAt": "2026-12-25T13:09:26.490Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Deno 2.9.10 offline baseline, isolated Deno tasks/CI, strict typed SQLite error classification and safe cache repair. Native PLAN-82 with dependency-ordered migration tickets 84–89 is tracked. Locally verified; independent PR CI and owner merge remain separate gates.",
+    "verifiedBy": "deno task check: 126 pass, 0 fail, 1 opt-in real-model ignored (27s). Actual deno task plan --version/validate and MCP stdio 21 tools; real serve UI/API HTTP200. No npm/Node CLI or node_modules. Deno strict check; cache repair and non-repair assertions.",
+    "changedFiles": [
+      "deno.json",
+      "tools/test.ts",
+      "src/sqlite-errors.ts",
+      "src/semantic.js",
+      "test/semantic.test.js",
+      "test/roadmap-surfaces.test.js",
+      ".github/workflows/ci.yml",
+      "README.md",
+      "docs/evolution/DENO-BASELINE.md",
+      "docs/implementation-decisions.md"
+    ]
+  },
+  "completedAt": "2026-12-25T13:09:26.490Z"
+}

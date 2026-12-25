@@ -47,8 +47,8 @@ test('timeline and enriched tree CLI expose the same paginated rows as the publi
 test('roadmap HTTP routes preserve parity, project scoping, filters and stale-page errors', async t => {
   const {cwd,p,first,waiting,blocker}=await fixture(t);
   const app=await serve({cwd,port:0});
-  t.after(()=>new Promise(resolve=>app.server.close(resolve)));
-  const get=async route=>{const res=await fetch(app.url+route);return {status:res.status,body:await res.json()};};
+  t.after(()=>new Promise(resolve=>{app.server.close(resolve);app.server.closeAllConnections?.();}));
+  const get=async route=>{const res=await fetch(app.url+route,{signal:AbortSignal.timeout(10000),headers:{connection:'close'}});return {status:res.status,body:await res.json()};};
   const route='/api/roadmap/timeline?limit=1&order=desc';
   const page=await get(route);assert.equal(page.status,200);
   assert.deepEqual(page.body,await p.timeline({limit:1,order:'desc'}));

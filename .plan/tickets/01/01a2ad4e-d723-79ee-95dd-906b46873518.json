@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ad4e-d723-79ee-95dd-906b46873518",
+  "number": 88,
+  "title": "Type CLI, MCP, local HTTP/UI and Deno platform adapters",
+  "kind": "task",
+  "description": "Split actual entrypoints and native filesystem/HTTP/subprocess adapters into small leaves; preserve CLI flags, MCP tools, CSRF/Host validation and UI behavior.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad4e-d22a-72f0-b3f2-5db3aa9c4d48",
+  "why": "Finish typed Deno-first interface and test all user entrypoints.",
+  "acceptance": [
+    {
+      "text": "CLI/MCP/local server contract and UI tests pass under Deno",
+      "met": false
+    }
+  ],
+  "size": "l",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T13:05:54.978Z",
+  "updatedAt": "2026-12-25T13:05:54.978Z"
+}
