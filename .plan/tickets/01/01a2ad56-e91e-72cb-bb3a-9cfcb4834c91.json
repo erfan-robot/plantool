@@ -5,7 +5,7 @@
   "title": "Publish read-only Plantool roadmap on GitHub Pages",
   "kind": "feature",
   "description": "E03/E04, owner request: publish a static public dashboard of this repository, with hierarchy, status, readiness, blockers, and exact build revision. No backend, editing, raw ticket records or private fields.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -18,15 +18,21 @@
     },
     {
       "text": "Automatic Pages deployment after main pushes",
-      "met": false
+      "met": true
     },
     {
       "text": "Published page reports source revision and build time",
-      "met": false
+      "met": true
     }
   ],
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T13:14:43.870Z",
-  "updatedAt": "2026-12-25T13:17:32.431Z"
+  "updatedAt": "2026-12-25T14:14:50.583Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Read-only Plantool roadmap is publicly live and automatically updated. PLAN91 and PLAN92 verified complete; local CLI/MCP/UI remain editable, public snapshot published from committed JSON only.",
+    "verifiedBy": "Pages main deploy 51797864437 success, live exact revision 7082a89c3fa3be0ea1ecbdae09a2d45b3abe2a13, 93 public summaries and verified 404 raw records."
+  },
+  "completedAt": "2026-12-25T14:14:50.583Z"
 }
