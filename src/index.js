@@ -23,6 +23,7 @@ export { uuidv7, deriveKey, ticketKey } from './storage-primitives.ts';
 import { ticketInputValidator } from './ticket-model.ts';
 import { ticketApi, childIndex, descendants } from './ticket-api.ts';
 import { documentApi } from './document-api.ts';
+import { commentApi, relationApi, blockingCycleNodes } from './comment-relation-api.ts';
 import { readJson, writeJson, listJson, _store } from './record-storage.ts';
 export { _store } from './record-storage.ts';
 
@@ -43,7 +44,7 @@ export async function openProject(options = {}) {
     readiness: readinessOf,
     rollup: async id => (await buildTree(p,id))[0].rollup,
     settle: ticket => p.decisions?.settle?.(ticket)
-  }); p.documents = documentApi(p, (id, fn) => withLock(p, id, fn)); p.comments = commentApi(p); p.relations = relationApi(p);
+  }); p.documents = documentApi(p, (id, fn) => withLock(p, id, fn)); p.comments = commentApi(p, id => p.tickets.get(id)); p.relations = relationApi(p, (id, fn) => withLock(p, id, fn));
   p.validate = () => validateProject(p);
   p.search = (query, options) => searchProject(p, query, options);
   p.searchPage = (query, options) => searchPage(p, query, options);
@@ -216,28 +217,6 @@ async function roadmapStructure(p, id = null, options = {}) {
   if(snapshot&&snapshot!==graphToken)throw new PlanError('Roadmap changed since the first page; restart from the first page','STALE_ROADMAP',{snapshot:graphToken});
   const pageRows=output.slice(offset,offset+limit);
   return {items:pageRows,total:output.length,offset,limit,nextOffset:offset+pageRows.length<output.length?offset+pageRows.length:null,snapshot:graphToken};
-}
-
-function commentApi(p) { return {
-  async add(ticketId,input) { ticketId=await ticketRef(p,ticketId); await p.tickets.get(ticketId); if(!input.body?.trim()) throw new ValidationError('Comment body is required'); const rec={schemaVersion:1,id:uuidv7(),ticketId,body:input.body,author:input.author??'local',createdAt:nowIso()}; return writeJson(p,'comments',rec,{create:true}); },
-  async list(ticketId) { const a=await listJson(p,'comments'); return a.filter(x=>!ticketId||x.ticketId===ticketId).sort(sortRecords); }
-}; }
-function relationApi(p) { return {
-  async add(sourceId,targetId,type) { sourceId=await ticketRef(p,sourceId);targetId=await ticketRef(p,targetId);if(sourceId===targetId)throw new ValidationError('Relationship endpoints must differ');if(!RELATION_TYPES.includes(type))throw new ValidationError(`Unknown relationship type: ${type}`);const tickets=await listJson(p,'tickets');if(!tickets.some(x=>x.id===sourceId)||!tickets.some(x=>x.id===targetId))throw new NotFoundError('Relationship endpoint not found');return withLock(p,'relationships',async()=>{const records=await listJson(p,'relationships');const same=records.find(x=>x.sourceId===sourceId&&x.targetId===targetId&&x.type===type);if(same)throw new PlanError('This relationship already exists','DUPLICATE_RELATION',{relationshipId:same.id});if(type==='blocks'&&wouldBlockCycle(records,sourceId,targetId))throw new CycleError('Blocking relationship would create a dependency cycle');const r={schemaVersion:1,id:uuidv7(),sourceId,targetId,type,createdAt:nowIso()};return writeJson(p,'relationships',r,{create:true});}); },
-  async list(id) { if(id&&!UUID_RE.test(id))id=await ticketRef(p,id); const a=await listJson(p,'relationships'); return a.filter(x=>!id||x.sourceId===id||x.targetId===id).sort(sortRecords); },
-  async remove(id) { checkId(id);const f=idPath(path.join(p.dir,'relationships'),id);await assertSafePath(p.dir,f);try{await fs.rm(f);}catch(e){if(e.code==='ENOENT')throw new NotFoundError(`Relationship not found: ${id}`);throw e;} }
-}; }
-function wouldBlockCycle(rs,source,target){const adj=new Map();for(const r of rs.filter(x=>x.type==='blocks')){if(!adj.has(r.sourceId))adj.set(r.sourceId,[]);adj.get(r.sourceId).push(r.targetId);}const stack=[target],seen=new Set();while(stack.length){const n=stack.pop();if(n===source)return true;if(seen.has(n))continue;seen.add(n);stack.push(...(adj.get(n)??[]));}return false;}
-function blockingCycleNodes(relations){
-  const adj=new Map();for(const r of relations.filter(x=>x.type==='blocks')){if(!adj.has(r.sourceId))adj.set(r.sourceId,[]);adj.get(r.sourceId).push(r.targetId);}
-  const color=new Map(),cyclic=new Set();
-  for(const start of adj.keys()){
-    if(color.get(start))continue;const stack=[{id:start,index:0}];color.set(start,1);
-    while(stack.length){const frame=stack.at(-1),edges=adj.get(frame.id)??[];if(frame.index>=edges.length){color.set(frame.id,2);stack.pop();continue;}
-      const next=edges[frame.index++],state=color.get(next)??0;if(state===1){cyclic.add(frame.id);cyclic.add(next);}else if(state===0){color.set(next,1);stack.push({id:next,index:0});}
-    }
-  }
-  return cyclic;
 }
 
 export async function validateProject(p) {

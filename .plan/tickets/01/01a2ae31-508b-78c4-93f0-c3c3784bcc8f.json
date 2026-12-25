@@ -5,7 +5,7 @@
   "title": "Type comments and relationship storage APIs",
   "kind": "task",
   "description": "Introduce typed comments and relationship record boundaries, keep relation cycle checks and locking; preserve record format and legacy references.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,29 @@
   "acceptance": [
     {
       "text": "Comment and relationship APIs pass strict type checking",
-      "met": false
+      "met": true
     },
     {
       "text": "Existing duplicate, endpoint and cycle regressions pass",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T17:13:17.195Z",
-  "updatedAt": "2026-12-25T17:13:17.195Z"
+  "updatedAt": "2026-12-25T18:08:13.801Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Canonical typed comment and relationship APIs with record decoding, key-based comment lookup, dangling legacy records retained, and one shared checkout lock for duplicate/cycle checks and removal. Iterative graph checks preserve old semantics.",
+    "verifiedBy": "deno task check: 151 core and 2 Pages tests passed, one opt-in ignored; 3 new focused regression tests including concurrent inverse/duplicate edges and 10000-edge cycle traversal.",
+    "changedFiles": [
+      "src/comment-relation-api.ts",
+      "src/index.js",
+      "src/index.d.ts",
+      "deno.json",
+      "deno-tests/comment-relation-api-check.ts",
+      "test/comment-relation-api.test.js"
+    ]
+  },
+  "completedAt": "2026-12-25T18:08:13.801Z"
 }

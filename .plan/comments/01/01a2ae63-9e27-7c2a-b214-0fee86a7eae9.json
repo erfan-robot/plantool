@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ae63-9e27-7c2a-b214-0fee86a7eae9",
+  "ticketId": "01a2ae31-508b-78c4-93f0-c3c3784bcc8f",
+  "body": "Canonical typed comment and relationship APIs with record decoding, key-based comment lookup, dangling legacy records retained, and one shared checkout lock for duplicate/cycle checks and removal. Iterative graph checks preserve old semantics.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T18:08:13.863Z"
+}
