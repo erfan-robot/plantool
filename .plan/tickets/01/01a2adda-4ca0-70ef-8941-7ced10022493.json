@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2adda-4ca0-70ef-8941-7ced10022493",
+  "number": 113,
+  "title": "Extract typed errors, IDs and canonical storage primitives",
+  "kind": "task",
+  "description": "Canonical strict TypeScript for runtime error classes, UUIDv7, project keys, timestamps, deterministic JSON/hashes and safe filesystem path helpers. Preserve public identities, persisted byte/revision behavior and existing validation.",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad4e-d5a4-7c9e-ba35-c391f58715c9",
+  "why": "Create small stable boundaries before migrating record and project storage.",
+  "acceptance": [
+    {
+      "text": "Error subclasses preserve codes and identity",
+      "met": true
+    },
+    {
+      "text": "Canonical bytes, digest and ID behavior unchanged for valid inputs",
+      "met": true
+    },
+    {
+      "text": "Storage path and UUID validation regression tests pass",
+      "met": true
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T15:38:14.559Z",
+  "updatedAt": "2026-12-25T15:40:05.943Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Canonical strict errors.ts and storage-primitives.ts. Legacy index.js and index.d.ts preserve runtime error class identity and public UUID/key exports; Web Crypto randomness keeps UUID layout, sync SHA-256/path helpers preserve persisted bytes and snapshot tokens. PLAN86 split into PLAN113–118; next record IO/cache.",
+    "verifiedBy": "deno task check: 135 core +2 Pages tests passed,1 opt-in ignored; two focused primitives tests, strict positive/negative type checks, canonical byte/digest, UUID timestamp, symlink/traversal, full regression suite; plan validate/check.",
+    "changedFiles": [
+      "src/errors.ts",
+      "src/storage-primitives.ts",
+      "src/index.js",
+      "src/index.d.ts",
+      "deno.json",
+      "deno-tests/storage-primitives-check.ts",
+      "test/storage-primitives.test.js"
+    ]
+  },
+  "completedAt": "2026-12-25T15:40:05.943Z"
+}

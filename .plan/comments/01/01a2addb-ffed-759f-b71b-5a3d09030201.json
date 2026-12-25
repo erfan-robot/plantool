@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2addb-ffed-759f-b71b-5a3d09030201",
+  "ticketId": "01a2adda-4ca0-70ef-8941-7ced10022493",
+  "body": "Canonical strict errors.ts and storage-primitives.ts. Legacy index.js and index.d.ts preserve runtime error class identity and public UUID/key exports; Web Crypto randomness keeps UUID layout, sync SHA-256/path helpers preserve persisted bytes and snapshot tokens. PLAN86 split into PLAN113–118; next record IO/cache.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T15:40:05.997Z"
+}

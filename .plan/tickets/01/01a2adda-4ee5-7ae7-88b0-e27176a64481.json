@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2adda-4ee5-7ae7-88b0-e27176a64481",
+  "number": 115,
+  "title": "Type project configuration, initialization and project key lifecycle",
+  "kind": "task",
+  "description": "Type init/find/open configuration boundary, keys and ticket references in an isolated module. Keep project initialization, schema version, IDs and settings compatible.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad4e-d5a4-7c9e-ba35-c391f58715c9",
+  "why": "Reproducible safe project setup is required for the local agent pilot.",
+  "acceptance": [
+    {
+      "text": "Clean project initialization/config validation and project key regression pass",
+      "met": false
+    },
+    {
+      "text": "Legacy direct API preserved",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T15:38:15.141Z",
+  "updatedAt": "2026-12-25T15:38:15.141Z"
+}

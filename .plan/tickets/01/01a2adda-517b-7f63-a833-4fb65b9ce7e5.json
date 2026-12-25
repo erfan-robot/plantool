@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2adda-517b-7f63-a833-4fb65b9ce7e5",
+  "number": 117,
+  "title": "Type documents, comments, relationships and project validation APIs",
+  "kind": "task",
+  "description": "Migrate remaining canonical document, comment and relationship storage APIs plus validateProject checks incrementally; preserve Markdown headers, graph cycle detection, references and record revisions.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad4e-d5a4-7c9e-ba35-c391f58715c9",
+  "why": "Maintain a consistent typed and Git-reviewable plan.",
+  "acceptance": [
+    {
+      "text": "Document revision, relations, cycle and full validation regressions pass",
+      "met": false
+    },
+    {
+      "text": "Stable JSON and Markdown compatibility",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T15:38:15.803Z",
+  "updatedAt": "2026-12-25T15:38:15.803Z"
+}

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2adda-4dc0-750c-a9a8-8917de46b427",
+  "number": 114,
+  "title": "Type canonical record IO, revision checks and record cache",
+  "kind": "task",
+  "description": "Extract read/write/list/cache storage routines with typed unknown JSON boundaries and revision evidence. Preserve atomic writes, no symlinks, optimistic concurrency and cache invalidation.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad4e-d5a4-7c9e-ba35-c391f58715c9",
+  "why": "Git JSON remains single source of truth.",
+  "acceptance": [
+    {
+      "text": "Round-trip and cache/revision regressions pass",
+      "met": false
+    },
+    {
+      "text": "Atomic writes and malformed record/error behavior preserved",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T15:38:14.848Z",
+  "updatedAt": "2026-12-25T15:38:14.848Z"
+}

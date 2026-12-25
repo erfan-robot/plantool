@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2adda-527e-7ccd-a1a0-65ba7e5fbffc",
+  "number": 118,
+  "title": "Type decision, option and criteria APIs",
+  "kind": "task",
+  "description": "Migrate decision contracts and validation, option scoring, choosing/reopening and human/agent ownership constraints without changing planning records or eligibility.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad4e-d5a4-7c9e-ba35-c391f58715c9",
+  "why": "Represent explicit human decisions and agent decision limits in typed contracts.",
+  "acceptance": [
+    {
+      "text": "Decision and option metadata/ownership/score regressions pass",
+      "met": false
+    },
+    {
+      "text": "Public decision API typechecked",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T15:38:16.062Z",
+  "updatedAt": "2026-12-25T15:38:16.062Z"
+}
