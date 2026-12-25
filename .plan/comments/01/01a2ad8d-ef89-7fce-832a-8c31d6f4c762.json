@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ad8d-ef89-7fce-832a-8c31d6f4c762",
+  "ticketId": "01a2ad56-eadf-7dcf-bd54-eabb6eb26d56",
+  "body": "Pages published successfully from approved main. Public read-only artifact contains only allowlisted summary and .nojekyll; relevant main pushes trigger deployment. Exact Git revision verified.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T14:14:49.993Z"
+}

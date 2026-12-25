@@ -2,11 +2,23 @@
 
 Plan is a Git-native planning tool for projects and coding agents. It stores goals, tickets and their relationships in a `.plan/` folder in your repository, so project data can be reviewed and shared with Git.
 
+
+**[Open the live project roadmap →](https://erfan-robot.github.io/plantool/)**
+
+Follow the current tickets, priorities, blockers and shipped progress directly in your browser. The public dashboard is rebuilt automatically from the Git-tracked plan after changes to main. It is read-only; the CLI, MCP and local web UI are the editing interfaces.
+
+This fork is migrating Plantool incrementally toward a dependency-free Deno and TypeScript core. The JSON files in Git remain the single source of truth; SQLite is a derived, rebuildable search cache. See the [evolution roadmap](docs/evolution/ROADMAP.md) and [Deno CI policy](docs/evolution/CI-POLICY.md).
+
 ## Install
 
-### Deno-first development (migration in progress)
+### Deno (recommended)
 
-With Deno 2.9.10 and Git installed, the repository's offline core runs directly from a checkout; no Node, pnpm or npm install is required:
+With Deno 2.9.10 and Git installed, clone this fork and run its offline core directly. No Node.js installation, npm, pnpm or package downloads are required:
+
+```sh
+git clone https://github.com/erfan-robot/plantool.git
+cd plantool
+```
 
 ```sh
 deno task plan --version
@@ -18,10 +30,10 @@ deno task check
 The Deno task deliberately prohibits package downloads and uses loopback-only networking for the local server. Run the CLI from another project by invoking the checkout's `bin/plantool.js` with equivalent Deno permissions:
 
 ```sh
-deno run --no-config --no-lock --no-npm --no-remote --allow-read --allow-write --allow-env --allow-sys --allow-run=git --allow-net=127.0.0.1,localhost /path/to/plantool/bin/plantool.js next
+deno run --no-config --no-lock --no-npm --no-remote --allow-read --allow-write --allow-env --allow-sys --allow-run=git --allow-net=127.0.0.1,localhost "/path/to/plantool/bin/plantool.js" next
 ```
 
-Real model embeddings remain an optional integration and are not enabled by these dependency-free tasks. Existing Node-based installations are not changed during the incremental migration. See [the evolution roadmap](docs/evolution/ROADMAP.md).
+Real model embeddings remain an optional integration and are not enabled by these dependency-free tasks. The TypeScript migration is still in progress; the current JavaScript entry point runs under Deno's built-in compatibility layer. See [the evolution roadmap](docs/evolution/ROADMAP.md).
 
 ### Public roadmap (GitHub Pages)
 
@@ -36,27 +48,33 @@ deno task pages:build
 
 Open `dist/plantool-pages/index.html` in a browser. Public data is restricted to ticket keys, titles, status, type, priority, hierarchy and blocker links. Use the labels `private`, `confidential` or `no-public` to omit a ticket and its descendants from the dashboard. Never publish sensitive requirements: the source repository itself is public. Descriptions, comments, assignees, code plans and raw records are not included. The page shows its actual Git revision and build time when produced in CI.
 
-### Existing Node package
-
-Plan's published package requires Node.js 22 or newer. Install the command globally with npm:
-
-```sh
-npm install --global @mmilad/plantool
-```
-
-Check that it is available:
-
-```sh
-plantool --version
-```
-
 ## Use it in a project
 
-From your project directory, initialize Plan once:
+From your own project directory, initialize Plan once using the Deno entry point from your Plantool checkout (replace the path with its absolute location):
 
 ```sh
-plantool init --name "My project"
+deno run --no-config --no-lock --no-npm --no-remote --allow-read --allow-write --allow-env --allow-sys --allow-run=git --allow-net=127.0.0.1,localhost "/path/to/plantool/bin/plantool.js" init --name "My project"
 ```
+
+For convenience, define a shell function once per session so that the examples below work verbatim. Replace the path with your checkout's absolute path.
+
+PowerShell (Windows):
+
+```powershell
+function plantool {
+  deno run --no-config --no-lock --no-npm --no-remote --allow-read --allow-write --allow-env --allow-sys --allow-run=git --allow-net=127.0.0.1,localhost "C:/path/to/plantool/bin/plantool.js" @args
+}
+```
+
+Bash or Zsh (Linux/macOS):
+
+```sh
+plantool() {
+  deno run --no-config --no-lock --no-npm --no-remote --allow-read --allow-write --allow-env --allow-sys --allow-run=git --allow-net=127.0.0.1,localhost "/path/to/plantool/bin/plantool.js" "$@"
+}
+```
+
+For commands run inside the Plantool checkout itself, use `deno task plan` instead. Neither requires installing the legacy npm command.
 
 This creates `.plan/` with the project's planning data. Commit that folder to Git to share the plan with your team.
 
@@ -87,8 +105,16 @@ Start the local web interface with:
 plantool serve
 ```
 
-From this repository checkout, the equivalent shortcut is `pnpm serve`.
+From this repository checkout, using Deno, the equivalent shortcut is `deno task serve`.
 
 In the ticket view, search by title, ticket key or UUID to find parents and child tickets. Ticket fields save when you change a selection or leave an edited field. Add a reusable checklist as a `checklist:<name>` label; its checks appear on the ticket, where each can be ticked directly. Add ticket-specific checks under **Individual checks**.
 
 For all available commands, run `plantool --help`. For an introduction to the planning workflow, run `plantool agent onboard`.
+
+## Legacy upstream package
+
+Milad's original published `@mmilad/plantool` npm package targets Node.js 22 or newer. It is not required for this fork's Deno workflow. A native Deno distribution is planned as the migration progresses.
+
+## Acknowledgements
+
+A heartfelt thank you to **[Milad](https://github.com/mmilad)** for creating [the original Plantool](https://github.com/mmilad/plantool) and for the excellent work behind it. The thoughtful Git-native approach is the foundation that makes this fork possible. We build on that work with gratitude and respect.

@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ad83-00cf-7020-bd2d-e9832a843fcf",
+  "number": 93,
+  "title": "Use a slim Deno-first CI pipeline and release compatibility checks",
+  "kind": "task",
+  "description": "Owner direction: one pinned Deno Linux full check on every PR and main; Windows/macOS full Deno checks on explicit release candidates or version tags. Keep JSON .plan records in Git authoritative; SQLite remains derived, optional models separate. No Node matrix or mandatory npm packages in CI. Do not waive outstanding required checks for preexisting Pages PR.",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad4e-d22a-72f0-b3f2-5db3aa9c4d48",
+  "why": "Reduce queue delays and duplicate checks while retaining every runtime regression test and platform coverage at release.",
+  "acceptance": [
+    {
+      "text": "PR and main CI run deno task check on pinned Linux Deno without npm/Node CLI",
+      "met": true
+    },
+    {
+      "text": "Separate Deno release workflow tests Linux Windows and macOS before release",
+      "met": true
+    },
+    {
+      "text": "All local Deno regression tests and workflow syntax checks pass",
+      "met": true
+    },
+    {
+      "text": "Existing Pages PR checks remain unmodified",
+      "met": true
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T14:02:53.518Z",
+  "updatedAt": "2026-12-25T14:03:32.365Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Prospective Deno-first CI, one pinned Ubuntu Deno full regression job per PR/main, separate manual/tag three-platform Deno release verification. No Node matrix or package downloads. Git JSON authoritative; SQLite remains derived. Existing Pages PR #4 kept unchanged; its old gates still apply independently.",
+    "verifiedBy": "deno task check 126 tests passed, zero failed, one opt-in real-model ignored. Workflow YAML parsed; verify one daily job, separate Linux/macOS/Windows release workflow, exact same full command, no Node package setup. New PR CI still to verify before merge.",
+    "changedFiles": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/release-check.yml",
+      "docs/evolution/CI-POLICY.md",
+      "docs/evolution/DENO-BASELINE.md"
+    ]
+  },
+  "completedAt": "2026-12-25T14:03:32.365Z"
+}
