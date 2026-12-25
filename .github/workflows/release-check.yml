@@ -1,0 +1,28 @@
+name: Deno release compatibility
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+# Run manually on the intended release candidate before tagging. Re-run on
+# the published tag to verify the exact revision. This workflow never publishes.
+jobs:
+  deno:
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.9.10
+      - run: deno task check
