@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2af71-f8c6-7e13-b0c7-87dff9011a56",
+  "number": 134,
+  "title": "Type and validate the machine-local shared claims registry",
+  "kind": "task",
+  "description": "Canonical strict registry IO, common Git directory identity including aliases, validated leases and fail-closed corruption handling. Serialize writes without removing another live lock; preserve no-Git and disabled modes. Do not change workflow mutation contract yet.",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2aef8-9da4-7873-8558-93ea9646c5e4",
+  "why": "Avoid duplicate reservations across local worktrees and silent data loss.",
+  "acceptance": [
+    {
+      "text": "Strict typed registry and validated persisted leases",
+      "met": true
+    },
+    {
+      "text": "Real worktree and malformed-registry tests pass",
+      "met": true
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T23:03:31.782Z",
+  "updatedAt": "2026-12-25T23:05:56.856Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Canonical strict shared-claims.ts: physical Git/worktree identity, validated leases, fail-closed damaged registry, exclusive non-stealing lock and atomic writes. Workflow ownership and checkout locks follow PLAN135; local-only coordination.",
+    "verifiedBy": "deno task check: 169 core and 2 Pages tests passed, one opt-in ignored; real concurrent worktree claims, corrupt registry preserved, stale lock not stolen, disabled registry no IO",
+    "changedFiles": [
+      "src/shared-claims.ts",
+      "src/claims.js",
+      "deno.json",
+      "deno-tests/shared-claims-check.ts",
+      "test/claims.test.js",
+      "docs/implementation-decisions.md"
+    ]
+  },
+  "completedAt": "2026-12-25T23:05:56.856Z"
+}

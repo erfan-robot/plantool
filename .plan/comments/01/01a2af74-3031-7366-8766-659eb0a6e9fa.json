@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2af74-3031-7366-8766-659eb0a6e9fa",
+  "ticketId": "01a2af71-f8c6-7e13-b0c7-87dff9011a56",
+  "body": "Canonical strict shared-claims.ts: physical Git/worktree identity, validated leases, fail-closed damaged registry, exclusive non-stealing lock and atomic writes. Workflow ownership and checkout locks follow PLAN135; local-only coordination.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T23:05:57.041Z"
+}

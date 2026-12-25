@@ -36,3 +36,63 @@ test('claims are shared between git worktrees of the same repository', { skip: !
   await assert.rejects(fs.access(path.join(main, '.git', 'plantool')),{code:'ENOENT'});
   assert.equal(git(main, 'status', '--porcelain').includes('claims.json'), false);
 });
+
+test('registry serializes competing worktrees and fails closed on corrupt bytes or leases', { skip: !hasGit && 'git not installed' }, async t => {
+  const {sharedClaim,sharedRelease,claimsElsewhere}=await import('../src/shared-claims.ts');
+  const base=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-claim-integrity-')); t.after(()=>fs.rm(base,{recursive:true,force:true}));
+  const home=path.join(base,'home');
+  const previous=process.env.PLANTOOL_HOME; process.env.PLANTOOL_HOME=home;
+  t.after(()=>{if(previous===undefined)delete process.env.PLANTOOL_HOME;else process.env.PLANTOOL_HOME=previous;});
+  const main=path.join(base,'main');await fs.mkdir(main);git(main,'init','-q');
+  await initProject({cwd:main});
+  const p1=await openProject({cwd:main});
+  const ticket=await p1.tickets.create({title:'Protected claim'});
+  git(main,'add','-A');git(main,'commit','-qm','plan');
+  const wt=path.join(base,'wt');git(main,'worktree','add','-q',wt);
+  const p2=await openProject({cwd:wt});
+  const now=Date.now(), lease=agent=>({agent,claimedAt:new Date(now).toISOString(),expiresAt:new Date(now+60000).toISOString()});
+  const competing=await Promise.allSettled([sharedClaim(p1,ticket.id,lease('alice'),{now}),sharedClaim(p2,ticket.id,lease('bob'),{now})]);
+  assert.equal(competing.filter(x=>x.status==='fulfilled').length,1);
+  assert.equal(competing.find(x=>x.status==='rejected').reason.code,'CONFLICT');
+  const claimDir=path.join(home,'claims',(await fs.readdir(path.join(home,'claims')))[0]);
+  const file=path.join(claimDir,'claims.json'), good=await fs.readFile(file,'utf8');
+  for(const corrupt of ['{',JSON.stringify({schemaVersion:2,claims:{}}),JSON.stringify({schemaVersion:1,claims:[]}),JSON.stringify({schemaVersion:1,claims:{[ticket.id]:{...lease('alice'),worktree:main,expiresAt:'invalid'}}})]){
+    await fs.writeFile(file,corrupt);
+    await assert.rejects(()=>claimsElsewhere(p1),{code:'STORAGE'});
+    await assert.rejects(()=>sharedClaim(p1,ticket.id,lease('alice'),{force:true,now}),{code:'STORAGE'});
+    await assert.rejects(()=>sharedRelease(p2,ticket.id,{force:true}),{code:'STORAGE'});
+    assert.equal(await fs.readFile(file,'utf8'),corrupt,'invalid registry must never be overwritten');
+    assert.ok((await p2.next({includeSharedClaims:false})).some(r=>r.id===ticket.id));
+  }
+  await fs.writeFile(file,good);
+  const lock=path.join(claimDir,'claims.lock');await fs.mkdir(lock);
+  await fs.utimes(lock,new Date(now-60000),new Date(now-60000));
+  await assert.rejects(()=>sharedRelease(p1,ticket.id,{force:true}),{code:'CONFLICT'});
+  assert.ok((await fs.stat(lock)).isDirectory(),'do not steal a possibly live old lock');
+  assert.equal(await fs.readFile(file,'utf8'),good);
+  await fs.rmdir(lock);
+  await sharedRelease(p1,ticket.id,{force:true});
+  assert.deepEqual(JSON.parse(await fs.readFile(file,'utf8')).claims,{});
+});
+
+test('disabled and non-Git registries do not create local coordination state', async t => {
+  const {sharedClaim,sharedRelease,claimsElsewhere}=await import('../src/shared-claims.ts');
+  const {uuidv7}=await import('../src/index.js');
+  const base=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-claim-disabled-')); t.after(()=>fs.rm(base,{recursive:true,force:true}));
+  const prevHome=process.env.PLANTOOL_HOME, prevFlag=process.env.PLANTOOL_SHARED_CLAIMS;
+  process.env.PLANTOOL_HOME=path.join(base,'home');
+  t.after(()=>{if(prevHome===undefined)delete process.env.PLANTOOL_HOME;else process.env.PLANTOOL_HOME=prevHome;if(prevFlag===undefined)delete process.env.PLANTOOL_SHARED_CLAIMS;else process.env.PLANTOOL_SHARED_CLAIMS=prevFlag;});
+  const p={root:base}, id=uuidv7(), now=Date.now(), a={agent:'agent',claimedAt:new Date(now).toISOString(),expiresAt:new Date(now+60000).toISOString()};
+  // Some build sandboxes mount even /tmp inside a Git repository. Only test
+  // the no-Git case when the fixture genuinely has no Git ancestor.
+  if(await gitCommonDir(base)===null){
+    assert.equal(await sharedClaim(p,id,a),null);
+    assert.equal((await claimsElsewhere(p)).size,0);
+  }
+  process.env.PLANTOOL_SHARED_CLAIMS='0';
+  await fs.writeFile(path.join(base,'.git'),'invalid gitfile');
+  assert.equal(await sharedClaim(p,id,a),null);
+  assert.equal((await claimsElsewhere(p)).size,0);
+  await sharedRelease(p,id);
+  await assert.rejects(fs.access(process.env.PLANTOOL_HOME),{code:'ENOENT'});
+});

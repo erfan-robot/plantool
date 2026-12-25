@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2af71-f98c-7368-bbce-7ced9051db08",
+  "number": 135,
+  "title": "Type checkout locking and canonical claim, release and finish workflow",
+  "kind": "task",
+  "description": "Canonical UUID checkout locks for key and UUID, typed workflow API inputs/results, conditional rollback and release using ownership identity, reject stale ownership across worktrees. Never release another worker's current claim; add concurrent and invalid-input regressions. Split further if needed.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2aef8-9da4-7873-8558-93ea9646c5e4",
+  "why": "Safely coordinate concurrent local agents without pretending Git is a distributed transaction.",
+  "acceptance": [
+    {
+      "text": "Strict workflow contracts compile",
+      "met": false
+    },
+    {
+      "text": "Concurrent same-checkout and worktree ownership tests pass",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T23:03:31.980Z",
+  "updatedAt": "2026-12-25T23:03:31.980Z"
+}
