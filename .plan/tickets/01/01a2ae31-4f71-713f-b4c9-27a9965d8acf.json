@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ae31-4f71-713f-b4c9-27a9965d8acf",
+  "number": 121,
+  "title": "Type canonical Markdown document API",
+  "kind": "task",
+  "description": "Extract typed goal/plan/decision document storage and metadata parsing, preserve valid Markdown and extension fields, safe revision-checked writes.",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2adda-517b-7f63-a833-4fb65b9ce7e5",
+  "why": "Avoid lost document updates and make metadata access safe for typed consumers.",
+  "acceptance": [
+    {
+      "text": "Typed document create/get/list/update preserves Markdown and link compatibility",
+      "met": true
+    },
+    {
+      "text": "Concurrent writes and invalid metadata have regression coverage",
+      "met": true
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T17:13:16.913Z",
+  "updatedAt": "2026-12-25T17:15:35.782Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Canonical strict Markdown document API, preserves existing JSON-valued headers and extension metadata, prevents newline growth on metadata-only edits, validates document identities and links. Shared checkout lock and revision recheck after temporary write prevent lost updates.",
+    "verifiedBy": "deno task check: 148 core and 2 Pages tests passed, one opt-in ignored; 3 new focused regression tests and strict compile-time interface assertions.",
+    "changedFiles": [
+      "src/document-api.ts",
+      "src/index.js",
+      "src/index.d.ts",
+      "deno.json",
+      "deno-tests/document-api-check.ts",
+      "test/document-api.test.js"
+    ]
+  },
+  "completedAt": "2026-12-25T17:15:35.782Z"
+}

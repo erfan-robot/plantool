@@ -1,4 +1,3 @@
-import { randomBytes } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { TICKET_KINDS, workGraph, readinessOf, nextTickets, claimTicket, releaseTicket, finishTicket, withLock } from './workflow.js';
@@ -17,13 +16,14 @@ export { DEFAULT_COMPONENT_KINDS, normalizeSchema } from './design.js';
 
 import { DEFAULT_STATUSES, RELATION_TYPES } from './planning-types.ts';
 export { DEFAULT_STATUSES, RELATION_TYPES } from './planning-types.ts';
-import { PlanError, NotFoundError, ValidationError, CycleError, ConflictError, UnsupportedSchemaVersionError, StorageError } from './errors.ts';
+import { PlanError, NotFoundError, ValidationError, CycleError, ConflictError } from './errors.ts';
 export { PlanError, NotFoundError, ValidationError, CycleError, ConflictError, UnsupportedSchemaVersionError, StorageError, OpenWorkError } from './errors.ts';
 import { UUID_RE, KEY_RE, uuidv7, deriveKey, ticketKey, nowIso, validIsoDate, idPath, canonical, hash, checkId, exists, assertSafePath } from './storage-primitives.ts';
 export { uuidv7, deriveKey, ticketKey } from './storage-primitives.ts';
 import { ticketInputValidator } from './ticket-model.ts';
 import { ticketApi, childIndex, descendants } from './ticket-api.ts';
-import { readJson, writeJson, cached, listJson, _store } from './record-storage.ts';
+import { documentApi } from './document-api.ts';
+import { readJson, writeJson, listJson, _store } from './record-storage.ts';
 export { _store } from './record-storage.ts';
 
 import { initProject, findProject, loadProjectState, writeConfig, ticketRef, keysApi, sortRecords, DOCUMENT_FOLDERS as kinds, DESIGN_FOLDERS as designFolders } from './project-config.ts';
@@ -43,7 +43,7 @@ export async function openProject(options = {}) {
     readiness: readinessOf,
     rollup: async id => (await buildTree(p,id))[0].rollup,
     settle: ticket => p.decisions?.settle?.(ticket)
-  }); p.documents = documentApi(p); p.comments = commentApi(p); p.relations = relationApi(p);
+  }); p.documents = documentApi(p, (id, fn) => withLock(p, id, fn)); p.comments = commentApi(p); p.relations = relationApi(p);
   p.validate = () => validateProject(p);
   p.search = (query, options) => searchProject(p, query, options);
   p.searchPage = (query, options) => searchPage(p, query, options);
@@ -218,67 +218,6 @@ async function roadmapStructure(p, id = null, options = {}) {
   return {items:pageRows,total:output.length,offset,limit,nextOffset:offset+pageRows.length<output.length?offset+pageRows.length:null,snapshot:graphToken};
 }
 
-function parseDoc(text, file) {
-  text=text.replace(/\r\n/g,'\n');
-  const m=/^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(text); if(!m) throw new ValidationError(`Invalid Markdown metadata at ${file}`);
-  const meta={}; for(const line of m[1].split('\n')) { const i=line.indexOf(':'); if(i<0) continue; const k=line.slice(0,i),v=line.slice(i+1).trim(); try { meta[k]=JSON.parse(v); } catch { meta[k]=v; } }
-  if(meta.schemaVersion!==1) throw new UnsupportedSchemaVersionError(`Unsupported document schema version at ${file}`);
-  return { ...meta, body:m[2] };
-}
-const docText = x => `---\nschemaVersion: 1\nid: ${JSON.stringify(x.id)}\ntitle: ${JSON.stringify(x.title)}\nstatus: ${JSON.stringify(x.status)}\nlinks: ${JSON.stringify(x.links ?? [])}\ncreatedAt: ${JSON.stringify(x.createdAt)}\nupdatedAt: ${JSON.stringify(x.updatedAt)}\n---\n${x.body ?? ''}\n`;
-function documentApi(p) {
-  const fileOf=(kind,id)=>idPath(path.join(p.dir,kind),id,'.md');
-  const checkKind=kind=>{if(!kinds.includes(kind))throw new ValidationError(`Unknown document type: ${kind}`);};
-  /** New links must point at existing tickets or documents; new duplicates are rejected, existing ones are kept. */
-  async function checkLinks(links,previous=[]){
-    if(!Array.isArray(links))throw new ValidationError('Document links must be an array of entity IDs');
-    for(const x of links)checkId(x);
-    const known=new Set((await listJson(p,'tickets')).map(t=>t.id));for(const kind of kinds)for(const d of await api.list(kind,{body:false}))known.add(d.id);
-    const before=new Map(),after=new Map();for(const x of previous)before.set(x,(before.get(x)??0)+1);for(const x of links)after.set(x,(after.get(x)??0)+1);
-    const unknown=[...after.keys()].filter(x=>!known.has(x)&&!before.has(x));
-    if(unknown.length)throw new ValidationError(`Document links refer to unknown tickets or documents: ${unknown.join(', ')}`,{unknown});
-    const duplicates=[...after].filter(([x,n])=>n>1&&n>(before.get(x)??0)).map(([x])=>x);
-    if(duplicates.length)throw new ValidationError(`Document already links to: ${duplicates.join(', ')}`,{duplicates});
-  }
-  const statusOk=s=>{if(s!==undefined&&(typeof s!=='string'||!p.config.statuses.includes(s)))throw new ValidationError(`Unknown status: ${s}`);};
-  const api = { async create(kind,input) {
-    checkKind(kind);
-    if(!input.title?.trim()) throw new ValidationError('Document title is required');
-    if(input.body!==undefined&&typeof input.body!=='string')throw new ValidationError('Document body must be text');
-    statusOk(input.status);const links=input.links??[];await checkLinks(links);
-    const id=uuidv7(), date=nowIso();const value={schemaVersion:1,id,title:input.title.trim(),status:input.status??'todo',links,createdAt:date,updatedAt:date,body:input.body??''};
-    const file=fileOf(kind,id); await assertSafePath(p.dir,path.dirname(file));await fs.mkdir(path.dirname(file),{recursive:true});await assertSafePath(p.dir,file);await fs.writeFile(file,docText(value),{flag:'wx'}); return value;
-  }, async list(kind,{body=true}={}) {
-    checkKind(kind);
-    const out=await cached(p,`doc:${kind}`,kind,'.md',()=>listDocsUncached(kind));
-    return body?out:out.map(({body:_,...meta})=>meta);
-  } };
-  async function listDocsUncached(kind) {
-    const base=path.join(p.dir,kind), out=[];await assertSafePath(p.dir,base); if(!await exists(base)) return out;
-    for(const sh of (await fs.readdir(base,{withFileTypes:true})).filter(x=>x.isDirectory()).sort((a,b)=>a.name.localeCompare(b.name))) {const shard=path.join(base,sh.name);await assertSafePath(p.dir,shard);for(const f of (await fs.readdir(shard)).filter(x=>x.endsWith('.md')).sort()){const file=path.join(shard,f);await assertSafePath(p.dir,file);const st=await fs.lstat(file);if(!st.isFile())throw new ValidationError(`Planning document is not a regular file: ${file}`);out.push(parseDoc(await fs.readFile(file,'utf8'),f));}}
-    out.sort(sortRecords);
-    return out;
-  }
-  Object.assign(api, { async get(kind,id) { return (await api.getVersioned(kind,id)).document; },
-  async getVersioned(kind,id) { checkId(id); checkKind(kind);const f=fileOf(kind,id);await assertSafePath(p.dir,f);let text;try{text=await fs.readFile(f,'utf8');}catch(e){if(e.code==='ENOENT')throw new NotFoundError(`Document not found: ${id}`);throw e;}return {document:parseDoc(text,f),revision:hash(text)}; },
-  /** Revision-safe update of title, status, body and links. An unchanged patch writes nothing. */
-  async update(kind,id,patch={},{expectedRevision}={}) {
-    const {document:current,revision}=await api.getVersioned(kind,id);
-    if(expectedRevision&&expectedRevision!==revision)throw new ConflictError(`Document changed since it was read: ${id}`,{id,revision});
-    const next={...current};
-    if(patch.title!==undefined){if(typeof patch.title!=='string'||!patch.title.trim())throw new ValidationError('Document title is required');next.title=patch.title.trim();}
-    if(patch.body!==undefined){if(typeof patch.body!=='string')throw new ValidationError('Document body must be text');next.body=patch.body.replace(/\r\n/g,'\n').replace(/\n+$/,'');}
-    if(patch.status!==undefined){statusOk(patch.status);next.status=patch.status;}
-    if(patch.links!==undefined){await checkLinks(patch.links,current.links??[]);next.links=[...patch.links];}
-    const same=next.title===current.title&&next.status===current.status&&String(next.body??'').replace(/\n+$/,'')===String(current.body??'').replace(/\n+$/,'')&&JSON.stringify(next.links??[])===JSON.stringify(current.links??[]);
-    if(same)return {document:current,revision,changed:false};
-    next.updatedAt=nowIso();const text=docText(next),f=fileOf(kind,id),temp=`${f}.${process.pid}.${randomBytes(5).toString('hex')}.tmp`;
-    const recheck=hash(await fs.readFile(f,'utf8'));if(recheck!==revision)throw new ConflictError(`Document changed since it was read: ${id}`,{id,revision:recheck});
-    try{await fs.writeFile(temp,text,{flag:'wx'});await fs.rename(temp,f);}catch(e){await fs.rm(temp,{force:true}).catch(()=>{});throw new StorageError(`Could not atomically write ${f}: ${e.message}`);}
-    return {document:parseDoc(text,f),revision:hash(text),changed:true};
-  } });
-  return api;
-}
 function commentApi(p) { return {
   async add(ticketId,input) { ticketId=await ticketRef(p,ticketId); await p.tickets.get(ticketId); if(!input.body?.trim()) throw new ValidationError('Comment body is required'); const rec={schemaVersion:1,id:uuidv7(),ticketId,body:input.body,author:input.author??'local',createdAt:nowIso()}; return writeJson(p,'comments',rec,{create:true}); },
   async list(ticketId) { const a=await listJson(p,'comments'); return a.filter(x=>!ticketId||x.ticketId===ticketId).sort(sortRecords); }
