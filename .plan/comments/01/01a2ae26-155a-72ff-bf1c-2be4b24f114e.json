@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ae26-155a-72ff-bf1c-2be4b24f114e",
+  "ticketId": "01a2ae23-dfce-7fbc-877d-472909b81399",
+  "body": "Canonical strict ticket-input validation and explicit public mutation contracts. Rejects malformed envelopes, reserved metadata and invalid required field removal; custom statuses immediately follow saved configuration and legacy extensions survive edits.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T17:01:01.146Z"
+}

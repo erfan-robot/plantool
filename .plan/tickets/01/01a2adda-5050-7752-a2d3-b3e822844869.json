@@ -5,7 +5,7 @@
   "title": "Type canonical ticket creation and mutation API",
   "kind": "task",
   "description": "Type ticket validation, lifecycle, parent graph helpers, idempotency, numbering and revision-safe mutation. Split further if needed; retain canonical persisted format and optimistic concurrency.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -24,5 +24,5 @@
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T15:38:15.503Z",
-  "updatedAt": "2026-12-25T15:38:15.503Z"
+  "updatedAt": "2026-12-25T17:00:36.935Z"
 }
