@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ad4e-d66e-75bd-9e15-d6f0a847758d",
+  "number": 87,
+  "title": "Type dependency graph, workflow, claims and design contracts",
+  "kind": "task",
+  "description": "Split graph, workflow and design APIs into independent typed leaves; keep current graph/readiness and Git worktree claim semantics.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad4e-d22a-72f0-b3f2-5db3aa9c4d48",
+  "why": "Preserve agent planning behavior and prevent duplicate work.",
+  "acceptance": [
+    {
+      "text": "Dependency graph, claims, readiness and contracts retain parity",
+      "met": false
+    }
+  ],
+  "size": "l",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T13:05:54.798Z",
+  "updatedAt": "2026-12-25T13:05:54.798Z"
+}

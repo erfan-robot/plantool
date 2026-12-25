@@ -3,6 +3,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { registryHome } from './registry.js';
 import { getEmbedder } from './embedder.js';
+import { isRepairableCacheError } from './sqlite-errors.ts';
 
 /**
  * Derived, rebuildable semantic index in ~/.plan/cache/<projectId>/db.sqlite.
@@ -59,7 +60,7 @@ export async function openCache(projectId) {
     catch (e) {
       // Only discard a cache when SQLite confirms corruption or its own schema version is obsolete.
       // Busy, permission, and other I/O errors must leave a potentially valid database untouched.
-      if (e.code !== 'SCHEMA' && ![11, 26].includes(e.errcode)) throw e;
+      if (!isRepairableCacheError(e)) throw e;
       const stamp = Date.now();
       for (const ext of ['-wal', '-shm', '']) {
         try { await fs.rename(file + ext, `${file}${ext}.broken-${stamp}`); }

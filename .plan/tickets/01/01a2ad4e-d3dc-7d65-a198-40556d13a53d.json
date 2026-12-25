@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ad4e-d3dc-7d65-a198-40556d13a53d",
+  "number": 84,
+  "title": "Convert pure markdown and shared planning types to strict TypeScript",
+  "kind": "task",
+  "description": "Migrate safe Markdown renderer and isolated shared domain contracts incrementally; preserve browser serialized helper behavior and public JS compatibility during transition.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad4e-d22a-72f0-b3f2-5db3aa9c4d48",
+  "why": "Start with small testable modules and establish typed contracts.",
+  "acceptance": [
+    {
+      "text": "Compiler checks canonical TypeScript",
+      "met": false
+    },
+    {
+      "text": "Markdown and browser script safety tests pass",
+      "met": false
+    },
+    {
+      "text": "Legacy caller paths remain compatible",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T13:05:54.140Z",
+  "updatedAt": "2026-12-25T13:05:54.140Z"
+}

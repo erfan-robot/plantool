@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ad4e-d80a-7450-8a27-30a81ac96d21",
+  "number": 89,
+  "title": "Isolate optional semantic embeddings and audit dependency-free release",
+  "kind": "task",
+  "description": "Type SQLite index, isolate optional embedding adapter, preserve offline keyword search. Audit package/import graph, TypeScript completion, clean Deno-only offline setup and rollback; split before implementation.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad4e-d22a-72f0-b3f2-5db3aa9c4d48",
+  "why": "Meet dependency-free core acceptance without losing capabilities.",
+  "acceptance": [
+    {
+      "text": "Offline core runs without packages",
+      "met": false
+    },
+    {
+      "text": "Optional capabilities fail clearly or work when configured",
+      "met": false
+    },
+    {
+      "text": "Full suite and release check pass",
+      "met": false
+    }
+  ],
+  "size": "l",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T13:05:55.210Z",
+  "updatedAt": "2026-12-25T13:05:55.210Z"
+}

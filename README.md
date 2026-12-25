@@ -4,7 +4,28 @@ Plan is a Git-native planning tool for projects and coding agents. It stores goa
 
 ## Install
 
-Plan requires Node.js 22 or newer. Install the command globally with npm:
+### Deno-first development (migration in progress)
+
+With Deno 2.9.10 and Git installed, the repository's offline core runs directly from a checkout; no Node, pnpm or npm install is required:
+
+```sh
+deno task plan --version
+deno task plan next
+deno task serve
+deno task check
+```
+
+The Deno task deliberately prohibits package downloads and uses loopback-only networking for the local server. Run the CLI from another project by invoking the checkout's `bin/plantool.js` with equivalent Deno permissions:
+
+```sh
+deno run --no-config --no-lock --no-npm --no-remote --allow-read --allow-write --allow-env --allow-sys --allow-run=git --allow-net=127.0.0.1,localhost /path/to/plantool/bin/plantool.js next
+```
+
+Real model embeddings remain an optional integration and are not enabled by these dependency-free tasks. Existing Node-based installations are not changed during the incremental migration. See [the evolution roadmap](docs/evolution/ROADMAP.md).
+
+### Existing Node package
+
+Plan's published package requires Node.js 22 or newer. Install the command globally with npm:
 
 ```sh
 npm install --global @mmilad/plantool
