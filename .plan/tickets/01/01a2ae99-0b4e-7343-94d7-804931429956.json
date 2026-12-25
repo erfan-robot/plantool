@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ae99-0b4e-7343-94d7-804931429956",
+  "number": 124,
+  "title": "Type canonical decision metadata, criteria and readiness rules",
+  "kind": "task",
+  "description": "Define strict decision and option metadata and criterion/score contracts; migrate raw validation, parsing and decision readiness rules without rewriting stored records.",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2adda-527e-7ccd-a1a0-65ba7e5fbffc",
+  "acceptance": [
+    {
+      "text": "Malformed decision and option metadata gives domain diagnostics",
+      "met": true
+    },
+    {
+      "text": "Criteria parser and readiness behavior regression tests pass",
+      "met": true
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T19:06:35.213Z",
+  "updatedAt": "2026-12-25T19:08:22.174Z",
+  "assignee": null,
+  "why": "Give agents deterministic decision metadata diagnostics and eligibility without hand-edited JSON failures.",
+  "outcome": {
+    "summary": "Strict canonical decision model types metadata, criteria, scores, parser and readiness; malformed records return ValidationError, parent cycles terminate, legacy numeric string weights and extension metadata stay intact.",
+    "verifiedBy": "deno task check: 156 core and 2 Pages tests passed, one opt-in ignored; three focused model tests and strict compilation",
+    "changedFiles": [
+      "src/decision-model.ts",
+      "src/decisions.js",
+      "src/planning-types.ts",
+      "src/index.d.ts",
+      "deno.json",
+      "deno-tests/decision-model-check.ts",
+      "test/decision-model.test.js"
+    ]
+  },
+  "completedAt": "2026-12-25T19:08:22.174Z"
+}

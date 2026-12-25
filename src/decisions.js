@@ -4,46 +4,9 @@
 // plans and unblocks everything the decision blocks.
 import { ValidationError, ConflictError, PlanError } from './index.js';
 
-export const TICKET_SIZES = Object.freeze(['xs', 's', 'm', 'l', 'xl']);
-export const SIZE_POINTS = Object.freeze({ xs: 1, s: 2, m: 3, l: 5, xl: 8 });
+import { SIZE_POINTS, slug, parseCriteria } from './decision-model.ts';
+export { TICKET_SIZES, SIZE_POINTS, slug, parseCriteria, validatePlanningFields, decisionReasons } from './decision-model.ts';
 const DEFAULT_POINTS = 2;
-const CRIT_RE = /^[a-z0-9][a-z0-9-]{0,47}$/;
-export const slug = s => String(s ?? '').toLocaleLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'criterion';
-
-const strList = (v, name) => { if (v !== undefined && (!Array.isArray(v) || v.some(x => typeof x !== 'string'))) throw new ValidationError(`${name} must be a list of texts`); };
-
-/** Validates the decision/option payloads of a ticket record (the generic fields are checked in fields.js). */
-export function validatePlanningFields(t) {
-  if (t.decision !== undefined && t.decision !== null) {
-    const d = t.decision;
-    if (typeof d !== 'object' || Array.isArray(d)) throw new ValidationError('decision must be an object');
-    if (d.owner !== undefined && !['human', 'agent'].includes(d.owner)) throw new ValidationError('decision.owner must be human or agent');
-    if (d.criteria !== undefined && (!Array.isArray(d.criteria) || d.criteria.some(c => !CRIT_RE.test(c?.id ?? '') || typeof c.name !== 'string' || !(Number(c.weight) > 0)))) throw new ValidationError('decision.criteria must be a list of {id, name, weight>0}');
-    if (d.chosen !== undefined && d.chosen !== null && typeof d.chosen !== 'string') throw new ValidationError('decision.chosen must be an option id');
-    if (d.reversible !== undefined && typeof d.reversible !== 'boolean') throw new ValidationError('decision.reversible must be true or false');
-    if (d.decideBy !== undefined && d.decideBy !== null && Number.isNaN(Date.parse(d.decideBy))) throw new ValidationError('decision.decideBy must be a date');
-  }
-  if (t.option !== undefined && t.option !== null) {
-    const o = t.option;
-    if (typeof o !== 'object' || Array.isArray(o)) throw new ValidationError('option must be an object');
-    strList(o.pros, 'option.pros'); strList(o.cons, 'option.cons');
-    if (o.scores !== undefined && (typeof o.scores !== 'object' || Array.isArray(o.scores) || Object.entries(o.scores).some(([k, v]) => !CRIT_RE.test(k) || !(Number.isFinite(v) && v >= 0 && v <= 5)))) throw new ValidationError('option.scores must map criteria to numbers from 0 to 5');
-  }
-}
-
-/** Parses "Performance:3, Team knowledge:2" into criteria. */
-export function parseCriteria(text) {
-  if (!text) return [];
-  const out = [];
-  for (const part of String(text).split(',').map(s => s.trim()).filter(Boolean)) {
-    const m = /^(.*?)(?::\s*(\d+(?:\.\d+)?))?$/.exec(part);
-    const name = m[1].trim(), weight = m[2] ? Number(m[2]) : 1;
-    if (!name) throw new ValidationError(`Invalid criterion: ${part}`);
-    const id = slug(name); if (out.some(c => c.id === id)) throw new ValidationError(`Duplicate criterion: ${name}`);
-    out.push({ id, name, weight });
-  }
-  return out;
-}
 
 export function attachDecisionApi(p) {
   const all = () => p.tickets.list({ limit: Infinity });
@@ -174,19 +137,4 @@ export function attachDecisionApi(p) {
   };
 }
 
-/** Readiness rules for decision-related nodes; returns extra reasons (empty = no objection). */
-export function decisionReasons(g, ticket) {
-  const reasons = [];
-  if (ticket.kind === 'option') reasons.push('options are answers to a decision, not work items');
-  if (ticket.kind === 'decision' && (ticket.decision?.owner ?? 'human') === 'human') reasons.push('a person has to make this decision (plantool decisions)');
-  // Plans under an option wait until that option is chosen, unless they are evaluation work.
-  for (let parent = g.byId.get(ticket.parentId); parent; parent = g.byId.get(parent.parentId)) {
-    if (parent.kind !== 'option') continue;
-    const decision = g.byId.get(parent.parentId);
-    const chosen = decision?.decision?.chosen;
-    if (!chosen && !ticket.evaluation) reasons.push(`waits for the decision "${decision?.title ?? parent.parentId}" (option "${parent.title}" is not chosen yet)`);
-    break;
-  }
-  return reasons;
-}
 export { PlanError };

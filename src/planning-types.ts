@@ -1,5 +1,6 @@
 // Canonical planning and roadmap contracts. No filesystem, runtime, or third-party imports.
 import type { TicketChecklist, TicketOrigin } from "./checklist-model.ts";
+import type { DecisionMetadata, OptionMetadata, TicketSize } from "./decision-model.ts";
 export const DEFAULT_STATUSES = Object.freeze(
   ["todo", "in_planning", "in_progress", "done", "cancelled"] as const,
 );
@@ -129,6 +130,12 @@ export interface Ticket {
   codePlan?: CodePlan | null;
   checklist?: TicketChecklist | null;
   origin?: TicketOrigin | null;
+  decision?: DecisionMetadata | null;
+  option?: OptionMetadata | null;
+  evaluation?: boolean | null;
+  size?: TicketSize | null;
+  why?: string | null;
+  risks?: string[] | null;
   description: string;
   status: Status;
   priority: string;
@@ -296,11 +303,11 @@ export interface TicketPatch {
   acceptance?: Array<{ text: string; met?: boolean }> | null;
   todos?: Array<{ text: string; met?: boolean }> | null;
   files?: string[] | null;
-  size?: "xs" | "s" | "m" | "l" | "xl" | null;
+  size?: TicketSize | null;
   assumptions?: string[] | null;
   evaluation?: boolean | null;
-  decision?: Record<string, unknown> | null;
-  option?: Record<string, unknown> | null;
+  decision?: DecisionMetadata | null;
+  option?: OptionMetadata | null;
   createdBy?: string | null;
   refs?: string[] | null;
   outcome?: {
