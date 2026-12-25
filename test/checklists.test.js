@@ -101,3 +101,32 @@ test('typed checklist model validates persisted shapes and legacy import identit
   assert.doesNotThrow(() => validateTicketChecklist({ name: 'header', skipped: { logo: 'not needed' }, answered: { search: 'see text' } }));
   assert.doesNotThrow(() => validateTicketOrigin({ checklist: 'header', item: 'logo' }));
 });
+
+test('typed checklist API keeps override precedence, cycle errors, and dry-run semantics', async t => {
+  const p = await project(t);
+  const api = await import('../src/checklists.ts');
+  const legacy = await import('../src/checklists.js');
+  assert.equal(legacy.attachChecklistApi, api.attachChecklistApi);
+  await p.checklists.init('typed-parent');
+  await p.checklists.init('typed-child');
+  const dir = path.join(p.dir, 'checklists');
+  await fs.writeFile(path.join(dir, 'typed-parent.json'), JSON.stringify({ name: 'typed-parent', items: [{ id: 'shared', title: 'Parent item' }, { id: 'inherited', title: 'Inherited part' }] }));
+  await fs.writeFile(path.join(dir, 'typed-child.json'), JSON.stringify({ name: 'typed-child', extends: 'typed-parent', items: [{ id: 'shared', title: 'Child override' }] }));
+  const resolved = await p.checklists.get('typed-child');
+  assert.deepEqual(resolved.items.map(i => [i.id, i.title, i.from]), [['shared', 'Child override', 'typed-child'], ['inherited', 'Inherited part', 'typed-parent']]);
+  const ticket = await p.tickets.create({ title: 'Typed parent' });
+  assert.equal((await p.checklists.coverage(ticket.id)).checklist, null);
+  const dry = await p.checklists.apply(ticket.id, 'typed-child', { dryRun: true, only: ['shared'] });
+  assert.deepEqual(dry.create, [{ item: 'shared', title: 'Child override', optional: false }]);
+  assert.deepEqual(dry.created, []);
+  assert.equal((await p.tickets.get(ticket.id)).checklist, undefined);
+  const applied = await p.checklists.apply(ticket.id, 'typed-child', { only: ['shared'] });
+  assert.equal(applied.created.length, 1);
+  assert.deepEqual(applied.coverage.missing, ['inherited']);
+  await fs.writeFile(path.join(dir, 'typed-parent.json'), JSON.stringify({ name: 'typed-parent', extends: 'typed-child', items: [] }));
+  await assert.rejects(p.checklists.get('typed-child'), { code: 'VALIDATION' });
+  const errored = await p.checklists.coverage(ticket.id);
+  assert.match(errored.error, /inheritance cycle/);
+  assert.equal(errored.checklist.missing, true);
+  await assert.rejects(p.checklists.get('missing-checklist'), { code: 'NOT_FOUND' });
+});

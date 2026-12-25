@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2adc3-6a3f-7dfc-b8b7-2ea51a6e5ede",
+  "ticketId": "01a2adbc-87db-74f9-8fa4-b8ed91a8f65c",
+  "body": "Canonical strict checklists.ts stateful API, inheritance, coverage, expansion, decisions and project host types; legacy checklists.js forwards. Existing behavior and JSON retained. Regression includes child override precedence, cycles, dry-run no mutation and actual dependencies.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T15:13:14.815Z"
+}
