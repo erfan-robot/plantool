@@ -69,12 +69,8 @@ export interface TicketApi {
   rollup(id: string): Promise<string>;
   readiness(id: string): Promise<TicketReadiness>;
 }
-export interface TicketGraph {
-  byId: ReadonlyMap<string, Ticket>;
-  explicitEdges: readonly { id: string; sourceId: string; targetId: string }[];
-  descendants(id: string): Ticket[];
-  openBlockers(id: string): Ticket[];
-}
+import type { WorkGraph } from "./work-graph.ts";
+export type TicketGraph = WorkGraph;
 export interface TicketApiHooks {
   validate: ReturnType<typeof ticketInputValidator>;
   lock<T>(key: string, action: () => Promise<T>): Promise<T>;

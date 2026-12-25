@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2aef8-9ca7-7d66-b692-754daf2af03a",
+  "number": 128,
+  "title": "Type canonical Next ranking and graph projections",
+  "kind": "task",
+  "description": "Migrate Next ranking, dependency projection, relation graph layers and snapshot contracts; preserve public committed-only ranking and deterministic ordering. Split if needed.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad4e-d66e-75bd-9e15-d6f0a847758d",
+  "why": "Use the same decision logic on CLI, MCP and web views.",
+  "acceptance": [
+    {
+      "text": "Next and graph projections are typed",
+      "met": false
+    },
+    {
+      "text": "Ordering/snapshot/public privacy tests pass",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T20:50:58.343Z",
+  "updatedAt": "2026-12-25T20:50:58.343Z"
+}

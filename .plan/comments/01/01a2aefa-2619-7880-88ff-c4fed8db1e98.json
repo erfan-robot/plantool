@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2aefa-2619-7880-88ff-c4fed8db1e98",
+  "ticketId": "01a2aef8-9b89-7721-b975-9528d06bc38e",
+  "body": "Canonical pure strict work-graph.ts, typed explicit/provider edges, blockers, ancestry and readiness; root-first cached reasons preserved, iterative cycle classification blocks corrupt descendants safely, long paths are nonrecursive.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T20:52:39.065Z"
+}

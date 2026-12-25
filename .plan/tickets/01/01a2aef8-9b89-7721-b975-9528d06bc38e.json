@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2aef8-9b89-7721-b975-9528d06bc38e",
+  "number": 127,
+  "title": "Type canonical work graph and ticket readiness",
+  "kind": "task",
+  "description": "Extract pure typed work graph indexes, explicit and provider edges, ancestry and readiness including safe termination and diagnostics for malformed parent cycles.",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad4e-d66e-75bd-9e15-d6f0a847758d",
+  "why": "Agents need consistent eligibility, blocked reasons and traversal before ranking.",
+  "acceptance": [
+    {
+      "text": "Graph and readiness compile strictly",
+      "met": true
+    },
+    {
+      "text": "Existing readiness semantics and cycle safety regressions pass",
+      "met": true
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T20:50:58.057Z",
+  "updatedAt": "2026-12-25T20:52:38.999Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Canonical pure strict work-graph.ts, typed explicit/provider edges, blockers, ancestry and readiness; root-first cached reasons preserved, iterative cycle classification blocks corrupt descendants safely, long paths are nonrecursive.",
+    "verifiedBy": "deno task check 162 core and 2 Pages tests passed, one opt-in ignored; three focused tests including 12000-node hierarchy and actual malformed persisted cycle/Next.",
+    "changedFiles": [
+      "src/work-graph.ts",
+      "src/workflow.js",
+      "src/ticket-api.ts",
+      "deno.json",
+      "deno-tests/work-graph-check.ts",
+      "test/work-graph.test.js"
+    ]
+  },
+  "completedAt": "2026-12-25T20:52:38.999Z"
+}
