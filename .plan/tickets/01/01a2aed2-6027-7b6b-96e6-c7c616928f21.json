@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2aed2-6027-7b6b-96e6-c7c616928f21",
+  "number": 126,
+  "title": "Audit interrupted multi-record decision changes before stable release",
+  "kind": "task",
+  "description": "Decision API serializes same-checkout decision mutations, but its Git JSON writes are not a cross-record transaction and direct ticket edits are not covered by the decision lock. Verify interruption and conflicting generic edits through fault-injection, and design safe detection/recovery without pretending distributed transactions exist.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad4e-d80a-7450-8a27-30a81ac96d21",
+  "why": "Do not silently leave a partly cancelled option plan after an interrupted decision; make recovery explicit before the local-agent pilot.",
+  "acceptance": [
+    {
+      "text": "Interrupted decision changes can be diagnosed safely",
+      "met": false
+    },
+    {
+      "text": "Recovery strategy is documented and regression-tested",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T20:09:12.486Z",
+  "updatedAt": "2026-12-25T20:09:12.486Z"
+}

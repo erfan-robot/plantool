@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2aed2-6886-7ffe-bd0a-ffac31ebcabf",
+  "ticketId": "01a2ad4e-d5a4-7c9e-ba35-c391f58715c9",
+  "body": "Canonical storage, config, ticket, document, comments, relationships, validation and decision APIs migrated in strict TypeScript; all child tickets complete.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T20:09:14.630Z"
+}

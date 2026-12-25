@@ -5,7 +5,7 @@
   "title": "Type decision API evaluation and lifecycle",
   "kind": "task",
   "description": "Migrate ask, option creation, scoring, evaluation, recommendation, choosing, reopening and settlement through typed public API; preserve human ownership and protect concurrent lifecycle changes.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -13,16 +13,31 @@
   "acceptance": [
     {
       "text": "Decision API exposes typed inputs and results",
-      "met": false
+      "met": true
     },
     {
       "text": "Owner restrictions scoring and lifecycle tests pass",
-      "met": false
+      "met": true
     }
   ],
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T19:06:35.487Z",
-  "updatedAt": "2026-12-25T19:08:21.416Z",
-  "why": "Keep human-owned decisions protected and scoring and state transitions consistent through every interface."
+  "updatedAt": "2026-12-25T20:09:13.531Z",
+  "why": "Keep human-owned decisions protected and scoring and state transitions consistent through every interface.",
+  "assignee": null,
+  "outcome": {
+    "summary": "Strict canonical decision-api.ts: typed public inputs/results, preflight options, scoring, evaluation, recommendation, decide/reopen and settlement; same-checkout mutation lock and revision guards; human owners protected; multi-record crash consistency explicitly tracked in PLAN-126.",
+    "verifiedBy": "deno task check: 159 core and 2 Pages tests passed, one opt-in ignored; 3 new focused regression tests including concurrent scores and choices and human lifecycle",
+    "changedFiles": [
+      "src/decision-api.ts",
+      "src/decisions.js",
+      "src/index.js",
+      "src/index.d.ts",
+      "deno.json",
+      "deno-tests/decision-api-check.ts",
+      "test/decision-api.test.js"
+    ]
+  },
+  "completedAt": "2026-12-25T20:09:13.531Z"
 }

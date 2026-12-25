@@ -6,7 +6,8 @@ import { attachDesignApi, validateCodePlanShape, resolvedCodePlan } from './desi
 import { semanticStatus, updateIndex, semanticSearch, hybridSearch, similarTickets, similarToText } from './semantic.js';
 import { attachChecklistApi } from './checklists.js';
 import { attachBlueprintApi } from './blueprints.js';
-import { attachDecisionApi, validatePlanningFields } from './decisions.js';
+import { validatePlanningFields } from './decision-model.ts';
+import { decisionApi } from './decision-api.ts';
 import { fieldsFor } from './fields.js';
 import { dependencies } from './roadmap-deps.js';
 export { dependencies } from './roadmap-deps.js';
@@ -64,7 +65,7 @@ export async function openProject(options = {}) {
     structure: (id, options) => roadmapStructure(p, id, options),
   };
   attachDesignApi(p); p.saveConfig = config => writeConfig(p, config);
-  attachChecklistApi(p); attachBlueprintApi(p); attachDecisionApi(p); p.fields = kind => fieldsFor(kind ?? 'task', p.config);
+  attachChecklistApi(p); attachBlueprintApi(p); p.decisions = decisionApi(p, (id, fn) => withLock(p, id, fn)); p.fields = kind => fieldsFor(kind ?? 'task', p.config);
   p.semantic = { status: o => semanticStatus(p, o), update: o => updateIndex(p, o), rebuild: o => updateIndex(p, { ...o, rebuild: true }), search: (q, o) => semanticSearch(p, q, o), hybrid: (q, o) => hybridSearch(p, q, o), similar: (id, o) => similarTickets(p, id, o), similarText: (t, o) => similarToText(p, t, o) };
   p.next = options => nextTickets(p, options);
   p.claim = (id, options) => claimTicket(p, id, options);
