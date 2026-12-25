@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2adbc-86f9-7e7d-8120-71e8cccf949f",
+  "number": 111,
+  "title": "Type reusable checklist templates and validation boundaries",
+  "kind": "task",
+  "description": "Extract canonical checklist records, built-in definitions, field validation and ticket origin/checklist validators into a strict TypeScript module. Preserve valid persisted JSON, legacy JS imports, and test malformed shapes.",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad87-3eb6-745c-8eba-36ac05edffaf",
+  "why": "Make the checklist model safe and typed before migrating the stateful API.",
+  "acceptance": [
+    {
+      "text": "Strict checklist types and built-in records compile",
+      "met": true
+    },
+    {
+      "text": "Valid legacy JSON round trips and malformed shapes produce ValidationError",
+      "met": true
+    },
+    {
+      "text": "Existing checklist regression suite passes",
+      "met": true
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T15:05:43.416Z",
+  "updatedAt": "2026-12-25T15:07:33.354Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Canonical strict checklist-model.ts for definitions, templates, validation and ticket origin/checklist state. Legacy checklists.js imports/reexports remain; API/inheritance remains a separate PLAN112. Valid JSON is preserved; malformed field shapes and numeric ids are rejected with ValidationError. PLAN109 installation and PLAN110 reusable Pages workflow added for owner priorities.",
+    "verifiedBy": "deno task check: 132 core + 2 Pages tests passed, 1 opt-in ignored; four focused checklist tests; strict positive and negative type checks; plan validate/check consistent, actual Pages export.",
+    "changedFiles": [
+      "src/checklist-model.ts",
+      "src/checklists.js",
+      "src/planning-types.ts",
+      "src/index.d.ts",
+      "deno.json",
+      "deno-tests/checklist-model-check.ts",
+      "test/checklists.test.js"
+    ]
+  },
+  "completedAt": "2026-12-25T15:07:33.354Z"
+}

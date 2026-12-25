@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2adbc-87db-74f9-8fa4-b8ed91a8f65c",
+  "number": 112,
+  "title": "Type checklist inheritance, coverage, expansion and project API",
+  "kind": "task",
+  "description": "Migrate remaining checklist resolution, suggestions, coverage, apply, answer, skip and project integration to TypeScript. Retain stored JSON and public API/CLI/MCP/UI behavior; split further if needed.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad87-3eb6-745c-8eba-36ac05edffaf",
+  "why": "Provide type-safe hierarchical work decomposition for coding agents.",
+  "acceptance": [
+    {
+      "text": "Inheritance, expansion dependencies and coverage remain correct",
+      "met": false
+    },
+    {
+      "text": "Strict public contract and full regression suite pass",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T15:05:43.643Z",
+  "updatedAt": "2026-12-25T15:05:43.643Z"
+}

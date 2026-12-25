@@ -69,3 +69,35 @@ test('product checklist orders its items: the stack waits for the platform, the 
   assert.ok(has('goal', 'platform'));
   assert.ok(!has('ui-structure', 'stack'));
 });
+
+test('typed checklist model validates persisted shapes and legacy import identity', async t => {
+  const { BUILTIN_CHECKLISTS, validateTicketChecklist, validateTicketOrigin } = await import('../src/checklists.js');
+  const model = await import('../src/checklist-model.ts');
+  assert.equal(BUILTIN_CHECKLISTS, model.BUILTIN_CHECKLISTS);
+  assert.equal(validateTicketChecklist, model.validateTicketChecklist);
+  assert.equal(validateTicketOrigin, model.validateTicketOrigin);
+  for (const definition of BUILTIN_CHECKLISTS) assert.equal(model.validateChecklist(definition), definition);
+  const p = await project(t);
+  const { file } = await p.checklists.init('typed-test');
+  const abs = path.join(p.root, file);
+  const valid = { name: 'typed-test', title: 'Test', match: ['test'], items: [{ id: 'choose', title: 'Choose', kind: 'decision', optional: false, criteria: [{ id: 'cost', name: 'Cost', weight: 2 }], options: ['A', 'B'] }, { id: 'implement', title: 'Do it', after: ['choose'], acceptance: ['Pass'], labels: ['test'] }] };
+  await fs.writeFile(abs, JSON.stringify(valid));
+  assert.deepEqual(model.validateChecklist(JSON.parse(await fs.readFile(abs, 'utf8'))), valid);
+  assert.equal((await p.checklists.get('typed-test')).items.length, 2);
+  for (const malformed of [
+    { ...valid, items: [{ id: 1, title: 'Number id' }] },
+    { ...valid, items: [{ id: 'a', title: 'A', after: 'choose' }] },
+    { ...valid, items: [{ id: 'a', title: 'A', acceptance: [1] }] },
+    { ...valid, items: [{ id: 'a', title: 'A', optional: 'false' }] },
+    { ...valid, items: [{ id: 'a', title: 'A', criteria: [{ id: 'cost', name: 'Cost', weight: 0 }] }] },
+  ]) {
+    await fs.writeFile(abs, JSON.stringify(malformed));
+    await assert.rejects(p.checklists.list(), { code: 'VALIDATION' });
+  }
+  for (const malformed of [{ name: 'header', skipped: null }, { name: 'header', answered: { logo: false } }, { name: 7 }]) {
+    assert.throws(() => validateTicketChecklist(malformed), { code: 'VALIDATION' });
+  }
+  assert.throws(() => validateTicketOrigin({ checklist: 'header', item: 1 }), { code: 'VALIDATION' });
+  assert.doesNotThrow(() => validateTicketChecklist({ name: 'header', skipped: { logo: 'not needed' }, answered: { search: 'see text' } }));
+  assert.doesNotThrow(() => validateTicketOrigin({ checklist: 'header', item: 'logo' }));
+});
