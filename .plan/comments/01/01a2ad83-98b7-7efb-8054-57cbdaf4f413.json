@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ad83-98b7-7efb-8054-57cbdaf4f413",
+  "ticketId": "01a2ad83-00cf-7020-bd2d-e9832a843fcf",
+  "body": "Prospective Deno-first CI, one pinned Ubuntu Deno full regression job per PR/main, separate manual/tag three-platform Deno release verification. No Node matrix or package downloads. Git JSON authoritative; SQLite remains derived. Existing Pages PR #4 kept unchanged; its old gates still apply independently.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T14:03:32.407Z"
+}
