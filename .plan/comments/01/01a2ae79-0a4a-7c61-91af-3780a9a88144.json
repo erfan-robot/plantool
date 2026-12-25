@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ae79-0a4a-7c61-91af-3780a9a88144",
+  "ticketId": "01a2ae31-5193-7c61-90b0-f6e77c563527",
+  "body": "Canonical strict typed project diagnostics collect independent malformed JSON/Markdown and graph errors without rewriting records or dropping legacy warnings.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T18:31:37.802Z"
+}

@@ -7,7 +7,7 @@ import { semanticStatus, updateIndex, semanticSearch, hybridSearch, similarTicke
 import { attachChecklistApi } from './checklists.js';
 import { attachBlueprintApi } from './blueprints.js';
 import { attachDecisionApi, validatePlanningFields } from './decisions.js';
-import { fieldWarnings, fieldsFor } from './fields.js';
+import { fieldsFor } from './fields.js';
 import { dependencies } from './roadmap-deps.js';
 export { dependencies } from './roadmap-deps.js';
 import { relationGraph } from './relation-graph.js';
@@ -20,10 +20,11 @@ import { PlanError, NotFoundError, ValidationError, CycleError, ConflictError } 
 export { PlanError, NotFoundError, ValidationError, CycleError, ConflictError, UnsupportedSchemaVersionError, StorageError, OpenWorkError } from './errors.ts';
 import { UUID_RE, KEY_RE, uuidv7, deriveKey, ticketKey, nowIso, validIsoDate, idPath, canonical, hash, checkId, exists, assertSafePath } from './storage-primitives.ts';
 export { uuidv7, deriveKey, ticketKey } from './storage-primitives.ts';
+import { validateProjectRecords } from './project-validation.ts';
 import { ticketInputValidator } from './ticket-model.ts';
 import { ticketApi, childIndex, descendants } from './ticket-api.ts';
 import { documentApi } from './document-api.ts';
-import { commentApi, relationApi, blockingCycleNodes } from './comment-relation-api.ts';
+import { commentApi, relationApi } from './comment-relation-api.ts';
 import { readJson, writeJson, listJson, _store } from './record-storage.ts';
 export { _store } from './record-storage.ts';
 
@@ -219,28 +220,8 @@ async function roadmapStructure(p, id = null, options = {}) {
   return {items:pageRows,total:output.length,offset,limit,nextOffset:offset+pageRows.length<output.length?offset+pageRows.length:null,snapshot:graphToken};
 }
 
-export async function validateProject(p) {
-  const errors=[], tickets=await listJson(p,'tickets'), ids=new Set(), ticketMap=new Map(tickets.map(t=>[t.id,t]));
-  for(const t of tickets){if(ids.has(t.id))errors.push(`Duplicate ticket id ${t.id}`);ids.add(t.id);try{checkId(t.id);validateTicketInput(t,p.config.statuses,p.config,true);}catch(e){errors.push(e.message);}if(t.parentId&&!ticketMap.has(t.parentId))errors.push(`Missing parent ${t.parentId} for ${t.id}`);}
-  const done=new Set(); for(const t of tickets){let n=t.id,pathSeen=new Set();while(n){if(pathSeen.has(n)){errors.push(`Parent cycle at ${n}`);break;}if(done.has(n))break;pathSeen.add(n);const cur=ticketMap.get(n);n=cur?.parentId??null;}for(const x of pathSeen)done.add(x);}
-  const rs=await listJson(p,'relationships'),comments=await listJson(p,'comments'),docIds=new Set(),documents=[];for(const kind of kinds)try{for(const d of await p.documents.list(kind)){try{checkId(d.id);}catch(e){errors.push(e.message);}if(docIds.has(d.id))errors.push(`Duplicate document id ${d.id}`);docIds.add(d.id);documents.push(d);}}catch(e){errors.push(e.message);}
-  const unique=new Set(ids);for(const rec of [...comments,...rs]){try{checkId(rec.id);}catch(e){errors.push(e.message);}if(unique.has(rec.id))errors.push(`Duplicate entity id ${rec.id}`);unique.add(rec.id);}
-  for(const id of docIds){if(unique.has(id))errors.push(`Duplicate entity id ${id}`);unique.add(id);}
-  const components=await listJson(p,'components'),types=await listJson(p,'types'),contracts=await listJson(p,'contracts'),componentIds=new Set(components.map(c=>c.id));
-  for(const rec of [...components,...types,...contracts]){try{checkId(rec.id);}catch(e){errors.push(e.message);}if(unique.has(rec.id))errors.push(`Duplicate entity id ${rec.id}`);unique.add(rec.id);}
-  for(const c of components)if(c.parentId&&!componentIds.has(c.parentId))errors.push(`Component ${c.id} refers to missing parent ${c.parentId}`);
-  const contractFor=new Set();for(const k of contracts){if(!componentIds.has(k.componentId))errors.push(`Contract ${k.id} refers to missing component ${k.componentId}`);if(contractFor.has(k.componentId))errors.push(`Component ${k.componentId} has more than one contract`);contractFor.add(k.componentId);}
-  const typeNames=new Set();for(const ty of types){if(typeNames.has(ty.name))errors.push(`Duplicate type name ${ty.name}`);typeNames.add(ty.name);}
-  for(const t of tickets)for(const [key,list] of Object.entries(t.codePlan??{}))for(const e of list??[])if(!componentIds.has(e.component))errors.push(`Ticket ${t.id} codePlan.${key} refers to missing component ${e.component}`);
-  for(const c of comments)if(!ids.has(c.ticketId))errors.push(`Comment ${c.id} refers to missing ticket ${c.ticketId}`);
-  for(const d of documents)for(const target of d.links??[])if(!ids.has(target)&&!docIds.has(target))errors.push(`Document ${d.id} links to missing entity ${target}`);
-  for(const r of rs){if(!ids.has(r.sourceId)||!ids.has(r.targetId))errors.push(`Dangling relationship ${r.id}`);if(!RELATION_TYPES.includes(r.type))errors.push(`Invalid relationship type ${r.id}`);}
-  const cycles=blockingCycleNodes(rs);if(cycles.size)errors.push(`Blocking dependency cycle involves ${[...cycles].sort().join(', ')}`);
-  const warnings=[],byNumber=new Map();for(const t of tickets)if(Number.isInteger(t.number)){if(!byNumber.has(t.number))byNumber.set(t.number,[]);byNumber.get(t.number).push(t.id);}
-  for(const [n,list] of byNumber)if(list.length>1)warnings.push(`Ticket key ${p.key}-${n} is used by ${list.length} tickets (${list.join(', ')}); run plantool keys renumber`);
-  for(const t of tickets){try{const extra=fieldWarnings(t,p.config);if(extra.length)warnings.push(`Ticket ${ticketKey(p,t)??t.id} (${t.kind??'task'}) has fields that do not belong to its kind: ${extra.join(', ')}`);}catch(e){errors.push(e.message);}if(t.status==='done'&&!t.completedAt)warnings.push(`Ticket ${ticketKey(p,t)??t.id} is done without completedAt; run roadmap backfill-completion`);if(t.completedAt!==undefined&&!Number.isFinite(Date.parse(t.completedAt)))errors.push(`Ticket ${ticketKey(p,t)??t.id} has an invalid completedAt timestamp`);}
-  const unnumbered=tickets.filter(t=>!Number.isInteger(t.number)).length;if(unnumbered)warnings.push(`${unnumbered} ticket(s) have no number yet; run plantool keys init`);
-  return { valid:errors.length===0, errors, warnings, counts:{tickets:tickets.length,documents:docIds.size,relationships:rs.length,comments:comments.length,components:components.length,types:types.length,contracts:contracts.length} };
+export function validateProject(p) {
+  return validateProjectRecords(p, validateTicketInput);
 }
 const DOC_TYPE = { goals: 'goal', plans: 'plan', decisions: 'decision' };
 export const SEARCH_TYPES = Object.freeze(['ticket', 'comment', 'goal', 'plan', 'decision']);

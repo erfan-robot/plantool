@@ -5,7 +5,7 @@
   "title": "Type canonical project validation and diagnostics",
   "kind": "task",
   "description": "Migrate full project graph and record validation with typed diagnostics; catch malformed IDs, references and cycles without dropping legacy warnings.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,29 @@
   "acceptance": [
     {
       "text": "Canonical validation reports malformed records and cycles consistently",
-      "met": false
+      "met": true
     },
     {
       "text": "Existing project validation and legacy warning tests pass",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T17:13:17.459Z",
-  "updatedAt": "2026-12-25T17:13:17.459Z"
+  "updatedAt": "2026-12-25T18:31:37.749Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Canonical strict typed project diagnostics collect independent malformed JSON/Markdown and graph errors without rewriting records or dropping legacy warnings.",
+    "verifiedBy": "deno task check: 153 core tests and 2 Pages tests passed, 1 opt-in ignored; CLI invalid project returns exit 1 with matching diagnostics",
+    "changedFiles": [
+      "src/project-validation.ts",
+      "src/index.js",
+      "src/index.d.ts",
+      "deno.json",
+      "deno-tests/project-validation-check.ts",
+      "test/project-validation.test.js"
+    ]
+  },
+  "completedAt": "2026-12-25T18:31:37.749Z"
 }
