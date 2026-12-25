@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ae31-5193-7c61-90b0-f6e77c563527",
+  "number": 123,
+  "title": "Type canonical project validation and diagnostics",
+  "kind": "task",
+  "description": "Migrate full project graph and record validation with typed diagnostics; catch malformed IDs, references and cycles without dropping legacy warnings.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2adda-517b-7f63-a833-4fb65b9ce7e5",
+  "why": "Give agents trustworthy feedback about repository consistency.",
+  "acceptance": [
+    {
+      "text": "Canonical validation reports malformed records and cycles consistently",
+      "met": false
+    },
+    {
+      "text": "Existing project validation and legacy warning tests pass",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T17:13:17.459Z",
+  "updatedAt": "2026-12-25T17:13:17.459Z"
+}

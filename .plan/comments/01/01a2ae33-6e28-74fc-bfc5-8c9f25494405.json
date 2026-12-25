@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ae33-6e28-74fc-bfc5-8c9f25494405",
+  "ticketId": "01a2ae31-4f71-713f-b4c9-27a9965d8acf",
+  "body": "Canonical strict Markdown document API, preserves existing JSON-valued headers and extension metadata, prevents newline growth on metadata-only edits, validates document identities and links. Shared checkout lock and revision recheck after temporary write prevent lost updates.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T17:15:35.848Z"
+}

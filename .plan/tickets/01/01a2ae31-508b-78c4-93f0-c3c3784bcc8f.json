@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ae31-508b-78c4-93f0-c3c3784bcc8f",
+  "number": 122,
+  "title": "Type comments and relationship storage APIs",
+  "kind": "task",
+  "description": "Introduce typed comments and relationship record boundaries, keep relation cycle checks and locking; preserve record format and legacy references.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2adda-517b-7f63-a833-4fb65b9ce7e5",
+  "why": "Protect shared planning records and explicit dependencies.",
+  "acceptance": [
+    {
+      "text": "Comment and relationship APIs pass strict type checking",
+      "met": false
+    },
+    {
+      "text": "Existing duplicate, endpoint and cycle regressions pass",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T17:13:17.195Z",
+  "updatedAt": "2026-12-25T17:13:17.195Z"
+}
