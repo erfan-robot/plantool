@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ae9a-ad7f-7103-8927-6dd26e626474",
+  "ticketId": "01a2ae99-0b4e-7343-94d7-804931429956",
+  "body": "Strict canonical decision model types metadata, criteria, scores, parser and readiness; malformed records return ValidationError, parent cycles terminate, legacy numeric string weights and extension metadata stay intact.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T19:08:22.271Z"
+}

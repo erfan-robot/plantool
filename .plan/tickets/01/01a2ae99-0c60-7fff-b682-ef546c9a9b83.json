@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ae99-0c60-7fff-b682-ef546c9a9b83",
+  "number": 125,
+  "title": "Type decision API evaluation and lifecycle",
+  "kind": "task",
+  "description": "Migrate ask, option creation, scoring, evaluation, recommendation, choosing, reopening and settlement through typed public API; preserve human ownership and protect concurrent lifecycle changes.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2adda-527e-7ccd-a1a0-65ba7e5fbffc",
+  "acceptance": [
+    {
+      "text": "Decision API exposes typed inputs and results",
+      "met": false
+    },
+    {
+      "text": "Owner restrictions scoring and lifecycle tests pass",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T19:06:35.487Z",
+  "updatedAt": "2026-12-25T19:08:21.416Z",
+  "why": "Keep human-owned decisions protected and scoring and state transitions consistent through every interface."
+}
