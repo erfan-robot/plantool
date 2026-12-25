@@ -33,6 +33,7 @@ export interface Assignee {
 }
 export interface NextTicket {
   id: string;
+  key: string | null;
   title: string;
   kind: TicketKind;
   status: Status;

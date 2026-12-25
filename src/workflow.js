@@ -2,13 +2,13 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { ConflictError, NotFoundError, ValidationError } from './index.js';
+import { ConflictError, ValidationError } from './index.js';
 import { designModel } from './design.js';
 import { sharedClaim, sharedRelease, claimsElsewhere } from './claims.js';
-import { buildWorkGraph, isFinished, leaseActive, readinessOf } from './work-graph.ts';
+import { nextTicketsFrom } from './next-ranking.ts';
+import { buildWorkGraph, leaseActive, readinessOf } from './work-graph.ts';
 export { isFinished, readinessOf } from './work-graph.ts';
 
-import { TICKET_KINDS, PRIORITY_RANK } from './planning-types.ts';
 export { TICKET_KINDS, PRIORITY_RANK } from './planning-types.ts';
 const DEFAULT_LEASE_MINUTES = 60;
 
@@ -19,36 +19,14 @@ export async function workGraph(p) {
   return buildWorkGraph(tickets, relations, await designModel(p, tickets));
 }
 
-/** Ready tickets, ranked for an agent: priority (inherited), unblocking impact, focus, age. */
-export async function nextTickets(p, { limit = 5, parentId, now = Date.now(), includeSharedClaims = true } = {}) {
-  const g = await workGraph(p);
-  let pool = g.tickets;
-  if (parentId) { if (!g.byId.has(parentId)) throw new NotFoundError(`Ticket not found: ${parentId}`); pool = [g.byId.get(parentId), ...g.descendants(parentId)]; }
-  // Read-only exporters use the same ranking against the committed plan,
-  // without reading machine-local worktree claims or agent identities.
-  const elsewhere = includeSharedClaims ? await claimsElsewhere(p, now) : new Map();
-  const candidates = pool.filter(t => !elsewhere.has(t.id) && (t.status === 'todo' || (t.status === 'in_progress' && t.assignee && !leaseActive(t, now))));
-  const rows = [];
-  for (const t of candidates) {
-    if (!readinessOf(g, t, now).ready) continue;
-    const ancestors = g.ancestors(t.id);
-    // An explicit priority wins; the default 'normal' inherits from the nearest ancestor with an explicit priority.
-    const source = [t, ...ancestors].find(x => x.priority && x.priority !== 'normal');
-    const rank = PRIORITY_RANK[source?.priority] ?? 1;
-    const seen = new Set(), stack = [t.id, ...ancestors.map(a => a.id)].flatMap(id => g.blocksOut.get(id) ?? []);
-    while (stack.length) { const id = stack.pop(); if (seen.has(id)) continue; seen.add(id); stack.push(...(g.blocksOut.get(id) ?? [])); }
-    const unblocks = [...seen].filter(id => !isFinished(g.byId.get(id))).length;
-    const parent = t.parentId ? g.byId.get(t.parentId) : null;
-    const focus = !!parent && ((g.children.get(parent.id) ?? []).some(s => s.id !== t.id && s.status === 'in_progress') || parent.status === 'in_progress');
-    const effectivePriority = Object.keys(PRIORITY_RANK).find(k => PRIORITY_RANK[k] === rank);
-    const reasons = [`priority ${effectivePriority}${effectivePriority !== t.priority ? ' (inherited)' : ''}`];
-    if (unblocks) reasons.push(`unblocks ${unblocks} ticket(s)`);
-    if (focus) reasons.push('continues active work in the same parent');
-    if (t.status === 'in_progress') reasons.push(`lease of ${t.assignee.agent} expired`);
-    rows.push({ id: t.id, key: p.ticketKey ? p.ticketKey(t) : null, title: t.title, kind: t.kind ?? 'task', status: t.status, priority: t.priority, effectivePriority, unblocks, focus, path: ancestors.map(a => a.title).reverse(), createdAt: t.createdAt, reasons });
-  }
-  rows.sort((a, b) => PRIORITY_RANK[b.effectivePriority] - PRIORITY_RANK[a.effectivePriority] || b.unblocks - a.unblocks || Number(b.focus) - Number(a.focus) || a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
-  return rows.slice(0, Math.max(0, limit));
+/** Shared typed ranker; the legacy IO modules provide the narrow loader. */
+export async function nextTickets(p, options) {
+  return nextTicketsFrom({
+    graph: () => workGraph(p),
+    resolveTicket: ref => p.resolveTicket(ref),
+    claimsElsewhere: async now => new Set((await claimsElsewhere(p, now)).keys()),
+    ticketKey: ticket => p.ticketKey ? p.ticketKey(ticket) : null,
+  }, options);
 }
 
 /** Short cross-process lock outside the repository; protects claim against concurrent agents in one checkout. */
