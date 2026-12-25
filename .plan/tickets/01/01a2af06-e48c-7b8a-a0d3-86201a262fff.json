@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2af06-e48c-7b8a-a0d3-86201a262fff",
+  "number": 132,
+  "title": "Type canonical Next ranker and claim-aware adapter",
+  "kind": "task",
+  "description": "Extract pure priority, inherited unblocking impact, focus and age ranking with strict result/options and a narrow loader, preserving committed-only public behavior and adding parent-key scope support.",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2aef8-9ca7-7d66-b692-754daf2af03a",
+  "why": "Let the CLI, MCP and public roadmap share a reliable queue without leaking machine-local claim identities.",
+  "acceptance": [
+    {
+      "text": "Next result and options compile strictly and ranking matches legacy behavior",
+      "met": true
+    },
+    {
+      "text": "Scope and claim privacy tests pass",
+      "met": true
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T21:06:34.252Z",
+  "updatedAt": "2026-12-25T21:08:09.414Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Canonical strict next-ranking.ts, pure deterministic priority/inherited unblocking/focus/age/id ranking, narrow loader reads only claim IDs and skips registry entirely for committed-only export, typed public key and NextOptions, parent scope accepts ticket keys or UUIDs.",
+    "verifiedBy": "deno task check 165 core and 2 Pages tests passed, one opt-in ignored; 3 focused ranking, claim adapter and CLI scope tests.",
+    "changedFiles": [
+      "src/next-ranking.ts",
+      "src/workflow.js",
+      "src/planning-types.ts",
+      "src/index.d.ts",
+      "deno.json",
+      "deno-tests/next-ranking-check.ts",
+      "test/next-ranking.test.js"
+    ]
+  },
+  "completedAt": "2026-12-25T21:08:09.414Z"
+}

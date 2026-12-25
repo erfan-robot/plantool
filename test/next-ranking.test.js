@@ -1,0 +1,57 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { initProject, openProject } from '../src/index.js';
+import { buildWorkGraph } from '../src/work-graph.ts';
+import { nextTicketsFrom, rankNext } from '../src/next-ranking.ts';
+
+const row=(id,data={})=>({id,title:id,kind:'task',status:'todo',priority:'normal',parentId:null,createdAt:'2026-01-01T00:00:00.000Z',...data});
+const edge=(sourceId,targetId)=>({id:sourceId+'-'+targetId,sourceId,targetId,type:'blocks'});
+const now=Date.parse('2026-02-01T00:00:00Z');
+const graph=(tickets,relations=[])=>buildWorkGraph(tickets,relations,{providerEdges:[],names:new Map()});
+test('canonical Next tie-breaks and reasons preserve priority, impact, focus, age and id',()=>{
+  const parent=row('parent',{priority:'urgent',status:'in_progress'});
+  const inherited=row('child',{parentId:'parent'}),direct=row('direct',{priority:'urgent'});
+  const impact=row('impact',{priority:'urgent'}),wait=row('wait'),wait2=row('wait2');
+  const older=row('older',{createdAt:'2025-01-01T00:00:00.000Z'});
+  const a=row('a'),b=row('b');
+  const expired=row('expired',{status:'in_progress',assignee:{agent:'old',expiresAt:'2026-01-01T00:00:00Z'}});
+  const active=row('active',{status:'in_progress',assignee:{agent:'new',expiresAt:'2026-03-01T00:00:00Z'}});
+  const g=graph([parent,inherited,direct,impact,wait,wait2,older,b,a,expired,active],[edge('parent','wait'),edge('impact','wait'),edge('wait','wait2')]);
+  const options={limit:Infinity,parentId:null,now,claimedElsewhere:new Set(['b']),ticketKey:t=>'EX-'+t.id};
+  const rows=rankNext(g,options);
+  assert.deepEqual(rows.map(x=>x.id),['child','impact','direct','older','a','expired']);
+  assert.deepEqual(rows[0].reasons,['priority urgent (inherited)','unblocks 2 ticket(s)','continues active work in the same parent']);
+  assert.equal(rows[0].key,'EX-child');
+  assert.deepEqual(rows.at(-1).reasons,['priority normal','lease of old expired']);
+  assert.deepEqual(rankNext(g,{...options,limit:2}).map(x=>x.id),['child','impact']);
+});
+test('committed-only adapter never reads claim registry and validates options before reading',async()=>{
+  let reads=0,loads=0;
+  const g=graph([row('a'),row('b')]);
+  const host={graph:async()=>{loads++;return g;},resolveTicket:async ref=>ref,claimsElsewhere:async()=>{reads++;return new Set(['a']);},ticketKey:t=>t.id};
+  assert.deepEqual((await nextTicketsFrom(host,{includeSharedClaims:false})).map(x=>x.id),['a','b']);
+  assert.equal(reads,0);
+  assert.deepEqual((await nextTicketsFrom(host,{})).map(x=>x.id),['b']);
+  assert.equal(reads,1);
+  for(const options of [null,[],{limit:NaN},{includeSharedClaims:'false'},{parentId:3},{now:Infinity}]) await assert.rejects(()=>nextTicketsFrom(host,options),{code:'VALIDATION'});
+  assert.equal(loads,2);
+});
+test('actual CLI and library Next accept parent key and preserve UUID scope',async t=>{
+  const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool next scope '));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));
+  await initProject({cwd,key:'NXT'});
+  const p=await openProject({cwd});
+  const parent=await p.tickets.create({title:'Parent'}),child=await p.tickets.create({title:'Child',parentId:parent.id}),other=await p.tickets.create({title:'Other'});
+  const byKey=await p.next({parentId:p.ticketKey(parent),includeSharedClaims:false});
+  assert.deepEqual(byKey.map(r=>r.id),[child.id]);
+  assert.deepEqual(byKey,await p.next({parentId:parent.id,includeSharedClaims:false}));
+  const cli=fileURLToPath(new URL('../bin/plantool.js',import.meta.url));
+  const result=spawnSync(process.execPath,[cli,'next','--parent','NXT-1','--format','json'],{cwd,encoding:'utf8'});
+  assert.equal(result.status,0,result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout).map(r=>r.id),[child.id]);
+  assert.ok(!(await p.next({parentId:'NXT-1'})).some(x=>x.id===other.id));
+});

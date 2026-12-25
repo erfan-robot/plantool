@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2af06-e581-7f40-bc59-b6778f5ccc24",
+  "number": 133,
+  "title": "Type dependency and relation graph projections",
+  "kind": "task",
+  "description": "Migrate dependency snapshot and bounded edge/node projection, relation graph layers and deterministic sorting with typed narrow graph hosts. Preserve explicit/provider grouping, endpoints and stale snapshots.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2aef8-9ca7-7d66-b692-754daf2af03a",
+  "why": "Keep graph views consistent and usable by agents and humans.",
+  "acceptance": [
+    {
+      "text": "Graph results compile strictly",
+      "met": false
+    },
+    {
+      "text": "Existing scope/cap/snapshot/layer tests pass",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T21:06:34.497Z",
+  "updatedAt": "2026-12-25T21:06:34.497Z"
+}

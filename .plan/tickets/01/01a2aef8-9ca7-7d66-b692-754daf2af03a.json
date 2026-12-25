@@ -5,7 +5,7 @@
   "title": "Type canonical Next ranking and graph projections",
   "kind": "task",
   "description": "Migrate Next ranking, dependency projection, relation graph layers and snapshot contracts; preserve public committed-only ranking and deterministic ordering. Split if needed.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -24,5 +24,5 @@
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T20:50:58.343Z",
-  "updatedAt": "2026-12-25T20:50:58.343Z"
+  "updatedAt": "2026-12-25T21:06:34.030Z"
 }
