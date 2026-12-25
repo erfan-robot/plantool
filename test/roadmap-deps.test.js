@@ -186,3 +186,16 @@ test('snapshots include scoped data and options and leave project records untouc
   const afterRelation=await Promise.all(relationFiles.map(f=>fs.readFile(path.join(relationDir,f),'utf8')));
   assert.equal(afterRoot,beforeRoot);assert.deepEqual(afterRelation,beforeRelation,'graph reads do not mutate stored plan data');
 });
+
+test('dependency snapshots retain exact historical bytes and reject malformed envelopes', async t => {
+  const {p}=await project(t);
+  const a=await p.tickets.create({title:'Before'});
+  const b=await p.tickets.create({title:'After'});
+  await p.relations.add(a.id,b.id,'blocks');
+  const g=await p.deps({root:b.id});
+  const {createHash}=await import('node:crypto');
+  const expected=createHash('sha256').update(JSON.stringify({rootId:b.id,includeFinished:false,limit:200,nodes:g.nodes,edges:g.edges})).digest('hex').slice(0,16);
+  assert.equal(g.snapshot,expected);
+  for(const options of [null, [], 42, 'not options']) await assert.rejects(()=>p.deps(options),{code:'VALIDATION'});
+  await assert.rejects(()=>p.deps({root:uuidv7()}),{code:'NOT_FOUND'});
+});
