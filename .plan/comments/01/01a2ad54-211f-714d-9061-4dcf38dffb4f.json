@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ad54-211f-714d-9061-4dcf38dffb4f",
+  "ticketId": "01a2ad4e-d2f3-78d2-801e-e2b54a06745e",
+  "body": "Initial Deno CI succeeded on Linux/macOS/Windows. Legacy Node CI discovered the Deno runner by its generic tools/test.ts filename and tried it as a node:test case; actual 126 tests passed. Rename to tools/run-deno-suite.ts to retain identical Deno behavior and avoid unintended test discovery. Re-run both matrices.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T13:11:41.601Z"
+}
