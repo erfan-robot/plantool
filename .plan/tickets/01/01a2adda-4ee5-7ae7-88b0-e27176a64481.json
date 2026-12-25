@@ -5,7 +5,7 @@
   "title": "Type project configuration, initialization and project key lifecycle",
   "kind": "task",
   "description": "Type init/find/open configuration boundary, keys and ticket references in an isolated module. Keep project initialization, schema version, IDs and settings compatible.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,29 @@
   "acceptance": [
     {
       "text": "Clean project initialization/config validation and project key regression pass",
-      "met": false
+      "met": true
     },
     {
       "text": "Legacy direct API preserved",
-      "met": false
+      "met": true
     }
   ],
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T15:38:15.141Z",
-  "updatedAt": "2026-12-25T15:38:15.141Z"
+  "updatedAt": "2026-12-25T16:04:19.848Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Canonical strict project-config.ts covers unknown config boundary, project initialization/discovery, key derivation/renumbering and ticket references. Legacy index orchestration and public APIs remain; extension metadata/legacy missing key preserved. Reject stale config writes by revision, reject symlink replacement, invalid key before setup, atomically update valid config.",
+    "verifiedBy": "deno task check: 140 core +2 Pages tests passed,1 model opt-in ignored; 3 focused project config tests cover legacy metadata, key lifecycle, invalid key/shape, safe path and stale config writers; strict compile, plan validate/check and public export.",
+    "changedFiles": [
+      "src/project-config.ts",
+      "src/index.js",
+      "src/index.d.ts",
+      "deno.json",
+      "deno-tests/project-config-check.ts",
+      "test/project-config.test.js"
+    ]
+  },
+  "completedAt": "2026-12-25T16:04:19.848Z"
 }

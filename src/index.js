@@ -24,62 +24,15 @@ export { uuidv7, deriveKey, ticketKey } from './storage-primitives.ts';
 import { readJson, writeJson, cached, listJson, _store } from './record-storage.ts';
 export { _store } from './record-storage.ts';
 
-const kinds = ['goals', 'plans', 'decisions'];
-const designFolders = ['components', 'types', 'contracts'];
+import { initProject, findProject, loadProjectState, writeConfig, ticketRef, keysApi, sortRecords, DOCUMENT_FOLDERS as kinds, DESIGN_FOLDERS as designFolders } from './project-config.ts';
+export { initProject, findProject } from './project-config.ts';
 
-/** Accepts a UUID or a KEY-number reference and returns the ticket UUID. */
-async function ticketRef(p, ref) {
-  if (UUID_RE.test(ref ?? '')) return ref;
-  const m = /^([A-Za-z][A-Za-z0-9]{1,9})-(\d+)$/.exec(String(ref ?? '').trim());
-  if (ref === undefined || ref === null || String(ref).trim() === '') throw new ValidationError('A ticket id or key is required, for example POKE-12');
-  if (!m) throw new ValidationError(`Invalid ticket reference: ${ref}`, { ref });
-  if (m[1].toUpperCase() !== p.key) throw new NotFoundError(`Ticket ${ref} is not in project ${p.key}`, { ref });
-  const n = Number(m[2]); const hits = (await listJson(p, 'tickets')).filter(t => t.number === n);
-  if (!hits.length) throw new NotFoundError(`Ticket not found: ${ref}`, { ref });
-  if (hits.length > 1) throw new ConflictError(`Ticket key ${ref} is used by ${hits.length} tickets; run plantool keys renumber`, { ref, ids: hits.map(t => t.id) });
-  return hits[0].id;
-}
-async function writeConfig(p, config) {
-  const file = path.join(p.dir, 'config.json'), temp = `${file}.${process.pid}.${randomBytes(5).toString('hex')}.tmp`;
-  await fs.writeFile(temp, canonical(config), { flag: 'wx' }); await fs.rename(temp, file); p.config = config; p.key = config.key ?? deriveKey(config.name);
-}
-export async function findProject(cwd = process.cwd()) {
-  let dir = path.resolve(cwd);
-  for (;;) {
-    const marker = path.join(dir, '.plan', 'config.json');
-    if (await exists(marker)) return dir;
-    const parent = path.dirname(dir); if (parent === dir) return null; dir = parent;
-  }
-}
-
-export async function initProject({ cwd = process.cwd(), name = path.basename(path.resolve(cwd)), key } = {}) {
-  const root = path.resolve(cwd), dir = path.join(root, '.plan'), configPath = path.join(dir, 'config.json');
-  if (await exists(configPath)) throw new ConflictError(`plantool is already initialized at ${root}`);
-  if(await exists(dir)){const st=await fs.lstat(dir);if(st.isSymbolicLink()||!st.isDirectory())throw new ValidationError('.plan must not be a symlink or non-directory');if((await fs.readdir(dir)).length)throw new ConflictError(`Refusing to initialize over existing data in ${dir}`);}
-  await fs.mkdir(dir, { recursive: true });
-  const projectKey = key === undefined ? deriveKey(name) : String(key).toUpperCase(); if (!KEY_RE.test(projectKey)) throw new ValidationError(`Project key must be 2-10 letters or digits starting with a letter: ${key}`);
-  const config = { schemaVersion: 1, projectId: uuidv7(), name: String(name || 'Project'), key: projectKey, statuses: [...DEFAULT_STATUSES], properties: {}, createdAt: nowIso() };
-  await fs.writeFile(configPath, canonical(config), { flag: 'wx' });
-  for (const d of ['tickets', 'comments', 'relationships', ...kinds, ...designFolders]) await fs.mkdir(path.join(dir, d), { recursive: true });
-  return config;
-}
-
-/** cache: keep parsed records in memory, revalidated on every read by file size+mtime (for long-lived processes such as plantool serve). */
-export async function openProject({ cwd = process.cwd(), cache = false } = {}) {
-  const root = await findProject(cwd); if (!root) throw new NotFoundError(`No .plan project found from ${path.resolve(cwd)}`);
-  const dir = path.join(root, '.plan');
-  const st = await fs.lstat(dir); if (!st.isDirectory() || st.isSymbolicLink()) throw new ValidationError('.plan must be a real directory');
-  let config;
-  try { await assertSafePath(dir,path.join(dir,'config.json')); config = JSON.parse(await fs.readFile(path.join(dir, 'config.json'), 'utf8')); }
-  catch (e) { throw new ValidationError(`Cannot read .plan/config.json: ${e.message}`, { path: '.plan/config.json' }); }
-  if (config.schemaVersion !== 1) throw new UnsupportedSchemaVersionError(`Unsupported project schema version: ${config.schemaVersion}`);
-  try{checkId(config.projectId);}catch(e){throw new ValidationError(`Invalid projectId in .plan/config.json: ${e.message}`);}
-  if (!Array.isArray(config.statuses) || !config.statuses.length || config.statuses.some(x=>typeof x!=='string'||!x.trim()) || new Set(config.statuses).size !== config.statuses.length) throw new ValidationError('Project statuses must be a non-empty list of unique strings');
-  if (config.key !== undefined && !KEY_RE.test(config.key)) throw new ValidationError(`Invalid project key in .plan/config.json: ${config.key}`);
-  const p = { root, dir, config, key: config.key ?? deriveKey(config.name), cache: cache ? new Map() : null };
+/** Keep JS project orchestration while the canonical configuration boundary is typed. */
+export async function openProject(options = {}) {
+  const p = await loadProjectState(options);
   p.ticketKey = t => ticketKey(p, t);
   p.resolveTicket = ref => ticketRef(p, ref);
-  p.keys = keysApi(p);
+  p.keys = keysApi(p, withLock);
   p.tickets = ticketApi(p); p.documents = documentApi(p); p.comments = commentApi(p); p.relations = relationApi(p);
   p.validate = () => validateProject(p);
   p.search = (query, options) => searchProject(p, query, options);
@@ -186,29 +139,6 @@ function ticketApi(p) {
   };
 }
 const isFinished = t => t?.status==='done' || t?.status==='cancelled';
-function keysApi(p) {
-  return {
-    /** Sets the project key (optional) and numbers tickets without a number in creation order. */
-    async init({ key } = {}) {
-      return withLock(p, 'ticket-number', async () => {
-        if (key !== undefined) { const k = String(key).toUpperCase(); if (!KEY_RE.test(k)) throw new ValidationError(`Project key must be 2-10 letters or digits starting with a letter: ${key}`); await writeConfig(p, { ...p.config, key: k }); }
-        else if (!p.config.key) await writeConfig(p, { ...p.config, key: p.key });
-        const all = (await listJson(p, 'tickets')).slice().sort(sortRecords); let max = all.reduce((m, x) => Math.max(m, Number.isInteger(x.number) ? x.number : 0), 0); let assigned = 0;
-        for (const t of all) if (!Number.isInteger(t.number)) { await writeJson(p, 'tickets', { ...t, number: ++max }); assigned++; }
-        return { key: p.key, assigned, total: all.length };
-      });
-    },
-    /** Gives every ticket that shares a number with an older ticket a new number. */
-    async renumber() {
-      return withLock(p, 'ticket-number', async () => {
-        const all = (await listJson(p, 'tickets')).slice().sort(sortRecords); let max = all.reduce((m, x) => Math.max(m, Number.isInteger(x.number) ? x.number : 0), 0); const seen = new Set(), changed = [];
-        for (const t of all) { if (!Number.isInteger(t.number)) continue; if (seen.has(t.number)) { const n = ++max; await writeJson(p, 'tickets', { ...t, number: n }); changed.push({ id: t.id, from: `${p.key}-${t.number}`, to: `${p.key}-${n}` }); } else seen.add(t.number); }
-        return { changed };
-      });
-    },
-  };
-}
-function sortRecords(a,b) { return String(a.createdAt).localeCompare(String(b.createdAt)) || a.id.localeCompare(b.id); }
 function descendants(all, id) { const map = childIndex(all), out = [], stack = [...(map.get(id) ?? [])].reverse(); while(stack.length) { const cur=stack.pop(); out.push(cur); const c=map.get(cur.id)??[]; for(let i=c.length-1;i>=0;i--) stack.push(c[i]); } return out; }
 function childIndex(all) { const m=new Map(); for(const t of all) { if(!m.has(t.parentId)) m.set(t.parentId,[]); m.get(t.parentId).push(t); } for(const v of m.values()) v.sort(sortRecords); return m; }
 async function ensureCanParent(p, id, parentId) {
