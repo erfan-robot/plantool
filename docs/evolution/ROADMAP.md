@@ -38,3 +38,22 @@ Only move the stable worker to the new version after the parity and release gate
 Prioritize a working vertical slice over infrastructure breadth. E03 and E05 can progress alongside migration. E09 is optional for the first runner. Do not introduce distributed infrastructure until single-worker execution is reliable.
 
 Evaluation: fixed task corpus, same tools and budgets, repeated runs, independent tests and held-out tasks. Compare small/large models with Issues versus Plantool and, on supported tasks, native versus Lira. Record success, regressions, input/output tokens, total cost including retries/review, elapsed time, human interventions and escalation rate. Publish aggregate safe metrics. Set numerical promotion thresholds after baseline, with owner approval; never invent measured results.
+
+## Local coding-agent and independent review pilot (PLAN-102–108)
+
+Owner direction: finish the stable, dependency-free Deno/strict TypeScript baseline first (PLAN-82). Then test whether a small **local** model can implement a small task, open a pull request, and iterate on an independent review from Dot or another authorized reviewer. This is a bounded experiment, not permission for a model to merge arbitrary changes or operate on production repositories. The native tickets are blocked by PLAN-82 and ordered PLAN-103 → PLAN-108.
+
+| Ticket | Milestone |
+|---|---|
+| PLAN-103 | Freeze five small test tasks, acceptance contracts, independent tests, budgets and evaluation metrics. |
+| PLAN-104 | Minimal Deno runner with replaceable local-model adapter, mock first, narrow worktree/command scope. |
+| PLAN-105 | Publish an in-scope candidate PR with exact head and evidence using a restricted writer identity. |
+| PLAN-106 | Independent reviewer examines ticket, diff and tests, returns concrete change requests or approval. |
+| PLAN-107 | Feed review findings back to the author; verify the new head, rerun checks, and use a separate merge gate. |
+| PLAN-108 | Run the actual pilot on approved hardware, report measured results, decide whether to expand. |
+
+**Candidate state machine:** ready → claimed → sandboxed implementation → local Deno verification → candidate PR → independent review → either changes requested → revised candidate and fresh verification/review, approved + exact-head CI successful → eligible for a separately authorized merge, or failed/budget exhausted → escalated. A merge updates the native ticket outcome with exact commit, verification evidence and any remaining work. An open PR alone does not mean a ticket is done.
+
+Use the same canonical Plantool `next` and bounded `context` rather than exposing the entire repository or letting the model guess the next task. The author cannot directly push main, merge, approve itself, access credentials, change the CI/review policy, or extend its own budget. Keep any credentials outside the model context, local source and Git-tracked plan. Start with one task and at most two review/revision rounds; retry only within the assigned scope. The reviewer must examine the actual candidate, not rely on the author's claimed success. Formal GitHub approval requires an independent identity; if one is unavailable, use review comments and explicit owner approval, never self-approval. Require independent checks on the exact candidate SHA after each revision and stop on untrusted or out-of-scope instructions. Model and reviewer roles can use different strengths; use local inference for authoring and reserve stronger review for difficult findings, without assuming paid APIs.
+
+Use a disposable test repository, not production. Record model/runtime/hardware, exact revisions, task acceptance, tests, regressions, review requests, attempts, elapsed time, token use, local resource use, paid API spend, escalation and human intervention. Compare to a fixed baseline; publish only real measured aggregate results. No model selection, credentials, actual external setup or automatic real merges are implied by this plan; those are evaluated at the corresponding pilot stage.

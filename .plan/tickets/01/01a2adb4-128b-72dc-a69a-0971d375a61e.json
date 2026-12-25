@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2adb4-128b-72dc-a69a-0971d375a61e",
+  "number": 107,
+  "title": "Complete a bounded revision loop with a separate merge gate",
+  "kind": "task",
+  "description": "Author consumes specific change requests, edits allowed files, retests and updates same PR. Reviewer rechecks new head and unresolved findings; CI must pass for that exact head. Max two revision rounds initially, then escalate; stop on conflicting or unsafe changes. No merge by writer. Merge only with distinct approval and protected branch rules plus explicit pilot authorization.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2adb4-0d53-7905-8e75-e4327f2c7415",
+  "why": "Prove a small model can self-correct under feedback without an uncontrolled loop.",
+  "acceptance": [
+    {
+      "text": "Mock change request then fix then re-review then CI demonstrated",
+      "met": false
+    },
+    {
+      "text": "Stale approvals and wrong SHA rejected",
+      "met": false
+    },
+    {
+      "text": "Failed checks or exhausted iteration budget block merge",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T14:56:29.323Z",
+  "updatedAt": "2026-12-25T14:56:29.323Z"
+}

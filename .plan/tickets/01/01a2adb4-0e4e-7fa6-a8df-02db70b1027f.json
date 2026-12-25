@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2adb4-0e4e-7fa6-a8df-02db70b1027f",
+  "number": 103,
+  "title": "Define pilot workflow, evaluation fixtures and acceptance gates",
+  "kind": "task",
+  "description": "Use an isolated disposable test repository, five small low-risk representative TypeScript tasks with hidden independent checks plus deterministic fixture tests. Write role permissions, baseline comparisons, allowed commands, time/iteration budgets and evidence schema. Choose real hardware/model only after local availability is measured.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2adb4-0d53-7905-8e75-e4327f2c7415",
+  "why": "A bounded repeatable experiment distinguishes model capability from anecdotes.",
+  "acceptance": [
+    {
+      "text": "Five test tasks and acceptance contracts fixed before running",
+      "met": false
+    },
+    {
+      "text": "Independent tests and metrics defined",
+      "met": false
+    },
+    {
+      "text": "No production repo, paid model or secret required",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T14:56:28.238Z",
+  "updatedAt": "2026-12-25T14:56:28.238Z"
+}

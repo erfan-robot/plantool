@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2adb4-0f65-7dbc-a6f5-68021774e59e",
+  "number": 104,
+  "title": "Implement a minimal Deno local-model runner and mock adapter",
+  "kind": "task",
+  "description": "Select one ready leaf, create isolated worktree, pass bounded Plantool context, invoke a local endpoint/model adapter without paid API, validate tool calls, apply in-scope edits and run Deno checks. Mock first, no network by default; local real model only after hardware, runtime and model choice are explicitly reviewed.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2adb4-0d53-7905-8e75-e4327f2c7415",
+  "why": "Keep model replaceable and application deterministic rather than giving a small model unrestricted shell access.",
+  "acceptance": [
+    {
+      "text": "Mock provider passes end-to-end single-ticket workflow",
+      "met": false
+    },
+    {
+      "text": "Scope and timeout violations stop safely",
+      "met": false
+    },
+    {
+      "text": "Model adapter uses local inference, credentials are never in context or Git",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T14:56:28.516Z",
+  "updatedAt": "2026-12-25T14:56:28.516Z"
+}
