@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ad59-7e9a-7a27-aae5-6305533d67d8",
+  "ticketId": "01a2ad56-eadf-7dcf-bd54-eabb6eb26d56",
+  "body": "Configured workflow in .github/workflows/pages.yml: build/test PR without deploy; automatically deploy only this owner repository main with minimal permissions and only dist/plantool-pages. Owner is enabling Settings > Pages > Source GitHub Actions. Actual workflow and public URL verification still pending.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T13:17:33.211Z"
+}

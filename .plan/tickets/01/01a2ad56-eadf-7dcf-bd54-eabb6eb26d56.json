@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ad56-eadf-7dcf-bd54-eabb6eb26d56",
+  "number": 92,
+  "title": "Deploy Plantool snapshot to GitHub Pages on main pushes",
+  "kind": "task",
+  "description": "GitHub Actions build/export/test and publish artifact, exact owner repository and main only, minimal deploy permissions, require Pages Actions source enabled. Verify public URL and matching Git SHA.",
+  "status": "in_progress",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad56-e91e-72cb-bb3a-9cfcb4834c91",
+  "why": "Automatically refresh the read-only dashboard without manual builds.",
+  "acceptance": [
+    {
+      "text": "Workflow builds from committed validated snapshot",
+      "met": false
+    },
+    {
+      "text": "Pages deployment succeeds and public URL matches source SHA",
+      "met": false
+    },
+    {
+      "text": "No source .plan files or private fields uploaded",
+      "met": true
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T13:14:44.318Z",
+  "updatedAt": "2026-12-25T13:17:32.986Z",
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2026-12-25T13:17:32.554Z",
+    "expiresAt": "2026-12-25T14:17:32.554Z"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ad59-7ad6-7b92-b1a7-0dbcb05ca19c",
+  "ticketId": "01a2ad56-ea07-76ca-b466-da7671cf9d89",
+  "body": "Static read-only public snapshot with typed allowlist, hierarchy/rollups, readiness, blockers, search/status filters, safe escaped titles, UTC build time and exact revision. Nonpublic labels omit subtree; no raw records copied.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T13:17:32.247Z"
+}

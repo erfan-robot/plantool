@@ -2,3 +2,4 @@ node_modules/
 coverage/
 *.log
 Claude outputs/
+dist/plantool-pages/

@@ -23,6 +23,19 @@ deno run --no-config --no-lock --no-npm --no-remote --allow-read --allow-write -
 
 Real model embeddings remain an optional integration and are not enabled by these dependency-free tasks. Existing Node-based installations are not changed during the incremental migration. See [the evolution roadmap](docs/evolution/ROADMAP.md).
 
+### Public roadmap (GitHub Pages)
+
+The [published roadmap](https://erfan-robot.github.io/plantool/) is a read-only snapshot of the main branch. The local UI and CLI remain editable. Configure this repository under Settings → Pages → Source: GitHub Actions (no custom domain needed). Every relevant push to main rebuilds and publishes the snapshot; pull requests build and test without deploying.
+
+To preview the standalone artifact without any backend:
+
+```sh
+deno task pages:check
+deno task pages:build
+```
+
+Open `dist/plantool-pages/index.html` in a browser. Public data is restricted to ticket keys, titles, status, type, priority, hierarchy and blocker links. Use the labels `private`, `confidential` or `no-public` to omit a ticket and its descendants from the dashboard. Never publish sensitive requirements: the source repository itself is public. Descriptions, comments, assignees, code plans and raw records are not included. The page shows its actual Git revision and build time when produced in CI.
+
 ### Existing Node package
 
 Plan's published package requires Node.js 22 or newer. Install the command globally with npm:
