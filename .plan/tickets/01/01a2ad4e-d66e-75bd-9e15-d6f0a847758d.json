@@ -5,7 +5,7 @@
   "title": "Type dependency graph, workflow, claims and design contracts",
   "kind": "task",
   "description": "Split graph, workflow and design APIs into independent typed leaves; keep current graph/readiness and Git worktree claim semantics.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -20,5 +20,5 @@
   "size": "l",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T13:05:54.798Z",
-  "updatedAt": "2026-12-25T13:05:54.798Z"
+  "updatedAt": "2026-12-25T20:50:57.820Z"
 }

@@ -5,72 +5,18 @@ import { createHash } from 'node:crypto';
 import { ConflictError, NotFoundError, ValidationError } from './index.js';
 import { designModel } from './design.js';
 import { sharedClaim, sharedRelease, claimsElsewhere } from './claims.js';
-import { decisionReasons } from './decisions.js';
+import { buildWorkGraph, isFinished, leaseActive, readinessOf } from './work-graph.ts';
+export { isFinished, readinessOf } from './work-graph.ts';
 
 import { TICKET_KINDS, PRIORITY_RANK } from './planning-types.ts';
 export { TICKET_KINDS, PRIORITY_RANK } from './planning-types.ts';
 const DEFAULT_LEASE_MINUTES = 60;
-export const isFinished = t => t?.status === 'done' || t?.status === 'cancelled';
 
-/** Loads tickets and blocking edges once and derives the indexes the workflow needs. */
+/** Load canonical project records, then use the pure shared graph. */
 export async function workGraph(p) {
   const tickets = await p.tickets.list({ limit: Infinity });
-  const rels = (await p.relations.list()).filter(r => r.type === 'blocks');
-  const byId = new Map(tickets.map(t => [t.id, t]));
-  const children = new Map();
-  for (const t of tickets) { if (!children.has(t.parentId)) children.set(t.parentId, []); children.get(t.parentId).push(t); }
-  const blockersOf = new Map(), blocksOut = new Map(), providerOf = new Map();
-  // Consumers implicitly wait for the tickets that implement the components they consume.
-  const design = await designModel(p, tickets);
-  for (const e of design.providerEdges) { if (!providerOf.has(e.targetId)) providerOf.set(e.targetId, new Set()); providerOf.get(e.targetId).add(e.sourceId); }
-  for (const r of [...rels, ...design.providerEdges]) {
-    if (!blockersOf.has(r.targetId)) blockersOf.set(r.targetId, []); blockersOf.get(r.targetId).push(r.sourceId);
-    if (!blocksOut.has(r.sourceId)) blocksOut.set(r.sourceId, []); blocksOut.get(r.sourceId).push(r.targetId);
-  }
-  const ancestors = id => { const out = []; const seen = new Set(); let cur = byId.get(id)?.parentId; while (cur && byId.has(cur) && !seen.has(cur)) { seen.add(cur); out.push(byId.get(cur)); cur = byId.get(cur).parentId; } return out; };
-  const descendants = id => { const out = [], stack = [...(children.get(id) ?? [])]; while (stack.length) { const t = stack.pop(); out.push(t); stack.push(...(children.get(t.id) ?? [])); } return out; };
-  const openBlockers = id => [...new Set(blockersOf.get(id) ?? [])].map(x => byId.get(x)).filter(t => t && !isFinished(t));
-  const isProviderEdge = (source, target) => !!providerOf.get(target)?.has(source);
-  return { tickets, byId, children, blockersOf, blocksOut, ancestors, descendants, openBlockers, isProviderEdge, design, explicitEdges: rels };
-}
-
-const leaseActive = (t, now) => !!t.assignee?.expiresAt && Date.parse(t.assignee.expiresAt) > now;
-
-/** Explains why a ticket can or cannot be started now. */
-export function readinessOf(g, ticket, now = Date.now()) {
-  const reasons = [];
-  if (isFinished(ticket)) reasons.push(`ticket is ${ticket.status}`);
-  if (ticket.status === 'in_planning') reasons.push('ticket is still in planning');
-  const openChildren = (g.children.get(ticket.id) ?? []).filter(c => !isFinished(c) && !(ticket.kind === 'decision' && c.kind === 'option'));
-  reasons.push(...decisionReasons(g, ticket));
-  if (openChildren.length) reasons.push(`${openChildren.length} open child ticket(s)`);
-  const own = g.openBlockers(ticket.id);
-  const viaProvider = own.filter(t => g.isProviderEdge(t.id, ticket.id)), explicit = own.filter(t => !viaProvider.includes(t));
-  if (explicit.length) reasons.push(`blocked by ${explicit.map(t => t.id).join(', ')}`);
-  if (viaProvider.length) reasons.push(`waits for provider ticket(s) ${viaProvider.map(t => t.id).join(', ')}`);
-  if (!g.ancestorReadinessCache) g.ancestorReadinessCache = new Map();
-  if (!g.ancestorReadinessCache.has(ticket.id)) {
-    const chain=[],seen=new Set([ticket.id]);let cur=g.byId.get(ticket.id)?.parentId;
-    while(cur&&g.byId.has(cur)&&!seen.has(cur)&&!g.ancestorReadinessCache.has(cur)){seen.add(cur);chain.push(g.byId.get(cur));cur=g.byId.get(cur).parentId;}
-    let inherited=cur&&g.ancestorReadinessCache.has(cur)?g.ancestorReadinessCache.get(cur):[];
-    const addAncestorReasons=a=>{
-      const extra=[];
-      if(a.status==='in_planning')extra.push(`ancestor ${a.id} is in planning`);
-      if(a.status==='cancelled')extra.push(`ancestor ${a.id} is cancelled`);
-      const ab=g.openBlockers(a.id);if(ab.length)extra.push(`ancestor ${a.id} is blocked by ${ab.map(t=>t.id).join(', ')}`);
-      if(extra.length)inherited=[...inherited,...extra];
-    };
-    if(cur&&g.byId.has(cur)&&g.ancestorReadinessCache.has(cur))addAncestorReasons(g.byId.get(cur));
-    for(let i=chain.length-1;i>=0;i--){
-      const a=chain[i];
-      g.ancestorReadinessCache.set(a.id,inherited);
-      addAncestorReasons(a);
-    }
-    g.ancestorReadinessCache.set(ticket.id,inherited);
-  }
-  reasons.push(...g.ancestorReadinessCache.get(ticket.id));
-  if (ticket.status === 'in_progress' && leaseActive(ticket, now)) reasons.push(`claimed by ${ticket.assignee.agent} until ${ticket.assignee.expiresAt}`);
-  return { ready: reasons.length === 0, reasons, openChildren: openChildren.map(t => t.id), blockers: own.map(t => t.id) };
+  const relations = await p.relations.list();
+  return buildWorkGraph(tickets, relations, await designModel(p, tickets));
 }
 
 /** Ready tickets, ranked for an agent: priority (inherited), unblocking impact, focus, age. */

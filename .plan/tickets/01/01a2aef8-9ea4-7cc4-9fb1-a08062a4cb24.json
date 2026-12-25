@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2aef8-9ea4-7cc4-9fb1-a08062a4cb24",
+  "number": 130,
+  "title": "Type design model and diagnostics",
+  "kind": "task",
+  "description": "Migrate design graph, qualified names, provider stage resolution, schema diff and consistency check diagnostics. Split if needed.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad4e-d66e-75bd-9e15-d6f0a847758d",
+  "why": "Keep implicit provider dependencies and schema diagnostics trustworthy.",
+  "acceptance": [
+    {
+      "text": "Design model is typed",
+      "met": false
+    },
+    {
+      "text": "Provider and contract diagnostics tests pass",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T20:50:58.851Z",
+  "updatedAt": "2026-12-25T20:50:58.851Z"
+}

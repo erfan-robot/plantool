@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2aef8-9fa5-7efc-9f52-a9dbb3682f75",
+  "number": 131,
+  "title": "Type canonical design storage and code-plan APIs",
+  "kind": "task",
+  "description": "Migrate components, types, contracts, code plan mutations and public interface contracts, preserving history, revisions and validation. Split if needed.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad4e-d66e-75bd-9e15-d6f0a847758d",
+  "why": "Keep the design layer as a reliable typed source for coding agents.",
+  "acceptance": [
+    {
+      "text": "Design storage and code-plan APIs compile strictly",
+      "met": false
+    },
+    {
+      "text": "Existing API and contract history tests pass",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T20:50:59.109Z",
+  "updatedAt": "2026-12-25T20:50:59.109Z"
+}
