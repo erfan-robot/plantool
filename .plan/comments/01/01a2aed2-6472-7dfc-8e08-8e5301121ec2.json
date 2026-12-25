@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2aed2-6472-7dfc-8e08-8e5301121ec2",
+  "ticketId": "01a2ae99-0c60-7fff-b682-ef546c9a9b83",
+  "body": "Strict canonical decision-api.ts: typed public inputs/results, preflight options, scoring, evaluation, recommendation, decide/reopen and settlement; same-checkout mutation lock and revision guards; human owners protected; multi-record crash consistency explicitly tracked in PLAN-126.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T20:09:13.586Z"
+}

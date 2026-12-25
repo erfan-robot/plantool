@@ -5,7 +5,7 @@
   "title": "Type decision, option and criteria APIs",
   "kind": "task",
   "description": "Migrate decision contracts and validation, option scoring, choosing/reopening and human/agent ownership constraints without changing planning records or eligibility.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,21 @@
   "acceptance": [
     {
       "text": "Decision and option metadata/ownership/score regressions pass",
-      "met": false
+      "met": true
     },
     {
       "text": "Public decision API typechecked",
-      "met": false
+      "met": true
     }
   ],
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T15:38:16.062Z",
-  "updatedAt": "2026-12-25T19:06:34.943Z"
+  "updatedAt": "2026-12-25T20:09:14.245Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "PLAN-124 model and PLAN-125 API both complete; canonical decision types and API validated.",
+    "verifiedBy": "All child acceptance passed and full Deno check succeeded"
+  },
+  "completedAt": "2026-12-25T20:09:14.245Z"
 }

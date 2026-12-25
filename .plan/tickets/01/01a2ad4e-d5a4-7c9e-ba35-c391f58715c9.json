@@ -5,7 +5,7 @@
   "title": "Type canonical storage, ticket and decision APIs",
   "kind": "task",
   "description": "Extract typed storage/record APIs from index.js, split before implementation. Preserve atomic writes, revision tokens, symlink protections and record compatibility.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -24,5 +24,11 @@
   "size": "l",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T13:05:54.596Z",
-  "updatedAt": "2026-12-25T13:05:54.596Z"
+  "updatedAt": "2026-12-25T20:09:14.563Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Canonical storage, config, ticket, document, comments, relationships, validation and decision APIs migrated in strict TypeScript; all child tickets complete.",
+    "verifiedBy": "Validated full Deno suite and native project checks; follow-up crash consistency audit PLAN-126"
+  },
+  "completedAt": "2026-12-25T20:09:14.563Z"
 }
