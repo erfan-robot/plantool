@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ae2d-5a0c-70d7-9b1e-1e0264663ad4",
+  "ticketId": "01a2adda-5050-7752-a2d3-b3e822844869",
+  "body": "Both children complete: PLAN-119 canonical ticket input validation and strict public input contracts; PLAN-120 canonical stateful TypeScript API and hierarchy helpers. All old workflow and API regressions passed.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T17:08:57.484Z"
+}

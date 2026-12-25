@@ -5,7 +5,7 @@
   "title": "Type revision-safe ticket lifecycle and hierarchy API",
   "kind": "task",
   "description": "Migrate canonical create/get/list/update/move/rollup/readiness and hierarchy helpers, preserving idempotency, numbering, completion and optimistic revisions.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -13,16 +13,30 @@
   "acceptance": [
     {
       "text": "Canonical ticket API and host boundaries pass strict Deno check",
-      "met": false
+      "met": true
     },
     {
       "text": "Ticket, idempotency, keys, completion, hierarchy and readiness regressions pass",
-      "met": false
+      "met": true
     }
   ],
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T16:58:36.643Z",
-  "updatedAt": "2026-12-25T17:00:36.740Z",
-  "why": "Make the remaining stateful mutation and read lifecycle strict, without changing valid JSON or workflow semantics."
+  "updatedAt": "2026-12-25T17:08:56.712Z",
+  "why": "Make the remaining stateful mutation and read lifecycle strict, without changing valid JSON or workflow semantics.",
+  "assignee": null,
+  "outcome": {
+    "summary": "Canonical TypeScript ticket lifecycle plus narrow typed adapters to legacy graph/decision hooks. Preserve JSON creation, idempotency, numbering, legacy completion and revision checks; reject malformed options, unsafe parent reads and concurrent opposite reparent cycles.",
+    "verifiedBy": "deno task check: 145 core and 2 Pages tests passed, one opt-in ignored; 3 new focused regression tests and strict compile-time API assertions.",
+    "changedFiles": [
+      "src/ticket-api.ts",
+      "src/index.js",
+      "src/index.d.ts",
+      "deno.json",
+      "deno-tests/ticket-api-check.ts",
+      "test/ticket-api.test.js"
+    ]
+  },
+  "completedAt": "2026-12-25T17:08:56.712Z"
 }

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ae2d-5742-707a-acdc-21e99d25db1a",
+  "ticketId": "01a2ae23-e0e4-7bb1-8c23-7d6cd9964536",
+  "body": "Canonical TypeScript ticket lifecycle plus narrow typed adapters to legacy graph/decision hooks. Preserve JSON creation, idempotency, numbering, legacy completion and revision checks; reject malformed options, unsafe parent reads and concurrent opposite reparent cycles.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T17:08:56.770Z"
+}
