@@ -5,7 +5,7 @@
   "title": "Convert pure markdown and shared planning types to strict TypeScript",
   "kind": "task",
   "description": "Migrate safe Markdown renderer and isolated shared domain contracts incrementally; preserve browser serialized helper behavior and public JS compatibility during transition.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,19 +14,38 @@
   "acceptance": [
     {
       "text": "Compiler checks canonical TypeScript",
-      "met": false
+      "met": true
     },
     {
       "text": "Markdown and browser script safety tests pass",
-      "met": false
+      "met": true
     },
     {
       "text": "Legacy caller paths remain compatible",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T13:05:54.140Z",
-  "updatedAt": "2026-12-25T13:05:54.140Z"
+  "updatedAt": "2026-12-25T13:29:32.725Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Canonical strict src/markdown.ts, src/planning-types.ts with original public declaration types, shared immutable status/kind/relation/priority constants, JS compatibility entry. Local checks verified; separate stacked feature branch is prepared while the Pages PR waits for macOS CI.",
+    "verifiedBy": "deno task check: 128 core tests pass, 1 opt-in model ignored; 1 Pages fixture pass; 22 focused Markdown/browser/workflow pass; strict typecheck including negative checks; canonical plan validate/check and actual 92-ticket export.",
+    "changedFiles": [
+      "src/markdown.ts",
+      "src/markdown.js",
+      "src/planning-types.ts",
+      "src/index.d.ts",
+      "src/index.js",
+      "src/workflow.js",
+      "deno.json",
+      "deno-tests/planning-types-check.ts",
+      "test/markdown.test.js",
+      "test/workflow.test.js",
+      "docs/implementation-decisions.md"
+    ]
+  },
+  "completedAt": "2026-12-25T13:29:32.725Z"
 }

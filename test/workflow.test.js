@@ -131,3 +131,18 @@ test('finishing a ticket with an active claim needs the claimant or force', asyn
   await assert.rejects(p.finish(a.id, { agent: 'two', note: 'someone else' }), { code: 'CONFLICT' });
   assert.equal((await p.finish(a.id, { agent: 'one', note: 'mine' })).ticket.status, 'done');
 });
+
+test('runtime planning constants have one immutable TypeScript source', async () => {
+  const canonical = await import('../src/planning-types.ts');
+  const publicApi = await import('../src/index.js');
+  const workflow = await import('../src/workflow.js');
+  assert.equal(publicApi.DEFAULT_STATUSES, canonical.DEFAULT_STATUSES);
+  assert.equal(publicApi.RELATION_TYPES, canonical.RELATION_TYPES);
+  assert.equal(publicApi.TICKET_KINDS, canonical.TICKET_KINDS);
+  assert.equal(workflow.PRIORITY_RANK, canonical.PRIORITY_RANK);
+  assert.deepEqual([...canonical.DEFAULT_STATUSES], ['todo','in_planning','in_progress','done','cancelled']);
+  assert.ok(Object.isFrozen(canonical.DEFAULT_STATUSES));
+  assert.ok(Object.isFrozen(canonical.TICKET_KINDS));
+  assert.ok(Object.isFrozen(canonical.RELATION_TYPES));
+  assert.ok(Object.isFrozen(canonical.PRIORITY_RANK));
+});

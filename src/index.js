@@ -15,8 +15,8 @@ import { relationGraph } from './relation-graph.js';
 export { relationGraph } from './relation-graph.js';
 export { DEFAULT_COMPONENT_KINDS, normalizeSchema } from './design.js';
 
-export const DEFAULT_STATUSES = Object.freeze(['todo', 'in_planning', 'in_progress', 'done', 'cancelled']);
-export const RELATION_TYPES = Object.freeze(['blocks', 'relates_to', 'duplicates', 'implements', 'validates', 'supersedes']);
+import { DEFAULT_STATUSES, RELATION_TYPES } from './planning-types.ts';
+export { DEFAULT_STATUSES, RELATION_TYPES } from './planning-types.ts';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const kinds = ['goals', 'plans', 'decisions'];
 const designFolders = ['components', 'types', 'contracts'];
