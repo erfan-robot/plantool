@@ -3,7 +3,7 @@
   "tasks": {
     "plan": "deno run --no-lock --no-npm --no-remote --allow-read --allow-write --allow-env --allow-sys --allow-run=git --allow-net=127.0.0.1,localhost bin/plantool.js",
     "serve": "deno task plan serve",
-    "typecheck": "deno check --no-lock --no-npm --no-remote src/sqlite-errors.ts tools/run-deno-suite.ts tools/export-pages.ts deno-tests/pages-check.ts src/markdown.ts src/planning-types.ts deno-tests/planning-types-check.ts src/fields.ts src/schema.ts deno-tests/fields-schema-check.ts src/blueprints.ts deno-tests/blueprints-check.ts src/checklist-model.ts deno-tests/checklist-model-check.ts src/checklists.ts deno-tests/checklist-api-check.ts src/errors.ts src/storage-primitives.ts deno-tests/storage-primitives-check.ts",
+    "typecheck": "deno check --no-lock --no-npm --no-remote src/sqlite-errors.ts tools/run-deno-suite.ts tools/export-pages.ts deno-tests/pages-check.ts src/markdown.ts src/planning-types.ts deno-tests/planning-types-check.ts src/fields.ts src/schema.ts deno-tests/fields-schema-check.ts src/blueprints.ts deno-tests/blueprints-check.ts src/checklist-model.ts deno-tests/checklist-model-check.ts src/checklists.ts deno-tests/checklist-api-check.ts src/errors.ts src/storage-primitives.ts deno-tests/storage-primitives-check.ts src/record-storage.ts deno-tests/record-storage-check.ts",
     "test": "deno run --no-lock --no-npm --no-remote --allow-read --allow-write --allow-env --allow-run=deno tools/run-deno-suite.ts",
     "check": "deno task typecheck && deno task test && deno task pages:check",
     "pages:build": "deno run --no-lock --no-npm --no-remote --allow-read --allow-write=dist --allow-env=GITHUB_SHA --allow-sys tools/export-pages.ts",

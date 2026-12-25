@@ -5,7 +5,7 @@
   "title": "Type canonical record IO, revision checks and record cache",
   "kind": "task",
   "description": "Extract read/write/list/cache storage routines with typed unknown JSON boundaries and revision evidence. Preserve atomic writes, no symlinks, optimistic concurrency and cache invalidation.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,29 @@
   "acceptance": [
     {
       "text": "Round-trip and cache/revision regressions pass",
-      "met": false
+      "met": true
     },
     {
       "text": "Atomic writes and malformed record/error behavior preserved",
-      "met": false
+      "met": true
     }
   ],
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T15:38:14.848Z",
-  "updatedAt": "2026-12-25T15:38:14.848Z"
+  "updatedAt": "2026-12-25T15:54:38.326Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Canonical strict record-storage.ts: typed JSON record shape, revision/hash, data identity, atomic replacement and cache contracts; legacy index.js _store reexports. New pre-rename revision recheck and direct filename identity validation; cache stamp detects same-size/same-mtime atomic replacement, checks base/shard paths and root symlink. Existing worktree locks retained; not a distributed CAS.",
+    "verifiedBy": "deno task check: 137 core + 2 Pages tests passed,1 model opt-in ignored; two focused record-storage regression tests cover typed canonical bytes, duplicate/stale conflicts, malformed records, equal-mtime replacement, swapped directory symlink; strict compile and native plan validate/check.",
+    "changedFiles": [
+      "src/record-storage.ts",
+      "src/storage-primitives.ts",
+      "src/index.js",
+      "deno.json",
+      "deno-tests/record-storage-check.ts",
+      "test/record-storage.test.js"
+    ]
+  },
+  "completedAt": "2026-12-25T15:54:38.326Z"
 }

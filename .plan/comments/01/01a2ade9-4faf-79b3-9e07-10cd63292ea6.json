@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ade9-4faf-79b3-9e07-10cd63292ea6",
+  "ticketId": "01a2adda-4dc0-750c-a9a8-8917de46b427",
+  "body": "Canonical strict record-storage.ts: typed JSON record shape, revision/hash, data identity, atomic replacement and cache contracts; legacy index.js _store reexports. New pre-rename revision recheck and direct filename identity validation; cache stamp detects same-size/same-mtime atomic replacement, checks base/shard paths and root symlink. Existing worktree locks retained; not a distributed CAS.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T15:54:38.383Z"
+}

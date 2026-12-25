@@ -110,6 +110,18 @@ export async function assertSafePath(
       path: target,
     });
   }
+  // A checkout's .plan must remain a real directory even after opening it.
+  try {
+    const st = await fs.lstat(root);
+    if (st.isSymbolicLink() || !st.isDirectory()) {
+      throw new ValidationError(
+        "Canonical storage root must be a real directory",
+        { path: root },
+      );
+    }
+  } catch (e) {
+    if (errorCode(e) !== "ENOENT") throw e;
+  }
   let cur = root;
   for (const part of rel.split(path.sep)) {
     cur = path.join(cur, part);

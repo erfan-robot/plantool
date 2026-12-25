@@ -21,6 +21,9 @@ import { PlanError, NotFoundError, ValidationError, CycleError, ConflictError, U
 export { PlanError, NotFoundError, ValidationError, CycleError, ConflictError, UnsupportedSchemaVersionError, StorageError, OpenWorkError } from './errors.ts';
 import { UUID_RE, REQUEST_KEY_RE, KEY_RE, uuidv7, deriveKey, ticketKey, nowIso, validIsoDate, idPath, canonical, hash, stableJson, checkId, exists, assertSafePath } from './storage-primitives.ts';
 export { uuidv7, deriveKey, ticketKey } from './storage-primitives.ts';
+import { readJson, writeJson, cached, listJson, _store } from './record-storage.ts';
+export { _store } from './record-storage.ts';
+
 const kinds = ['goals', 'plans', 'decisions'];
 const designFolders = ['components', 'types', 'contracts'];
 
@@ -105,65 +108,6 @@ export async function openProject({ cwd = process.cwd(), cache = false } = {}) {
   return p;
 }
 
-async function readJson(file) {
-  try {
-    const text = await fs.readFile(file, 'utf8'); const value = JSON.parse(text);
-    if (value.schemaVersion !== 1) throw new UnsupportedSchemaVersionError(`Unsupported record schema version in ${path.relative(process.cwd(), file)}`);
-    return { value, revision: hash(text) };
-  } catch (e) { if (e instanceof PlanError) throw e; if(e.code==='ENOENT')throw new NotFoundError(`Record not found: ${path.basename(file,'.json')}`,{id:path.basename(file,'.json')}); throw new ValidationError(`Invalid JSON at ${file}: ${e.message}`, { path: file }); }
-}
-async function writeJson(p, folder, record, { expectedRevision, create = false } = {}) {
-  const file = idPath(path.join(p.dir, folder), record.id); await assertSafePath(p.dir,path.dirname(file)); await fs.mkdir(path.dirname(file), { recursive: true }); await assertSafePath(p.dir,file);
-  if (create) {
-    try { await fs.writeFile(file, canonical(record), { flag: 'wx' }); }
-    catch (e) { if (e.code === 'EEXIST') throw new ConflictError(`Record already exists: ${record.id}`); throw new StorageError(e.message); }
-    return record;
-  }
-  const current = await readJson(file);
-  if (expectedRevision && expectedRevision !== current.revision) throw new ConflictError(`Record changed since it was read: ${record.id}`, { id: record.id });
-  const temp = `${file}.${process.pid}.${randomBytes(5).toString('hex')}.tmp`;
-  try { await fs.writeFile(temp, canonical(record), { flag: 'wx' }); await fs.rename(temp, file); }
-  catch (e) { await fs.rm(temp, { force: true }).catch(() => {}); throw new StorageError(`Could not atomically write ${file}: ${e.message}`); }
-  return record;
-}
-const deepFreeze = v => { if (v && typeof v === 'object' && !Object.isFrozen(v)) { Object.freeze(v); for (const x of Object.values(v)) deepFreeze(x); } return v; };
-/** Lists record files of a folder with their size and mtime; the joined string is the cache key. */
-async function folderStamp(p, folder, ext) {
-  const base = path.join(p.dir, folder); if (!await exists(base)) return { stamp: 'missing', files: [] };
-  const files = [], parts = [];
-  for (const shard of (await fs.readdir(base, { withFileTypes: true })).filter(x => x.isDirectory()).sort((a, b) => a.name.localeCompare(b.name))) {
-    const shardPath = path.join(base, shard.name);
-    const entries = (await fs.readdir(shardPath, { withFileTypes: true })).filter(x => x.name.endsWith(ext)).sort((a, b) => a.name.localeCompare(b.name));
-    const stats = await Promise.all(entries.map(e => fs.lstat(path.join(shardPath, e.name))));
-    entries.forEach((e, i) => { files.push(path.join(shardPath, e.name)); parts.push(`${shard.name}/${e.name}:${stats[i].size}:${stats[i].mtimeMs}:${stats[i].isFile() ? 'f' : 'x'}`); });
-  }
-  return { stamp: parts.join('|'), files };
-}
-/** Returns cached records when the folder stamp is unchanged; otherwise runs load() and caches the frozen result. */
-async function cached(p, key, folder, ext, load) {
-  if (!p.cache) return load();
-  const { stamp } = await folderStamp(p, folder, ext);
-  const hit = p.cache.get(key);
-  if (hit && hit.stamp === stamp) return [...hit.value];
-  const value = await load();
-  const after = await folderStamp(p, folder, ext);
-  if (after.stamp === stamp) p.cache.set(key, { stamp, value: deepFreeze(value) }); else p.cache.delete(key);
-  return [...value];
-}
-async function listJson(p, folder) { return cached(p, `json:${folder}`, folder, '.json', () => listJsonUncached(p, folder)); }
-async function listJsonUncached(p, folder) {
-  const base = path.join(p.dir, folder); await assertSafePath(p.dir,base); if (!await exists(base)) return [];
-  const files = [];
-  for (const shard of (await fs.readdir(base, { withFileTypes: true })).filter(x => x.isDirectory()).sort((a,b)=>a.name.localeCompare(b.name))) {
-    const shardPath=path.join(base,shard.name);await assertSafePath(p.dir,shardPath);
-    for (const entry of (await fs.readdir(shardPath,{withFileTypes:true})).filter(x => x.name.endsWith('.json')).sort((a,b)=>a.name.localeCompare(b.name))) {
-      const item=entry.name,file=path.join(shardPath,item);if(entry.isSymbolicLink()||!entry.isFile())throw new ValidationError(`Canonical record is not a regular file: ${file}`);
-      files.push(file);
-    }
-  }
-  const out=[];for(let i=0;i<files.length;i+=128){const batch=await Promise.all(files.slice(i,i+128).map(readJson));for(let j=0;j<batch.length;j++){const value=batch[j].value,expected=path.basename(files[i+j],'.json');if(value.id!==expected)throw new ValidationError(`Record id does not match filename: ${files[i+j]}`,{expected,actual:value.id});out.push(value);}}
-  return out;
-}
 function validateTicketInput(input, statuses, config = {}) {
   if (!input || typeof input.title !== 'string' || !input.title.trim()) throw new ValidationError('Ticket title is required');
   if (input.status && !statuses.includes(input.status)) throw new ValidationError(`Unknown status: ${input.status}`);
@@ -242,13 +186,6 @@ function ticketApi(p) {
   };
 }
 const isFinished = t => t?.status==='done' || t?.status==='cancelled';
-/** Internal generic JSON record storage used by the design module. */
-export const _store = {
-  list: (p, folder) => listJson(p, folder),
-  async get(p, folder, id) { checkId(id); const file = idPath(path.join(p.dir, folder), id); await assertSafePath(p.dir, file); return (await readJson(file)).value; },
-  create: (p, folder, rec) => writeJson(p, folder, rec, { create: true }),
-  write: (p, folder, rec) => writeJson(p, folder, rec),
-};
 function keysApi(p) {
   return {
     /** Sets the project key (optional) and numbers tickets without a number in creation order. */
