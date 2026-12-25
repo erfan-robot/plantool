@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
-import { collectRoadmap, publicSnapshot, renderPage, writePublicPage } from "../tools/export-pages.ts";
+import {
+  collectRoadmap,
+  publicSnapshot,
+  renderPage,
+  writePublicPage,
+} from "../tools/export-pages.ts";
 // @deno-types="../src/index.d.ts"
 import { initProject, openProject } from "../src/index.js";
 import type { Project } from "../src/index.d.ts";
@@ -10,30 +15,73 @@ Deno.test("public roadmap exports validated hierarchy, readiness and references,
   try {
     await initProject({ cwd, name: "Example", key: "DEMO" });
     const p: Project = await openProject({ cwd });
-    const parent = await p.tickets.create({ title: "Public feature", kind: "feature", description: "PRIVATE_DESCRIPTION" });
-    const first = await p.tickets.create({ title: "<script>alert(1)</script>", parentId: parent.id, description: "PRIVATE_CHILD_DESCRIPTION" });
+    const parent = await p.tickets.create({
+      title: "Public feature",
+      kind: "feature",
+      description: "PRIVATE_DESCRIPTION",
+    });
+    const first = await p.tickets.create({
+      title: "<script>alert(1)</script>",
+      parentId: parent.id,
+      description: "PRIVATE_CHILD_DESCRIPTION",
+    });
     const dependency = await p.tickets.create({ title: "Public blocker" });
     await p.relations.add(dependency.id, first.id, "blocks");
-    const priv = await p.tickets.create({ title: "PRIVATE_TICKET", labels: ["private"] });
+    const priv = await p.tickets.create({
+      title: "PRIVATE_TICKET",
+      labels: ["private"],
+    });
     await p.tickets.create({ title: "PRIVATE_DESCENDANT", parentId: priv.id });
     await p.relations.add(priv.id, first.id, "blocks");
-    await p.comments.add(first.id, { body: "PRIVATE_COMMENT", author: "PRIVATE_AUTHOR" });
+    await p.comments.add(first.id, {
+      body: "PRIVATE_COMMENT",
+      author: "PRIVATE_AUTHOR",
+    });
     const sha = "0123456789abcdef0123456789abcdef01234567";
     const date = new Date("2026-12-25T13:00:00Z");
     const rows = await collectRoadmap(p);
-    const snapshot = publicSnapshot(rows, sha, date);
+    const snapshot = publicSnapshot(
+      rows,
+      sha,
+      date,
+      await p.next({
+        limit: Infinity,
+        now: date.getTime(),
+        includeSharedClaims: false,
+      }),
+    );
     assert.equal(snapshot.tickets.length, 3);
-    const published = snapshot.tickets.find(t => t.key === p.ticketKey(first))!;
+    const published = snapshot.tickets.find((t) =>
+      t.key === p.ticketKey(first)
+    )!;
     assert.equal(published.depth, 1);
     assert.equal(published.hiddenBlockers, 1);
     assert.equal(published.blockers.length, 1);
     assert.equal(published.ready, false);
+    assert.deepEqual(snapshot.next.map((n) => n.anchor), [
+      snapshot.tickets.find((t) => t.key === p.ticketKey(dependency))!.anchor,
+    ]);
     const page = renderPage(snapshot);
     assert.ok(page.includes('data-revision="' + sha + '"'));
-    assert.ok(page.includes('2026-12-25T13:00:00.000Z'));
+    assert.ok(page.includes("2026-12-25T13:00:00.000Z"));
     assert.ok(page.includes("&lt;script&gt;alert(1)&lt;/script&gt;"));
-    for (const forbidden of ["<script>alert(1)", "PRIVATE_DESCRIPTION", "PRIVATE_CHILD_DESCRIPTION", "PRIVATE_TICKET", "PRIVATE_DESCENDANT", "PRIVATE_COMMENT", "PRIVATE_AUTHOR", first.id, cwd]) assert.ok(!page.includes(forbidden), forbidden);
-    assert.throws(() => publicSnapshot(rows, '"><script>', date), /Invalid Git revision/);
+    for (
+      const forbidden of [
+        "<script>alert(1)",
+        "PRIVATE_DESCRIPTION",
+        "PRIVATE_CHILD_DESCRIPTION",
+        "PRIVATE_TICKET",
+        "PRIVATE_DESCENDANT",
+        "PRIVATE_COMMENT",
+        "PRIVATE_AUTHOR",
+        first.id,
+        cwd,
+      ]
+    ) assert.ok(!page.includes(forbidden), forbidden);
+    assert.throws(
+      () => publicSnapshot(rows, '"><script>', date, []),
+      /Invalid Git revision/,
+    );
     const script = /<script>([\s\S]*?)<\/script>/.exec(page)![1];
     assert.doesNotThrow(() => new Function(script));
     assert.equal(await writePublicPage(p, output, sha, date), 3);
@@ -42,6 +90,100 @@ Deno.test("public roadmap exports validated hierarchy, readiness and references,
     for await (const item of Deno.readDir(output)) files.push(item.name);
     assert.deepEqual(files.sort(), [".nojekyll", "index.html"]);
     await Deno.writeTextFile(output + "/unrelated.txt", "do not upload");
-    await assert.rejects(() => writePublicPage(p, output, sha, date), /Unexpected file/);
-  } finally { await Deno.remove(cwd, { recursive: true }); }
+    await assert.rejects(
+      () => writePublicPage(p, output, sha, date),
+      /Unexpected file/,
+    );
+  } finally {
+    await Deno.remove(cwd, { recursive: true });
+  }
+});
+
+Deno.test("public Next list follows canonical ranking and omits private candidates and raw reasons", async () => {
+  const cwd = await Deno.makeTempDir({ prefix: "plantool-next-" });
+  try {
+    await initProject({ cwd, name: "Example", key: "DEMO" });
+    const p: Project = await openProject({ cwd });
+    const normal = await p.tickets.create({ title: "Normal task" });
+    const high = await p.tickets.create({
+      title: "<Priority & work>",
+      priority: "high",
+    });
+    const privateParent = await p.tickets.create({
+      title: "PRIVATE_PARENT",
+      labels: ["private"],
+      priority: "urgent",
+    });
+    await p.tickets.create({
+      title: "PRIVATE_NEXT_CHILD",
+      parentId: privateParent.id,
+    });
+    await p.tickets.create({
+      title: "PRIVATE_NEXT_ITEM",
+      labels: ["confidential"],
+      priority: "urgent",
+    });
+    const blocked = await p.tickets.create({
+      title: "Blocked leaf",
+      priority: "urgent",
+    });
+    await p.relations.add(normal.id, blocked.id, "blocks");
+    const feature = await p.tickets.create({
+      title: "Feature in planning",
+      kind: "feature",
+    });
+    const date = new Date();
+    const rows = await collectRoadmap(p);
+    const ranked = await p.next({
+      limit: Infinity,
+      now: date.getTime(),
+      includeSharedClaims: false,
+    });
+    assert.ok(
+      ranked.some((item) => item.id !== normal.id && item.id !== high.id),
+      "fixture includes hidden candidates",
+    );
+    const snapshot = publicSnapshot(rows, null, date, ranked);
+    const publicKeys = new Map(snapshot.tickets.map((t) => [t.anchor, t.key]));
+    assert.deepEqual(snapshot.next.map((n) => publicKeys.get(n.anchor)), [
+      p.ticketKey(high),
+      p.ticketKey(normal),
+    ]);
+    const page = renderPage(snapshot);
+    const nextPanel =
+      page.match(/<section class="next-panel"[\s\S]*?<\/section>/)![0];
+    assert.ok(nextPanel.includes("Next up"));
+    assert.ok(nextPanel.includes("&lt;Priority &amp; work&gt;"));
+    assert.ok(
+      nextPanel.indexOf(p.ticketKey(high)!) <
+        nextPanel.indexOf(p.ticketKey(normal)!),
+    );
+    for (const n of snapshot.next) {
+      assert.ok(nextPanel.includes('href="#' + n.anchor + '"'));
+    }
+    for (
+      const forbidden of [
+        "PRIVATE_PARENT",
+        "PRIVATE_NEXT_CHILD",
+        "PRIVATE_NEXT_ITEM",
+        "Blocked leaf",
+        "Feature in planning",
+        high.id,
+        normal.id,
+        feature.id,
+      ]
+    ) assert.ok(!nextPanel.includes(forbidden), forbidden);
+    assert.ok(
+      renderPage(publicSnapshot(rows, null, date, [])).includes(
+        "No public tickets are currently ready to start.",
+      ),
+    );
+    assert.equal(
+      await writePublicPage(p, cwd + "/site", null, date),
+      snapshot.tickets.length,
+    );
+    assert.equal(await Deno.readTextFile(cwd + "/site/index.html"), page);
+  } finally {
+    await Deno.remove(cwd, { recursive: true });
+  }
 });

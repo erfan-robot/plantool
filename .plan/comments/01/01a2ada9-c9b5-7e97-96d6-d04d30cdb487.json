@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ada9-c9b5-7e97-96d6-d04d30cdb487",
+  "ticketId": "01a2ada7-aa62-7144-9807-abac09e69e74",
+  "body": "Public Next up queue uses canonical project.next ranking evaluated against Git-tracked plan, then filters private tickets and projects only public anchors and effective priority. No private reason text, claim agents, worktree paths or raw IDs. Shown at top of dashboard with links; local shared claims still apply to normal CLI next.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T14:45:15.317Z"
+}

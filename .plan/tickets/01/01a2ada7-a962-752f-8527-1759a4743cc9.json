@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ada7-a962-752f-8527-1759a4743cc9",
+  "number": 97,
+  "title": "Bring the meaningful CLI planning workflows into the web views",
+  "kind": "feature",
+  "description": "Give people a clear view of what agents should work on next, what blocks progress and how the plan evolves. GitHub Pages remains a read-only safe snapshot; local web UI can edit the same Git-backed plan.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": null,
+  "why": "The ranked actionable queue, explicit dependency graph and planning evidence distinguish Plantool from a flat ticket tracker.",
+  "acceptance": [
+    {
+      "text": "Public Next ranks match the CLI for visible tickets",
+      "met": true
+    },
+    {
+      "text": "Public blockers and timeline provide useful navigation without leaking private data",
+      "met": false
+    },
+    {
+      "text": "Local web UI exposes meaningful context and safe edit actions",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T14:42:55.969Z",
+  "updatedAt": "2026-12-25T14:45:15.004Z"
+}

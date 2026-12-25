@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ada7-ac5f-7b9d-9d90-424827c3d28e",
+  "number": 100,
+  "title": "Improve the local Next and agent workflow view",
+  "kind": "task",
+  "description": "Review existing summary/next, context, readiness and verification surfaces. Provide a clear local Next panel, selection details, reason/priority and relevant claim, release and finish actions only if supported by the local API; reuse the canonical engine rather than duplicating CLI logic.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ada7-a962-752f-8527-1759a4743cc9",
+  "why": "People should understand and steer what the coding agent does without a terminal.",
+  "acceptance": [
+    {
+      "text": "Local Next is consistent with the CLI and refreshes on changes",
+      "met": false
+    },
+    {
+      "text": "Readiness, context and action permissions stay correct",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T14:42:56.735Z",
+  "updatedAt": "2026-12-25T14:42:56.735Z"
+}

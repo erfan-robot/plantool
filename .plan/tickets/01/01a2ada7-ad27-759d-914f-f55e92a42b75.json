@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ada7-ad27-759d-914f-f55e92a42b75",
+  "number": 101,
+  "title": "Show a compact public milestone and completion timeline",
+  "kind": "task",
+  "description": "Project safe milestones and completion dates from canonical timeline, with links to visible tickets; consider decision readiness only when safely public. No private context, notes or code plans.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ada7-a962-752f-8527-1759a4743cc9",
+  "why": "See how the project changes over time rather than needing to inspect commit history.",
+  "acceptance": [
+    {
+      "text": "Timeline ordering and visibility match canonical data",
+      "met": false
+    },
+    {
+      "text": "No private fields or IDs published",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T14:42:56.935Z",
+  "updatedAt": "2026-12-25T14:42:56.935Z"
+}
