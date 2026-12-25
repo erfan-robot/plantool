@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2adda-5050-7752-a2d3-b3e822844869",
+  "number": 116,
+  "title": "Type canonical ticket creation and mutation API",
+  "kind": "task",
+  "description": "Type ticket validation, lifecycle, parent graph helpers, idempotency, numbering and revision-safe mutation. Split further if needed; retain canonical persisted format and optimistic concurrency.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad4e-d5a4-7c9e-ba35-c391f58715c9",
+  "why": "Ensure an agent cannot silently corrupt the native planning records.",
+  "acceptance": [
+    {
+      "text": "Ticket, idempotency, keys, completion and hierarchy regressions pass",
+      "met": false
+    },
+    {
+      "text": "Unknown input validated and public contract strict",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T15:38:15.503Z",
+  "updatedAt": "2026-12-25T15:38:15.503Z"
+}

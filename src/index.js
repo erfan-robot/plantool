@@ -1,4 +1,4 @@
-import { randomBytes, createHash } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { TICKET_KINDS, workGraph, readinessOf, nextTickets, claimTicket, releaseTicket, finishTicket, withLock } from './workflow.js';
@@ -17,50 +17,13 @@ export { DEFAULT_COMPONENT_KINDS, normalizeSchema } from './design.js';
 
 import { DEFAULT_STATUSES, RELATION_TYPES } from './planning-types.ts';
 export { DEFAULT_STATUSES, RELATION_TYPES } from './planning-types.ts';
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+import { PlanError, NotFoundError, ValidationError, CycleError, ConflictError, UnsupportedSchemaVersionError, StorageError, OpenWorkError } from './errors.ts';
+export { PlanError, NotFoundError, ValidationError, CycleError, ConflictError, UnsupportedSchemaVersionError, StorageError, OpenWorkError } from './errors.ts';
+import { UUID_RE, REQUEST_KEY_RE, KEY_RE, uuidv7, deriveKey, ticketKey, nowIso, validIsoDate, idPath, canonical, hash, stableJson, checkId, exists, assertSafePath } from './storage-primitives.ts';
+export { uuidv7, deriveKey, ticketKey } from './storage-primitives.ts';
 const kinds = ['goals', 'plans', 'decisions'];
 const designFolders = ['components', 'types', 'contracts'];
 
-export class PlanError extends Error { constructor(message, code = 'PLANTOOL_ERROR', details = {}) { super(message); this.name = this.constructor.name; this.code = code; this.details = details; } }
-export class NotFoundError extends PlanError { constructor(message, details) { super(message, 'NOT_FOUND', details); } }
-export class ValidationError extends PlanError { constructor(message, details) { super(message, 'VALIDATION', details); } }
-export class CycleError extends PlanError { constructor(message, details) { super(message, 'CYCLE', details); } }
-export class ConflictError extends PlanError { constructor(message, details) { super(message, 'CONFLICT', details); } }
-export class UnsupportedSchemaVersionError extends PlanError { constructor(message, details) { super(message, 'UNSUPPORTED_SCHEMA_VERSION', details); } }
-export class StorageError extends PlanError { constructor(message, details) { super(message, 'STORAGE', details); } }
-export class OpenWorkError extends PlanError { constructor(message, details) { super(message, 'OPEN_WORK', details); } }
-
-export function uuidv7(now = Date.now()) {
-  const b = randomBytes(16); let ms = BigInt(now);
-  for (let i = 5; i >= 0; i--) { b[i] = Number(ms & 255n); ms >>= 8n; }
-  b[6] = (b[6] & 0x0f) | 0x70; b[8] = (b[8] & 0x3f) | 0x80;
-  const h = b.toString('hex'); return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`;
-}
-const nowIso = () => new Date().toISOString();
-function validIsoDate(value, allowDateOnly = false) {
-  if (typeof value !== 'string') return false;
-  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
-  if (!(allowDateOnly && dateOnly) && !/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})$/.test(value)) return false;
-  if (!Number.isFinite(Date.parse(value))) return false;
-  return new Date(value.slice(0,10)+'T00:00:00.000Z').toISOString().slice(0,10) === value.slice(0,10);
-}
-const idPath = (base, id, ext = '.json') => path.join(base, id.slice(0, 2), `${id}${ext}`);
-const canonical = value => `${JSON.stringify(value, null, 2)}\n`;
-const hash = text => createHash('sha256').update(text).digest('hex');
-const sortJsonKeys = value => Array.isArray(value) ? value.map(sortJsonKeys) : value && typeof value === 'object' ? Object.fromEntries(Object.keys(value).sort().filter(key => value[key] !== undefined).map(key => [key, sortJsonKeys(value[key])])) : value;
-const stableJson = value => JSON.stringify(sortJsonKeys(value));
-const REQUEST_KEY_RE = /^[A-Za-z0-9._:-]{16,128}$/;
-const checkId = id => { if (!UUID_RE.test(id ?? '')) throw new ValidationError(`Invalid UUIDv7 id: ${id}`, { id }); };
-const KEY_RE = /^[A-Z][A-Z0-9]{1,9}$/;
-/** Derives a Jira-like project key: initials of several words, otherwise the first letters of one word. */
-export function deriveKey(name) {
-  const words = String(name ?? '').normalize('NFKD').replace(/[^A-Za-z0-9]+/g, ' ').trim().split(/\s+/).filter(Boolean);
-  let key = words.length > 1 ? words.map(w => w[0]).join('') : (words[0] ?? '').slice(0, 4);
-  key = key.toUpperCase().replace(/^[0-9]+/, '');
-  if (key.length < 2) key = (key + 'PM').slice(0, 2);
-  return key.slice(0, 10);
-}
-export const ticketKey = (p, t) => (t && Number.isInteger(t.number) ? `${p.key}-${t.number}` : null);
 /** Accepts a UUID or a KEY-number reference and returns the ticket UUID. */
 async function ticketRef(p, ref) {
   if (UUID_RE.test(ref ?? '')) return ref;
@@ -77,14 +40,6 @@ async function writeConfig(p, config) {
   const file = path.join(p.dir, 'config.json'), temp = `${file}.${process.pid}.${randomBytes(5).toString('hex')}.tmp`;
   await fs.writeFile(temp, canonical(config), { flag: 'wx' }); await fs.rename(temp, file); p.config = config; p.key = config.key ?? deriveKey(config.name);
 }
-async function exists(p) { try { await fs.access(p); return true; } catch { return false; } }
-async function assertSafePath(root, target) {
-  const rel=path.relative(root,target);
-  if(rel.startsWith('..')||path.isAbsolute(rel))throw new ValidationError('Resolved storage path escapes .plan',{path:target});
-  let cur=root;
-  for(const part of rel.split(path.sep)){cur=path.join(cur,part);try{const st=await fs.lstat(cur);if(st.isSymbolicLink())throw new ValidationError(`Symbolic links are not allowed in canonical storage: ${cur}`);}catch(e){if(e.code==='ENOENT')break;throw e;}}
-}
-
 export async function findProject(cwd = process.cwd()) {
   let dir = path.resolve(cwd);
   for (;;) {
