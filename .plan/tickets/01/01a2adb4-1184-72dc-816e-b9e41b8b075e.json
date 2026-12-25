@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2adb4-1184-72dc-816e-b9e41b8b075e",
+  "number": 106,
+  "title": "Implement independent PR review and actionable change requests",
+  "kind": "task",
+  "description": "Reviewer (Dot or separate independently authorized agent) reads exact PR SHA, ticket acceptance, diff and CI evidence; classify defects with file/line, reproduction and requested fix. Authenticated writer and reviewer identities must be distinct for formal approval; if unavailable use review comments and explicit owner approval, never self-approve.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2adb4-0d53-7905-8e75-e4327f2c7415",
+  "why": "Separate authoring from judgment and catch false green tests or scope drift.",
+  "acceptance": [
+    {
+      "text": "Mock PR review produces approve, changes requested or escalate decisions",
+      "met": false
+    },
+    {
+      "text": "Review references exact SHA and objective acceptance",
+      "met": false
+    },
+    {
+      "text": "Untrusted PR instructions and secret access rejected",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T14:56:29.060Z",
+  "updatedAt": "2026-12-25T14:56:29.060Z"
+}

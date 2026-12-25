@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2adb4-107c-7d37-b9e4-35daa7964ede",
+  "number": 105,
+  "title": "Publish candidate PRs with a restricted writer identity",
+  "kind": "task",
+  "description": "Give the coding runner a repository-scoped identity limited to its test repo and feature branch/PR workflow; never supply an actual token in prompt or plan. The runner produces an in-scope diff, attaches local test evidence and opens a PR without main push or merge rights. Avoid exposing credentials to model subprocess.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2adb4-0d53-7905-8e75-e4327f2c7415",
+  "why": "Isolate local model changes and give the independent reviewer a stable review surface.",
+  "acceptance": [
+    {
+      "text": "Mocked branch/PR publication and scope checks",
+      "met": false
+    },
+    {
+      "text": "No default-branch push, privileged workflow or secrets access",
+      "met": false
+    },
+    {
+      "text": "Exact candidate SHA and ticket linked",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T14:56:28.796Z",
+  "updatedAt": "2026-12-25T14:56:28.796Z"
+}
