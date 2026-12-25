@@ -9,6 +9,12 @@ This file records material choices made while implementing the first usable rele
 - SQLite's derived cache may be quarantined only for a confirmed corruption diagnostic or schema mismatch. Deno 2.9's Node-compatible SQLite error has no numeric error code, so allow its two exact canonical corruption diagnostics; all other errors propagate.
 - See [the baseline and dependency inventory](evolution/DENO-BASELINE.md) and PLAN-82/83.
 
+## Shared planning types and Markdown (PLAN-84, 2026-12-25)
+
+- Canonical planning and roadmap contracts and immutable built-in status, kind, relationship and priority values live in `src/planning-types.ts`. Preserve the existing public `src/index.d.ts` type names via re-exports; keep custom project statuses readable.
+- `src/markdown.ts` owns the original safe rendering and preview logic, strictly typed. The old `src/markdown.js` entry forwards to it. Keep the rendering functions self-contained so their serialized JavaScript runs in the browser with no dependency or TypeScript syntax.
+- No change to canonical record shape, CLI, MCP, readiness or browser behavior. Compiler negative assertions and runtime tests enforce the compatibility boundary.
+
 ## Ticket editing, search and checks (2026-11-26)
 
 - The ticket list filter matches title, visible ticket key and UUID, including loaded descendants. Exact key and UUID-prefix searches also work in global keyword search.

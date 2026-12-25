@@ -7,8 +7,8 @@ import { designModel } from './design.js';
 import { sharedClaim, sharedRelease, claimsElsewhere } from './claims.js';
 import { decisionReasons } from './decisions.js';
 
-export const TICKET_KINDS = Object.freeze(['task', 'feature', 'bug', 'decision', 'option']);
-export const PRIORITY_RANK = Object.freeze({ low: 0, normal: 1, high: 2, urgent: 3 });
+import { TICKET_KINDS, PRIORITY_RANK } from './planning-types.ts';
+export { TICKET_KINDS, PRIORITY_RANK } from './planning-types.ts';
 const DEFAULT_LEASE_MINUTES = 60;
 export const isFinished = t => t?.status === 'done' || t?.status === 'cancelled';
 

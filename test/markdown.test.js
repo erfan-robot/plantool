@@ -36,3 +36,11 @@ test('previews strip syntax and mark truncation at a word boundary', () => {
   const p = markdownPreview('## Goal\n' + 'word '.repeat(80), 40);
   assert.equal(p.truncated, true); assert.ok(p.text.endsWith(' …')); assert.ok(!p.text.includes('#'));
 });
+
+test('typed renderer serializes to self-contained executable browser JavaScript', () => {
+  const serializedRender = new Function(renderMarkdown.toString() + '\nreturn renderMarkdown;')();
+  const serializedPreview = new Function(markdownPreview.toString() + '\nreturn markdownPreview;')();
+  const source = `# UI\n\n> **hello** [link](${ID})\n\n<script>alert(1)</script>`;
+  assert.equal(serializedRender(source, { resolve }), renderMarkdown(source, { resolve }));
+  assert.deepEqual(serializedPreview(source, 25), markdownPreview(source, 25));
+});
