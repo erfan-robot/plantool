@@ -183,3 +183,18 @@ test('check suggests linking a ticket that names another ticket without a relati
   await p.relations.add(pay.id, checkout.id, 'blocks');
   assert.ok(!hit(await p.check()));
 });
+
+test('typed schema boundary preserves own JSON property names and rejects inherited required fields',async()=>{
+  const canonical=await import('../src/schema.ts');
+  assert.equal(canonical.normalizeSchema,normalizeSchema);
+  const own=canonical.normalizeSchema(JSON.parse('{"__proto__":"string","constructor":"number"}'));
+  assert.equal(Object.getPrototypeOf(own.properties),Object.prototype);
+  assert.equal(Object.hasOwn(own.properties,"__proto__"),true);
+  assert.deepEqual(JSON.parse(JSON.stringify(own)).properties,JSON.parse('{"__proto__":{"type":"string"},"constructor":{"type":"number"}}'));
+  assert.deepEqual(canonical.schemaAt(own,["__proto__"],new Map()),{type:"string"});
+  assert.equal(canonical.schemaAt(own,["toString"],new Map()),null);
+  assert.throws(()=>canonical.normalizeSchema({type:"object",properties:{},required:["toString"]}),{code:"VALIDATION"});
+  assert.throws(()=>canonical.normalizeSchema({type:"object",properties:42}),{code:"VALIDATION"});
+  const recursive={type:"array",items:{$ref:"Loop"}};
+  assert.equal(canonical.schemaAt(recursive,["value"],new Map([["Loop",{schema:recursive}]])),null);
+});

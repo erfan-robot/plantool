@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ad87-3eb6-745c-8eba-36ac05edffaf",
+  "number": 96,
+  "title": "Type reusable checklists, inheritance and expansion",
+  "kind": "task",
+  "description": "Migrate checklist templates, validation and ticket expansion incrementally; split if larger than one leaf. Preserve existing checklist records and dependency relationships.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad4e-d4d4-7659-ae49-e12c2befe3c8",
+  "why": "Make small task decomposition and acceptance check logic type-safe.",
+  "acceptance": [
+    {
+      "text": "Checklist inheritance, expansion and readiness regression tests pass",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T14:07:31.509Z",
+  "updatedAt": "2026-12-25T14:07:31.509Z"
+}

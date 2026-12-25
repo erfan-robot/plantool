@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ad87-3cba-72b2-8cdd-c45700a60f4f",
+  "number": 94,
+  "title": "Type planning field metadata and schema normalisation",
+  "kind": "task",
+  "description": "Canonical strict TS field definitions, project custom field checks, schema shorthand normalization, reference resolution and path helpers. Legacy JS entries continue to work, preserve valid JSON representations, validate unknown input and prevent inherited property ambiguity.",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad4e-d4d4-7659-ae49-e12c2befe3c8",
+  "why": "Create one typed, non-persistence validation boundary for remaining blueprints and checklists.",
+  "acceptance": [
+    {
+      "text": "Built-in/custom fields and validation retain behavior",
+      "met": true
+    },
+    {
+      "text": "schema shorthand and reference path tests pass",
+      "met": true
+    },
+    {
+      "text": "strict typecheck and full regression suite pass",
+      "met": true
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T14:07:30.999Z",
+  "updatedAt": "2026-12-25T14:10:27.171Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Canonical strict fields.ts and schema.ts, retain legacy fields.js and design normalization/reexports. Typed field/config and schema boundary checks preserve valid JSON, own properties and recursive path safety. PLAN85 split into PLAN94–96. Prepared separate local feature branch; Pages priority remains.",
+    "verifiedBy": "deno task check 130 core tests passed, zero failed, one opt-in ignored; plus static Pages fixture passed. 21 focused fields/design/blueprints/checklists tests; strict negative type checks; plan validate/check; 95-ticket Pages export.",
+    "changedFiles": [
+      "src/fields.ts",
+      "src/schema.ts",
+      "src/fields.js",
+      "src/design.js",
+      "deno.json",
+      "deno-tests/fields-schema-check.ts",
+      "test/fields.test.js",
+      "test/design.test.js"
+    ]
+  },
+  "completedAt": "2026-12-25T14:10:27.171Z"
+}
