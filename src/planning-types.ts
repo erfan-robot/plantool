@@ -1,4 +1,5 @@
 // Canonical planning and roadmap contracts. No filesystem, runtime, or third-party imports.
+import type { TicketChecklist, TicketOrigin } from "./checklist-model.ts";
 export const DEFAULT_STATUSES = Object.freeze(
   ["todo", "in_planning", "in_progress", "done", "cancelled"] as const,
 );
@@ -124,6 +125,8 @@ export interface Ticket {
   kind?: TicketKind;
   assignee?: Assignee | null;
   codePlan?: CodePlan | null;
+  checklist?: TicketChecklist | null;
+  origin?: TicketOrigin | null;
   description: string;
   status: Status;
   priority: string;

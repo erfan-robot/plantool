@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2adbc-854b-7688-ba5c-e04a85db2a42",
+  "number": 109,
+  "title": "Provide a repeatable, simple Deno-first installation and project setup",
+  "kind": "task",
+  "description": "After TypeScript runtime migration, provide a documented pinned release installation or executable launcher, one-command smoke test and project initialization without Node/npm. Validate on clean Windows, Linux and macOS runners using only Deno and Git, document upgrade and rollback.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad4e-d80a-7450-8a27-30a81ac96d21",
+  "why": "A stable local coding-model pilot needs a reliable tool setup that can be recreated rather than depending on a developer checkout.",
+  "acceptance": [
+    {
+      "text": "Fresh installation and --version, init, next, serve and MCP smoke pass on supported platforms",
+      "met": false
+    },
+    {
+      "text": "No mandatory npm/Node CLI or external package downloads",
+      "met": false
+    },
+    {
+      "text": "Versioned install, upgrade and rollback documented",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T15:05:42.987Z",
+  "updatedAt": "2026-12-25T15:05:42.987Z"
+}

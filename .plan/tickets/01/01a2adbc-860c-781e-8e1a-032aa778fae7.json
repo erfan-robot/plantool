@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2adbc-860c-781e-8e1a-032aa778fae7",
+  "number": 110,
+  "title": "Provide reusable GitHub Pages snapshot setup for Plantool projects",
+  "kind": "task",
+  "description": "After the stable Deno release, provide a reusable workflow or documented opt-in template for any authorized project with Pages enabled. Publish its own Git-backed public roadmap under a configurable URL or subpath on relevant pushes; preserve deploy revision and public redaction, no metadata or settings changes without owner permission. The existing Plantool demo already deploys automatically.",
+  "status": "todo",
+  "priority": "low",
+  "labels": [],
+  "properties": {},
+  "parentId": null,
+  "why": "Reuse the public planning view across repositories without copying implementation or needing a backend.",
+  "acceptance": [
+    {
+      "text": "Works for a separate fixture project and a configurable base path",
+      "met": false
+    },
+    {
+      "text": "Automatic relevant-push deploy is opt-in",
+      "met": false
+    },
+    {
+      "text": "Private record allowlist respected and setup documented",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T15:05:43.180Z",
+  "updatedAt": "2026-12-25T15:05:43.180Z"
+}

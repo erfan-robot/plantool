@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2adbe-34c8-7ca9-a39e-e53261168d56",
+  "ticketId": "01a2adbc-86f9-7e7d-8120-71e8cccf949f",
+  "body": "Canonical strict checklist-model.ts for definitions, templates, validation and ticket origin/checklist state. Legacy checklists.js imports/reexports remain; API/inheritance remains a separate PLAN112. Valid JSON is preserved; malformed field shapes and numeric ids are rejected with ValidationError. PLAN109 installation and PLAN110 reusable Pages workflow added for owner priorities.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T15:07:33.448Z"
+}
