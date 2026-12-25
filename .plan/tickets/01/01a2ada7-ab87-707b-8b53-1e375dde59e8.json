@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ada7-ab87-707b-8b53-1e375dde59e8",
+  "number": 99,
+  "title": "Explain blocked work and dependency impact in the public roadmap",
+  "kind": "task",
+  "description": "Create a readable blocked view with public dependency links and safe reason categories; consider which completed work unblocks another ticket. No private blocker identities or raw context.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ada7-a962-752f-8527-1759a4743cc9",
+  "why": "Explain why tasks cannot be picked and where progress is waiting.",
+  "acceptance": [
+    {
+      "text": "Public dependencies and safe blocker reasons match canonical readiness",
+      "met": false
+    },
+    {
+      "text": "No private IDs, titles or agent names leak",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T14:42:56.519Z",
+  "updatedAt": "2026-12-25T14:42:56.519Z"
+}

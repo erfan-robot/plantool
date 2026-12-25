@@ -23,6 +23,7 @@ test('claims are shared between git worktrees of the same repository', { skip: !
   const p2 = await openProject({ cwd: wt });
   await p1.claim(ticket.id, { agent: 'alice' });
   assert.ok(!(await p2.next({ limit: 10 })).some(r => r.id === ticket.id), 'claimed elsewhere is not offered');
+  assert.ok((await p2.next({ limit: 10, includeSharedClaims: false })).some(r => r.id === ticket.id), 'committed-plan snapshot ignores machine-local shared claims');
   await assert.rejects(p2.claim(ticket.id, { agent: 'bob' }), e => e.code === 'CONFLICT' && /another worktree/.test(e.message));
   await p2.claim(other.id, { agent: 'bob' });
   assert.ok(!(await p1.next({ limit: 10 })).some(r => r.id === other.id));

@@ -74,11 +74,13 @@ export function readinessOf(g, ticket, now = Date.now()) {
 }
 
 /** Ready tickets, ranked for an agent: priority (inherited), unblocking impact, focus, age. */
-export async function nextTickets(p, { limit = 5, parentId, now = Date.now() } = {}) {
+export async function nextTickets(p, { limit = 5, parentId, now = Date.now(), includeSharedClaims = true } = {}) {
   const g = await workGraph(p);
   let pool = g.tickets;
   if (parentId) { if (!g.byId.has(parentId)) throw new NotFoundError(`Ticket not found: ${parentId}`); pool = [g.byId.get(parentId), ...g.descendants(parentId)]; }
-  const elsewhere = await claimsElsewhere(p, now);
+  // Read-only exporters use the same ranking against the committed plan,
+  // without reading machine-local worktree claims or agent identities.
+  const elsewhere = includeSharedClaims ? await claimsElsewhere(p, now) : new Map();
   const candidates = pool.filter(t => !elsewhere.has(t.id) && (t.status === 'todo' || (t.status === 'in_progress' && t.assignee && !leaseActive(t, now))));
   const rows = [];
   for (const t of candidates) {

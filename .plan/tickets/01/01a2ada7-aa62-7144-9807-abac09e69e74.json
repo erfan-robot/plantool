@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ada7-aa62-7144-9807-abac09e69e74",
+  "number": 98,
+  "title": "Show a ranked Next queue on the public roadmap",
+  "kind": "task",
+  "description": "Expose the canonical next selection in the public static snapshot, filtered to visible tickets, with effective priority and navigation; no raw reasons, IDs, private data or actor names.",
+  "status": "done",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ada7-a962-752f-8527-1759a4743cc9",
+  "why": "Readers can see the same next work an agent would select instead of scanning the entire hierarchy.",
+  "acceptance": [
+    {
+      "text": "Public queue preserves canonical CLI ordering and excludes private and blocked tickets",
+      "met": true
+    },
+    {
+      "text": "Rendered queue links to ticket rows and has an empty state",
+      "met": true
+    },
+    {
+      "text": "Pages test verifies parity, escaping and privacy",
+      "met": true
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T14:42:56.225Z",
+  "updatedAt": "2026-12-25T14:45:15.264Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Public Next up queue uses canonical project.next ranking evaluated against Git-tracked plan, then filters private tickets and projects only public anchors and effective priority. No private reason text, claim agents, worktree paths or raw IDs. Shown at top of dashboard with links; local shared claims still apply to normal CLI next.",
+    "verifiedBy": "deno task check: 131 core and 2 Pages tests passed, one opt-in ignored; read-only pages:build succeeds with existing narrow permissions, private/blocked parity and independent shared-claim test; plan validate/check.",
+    "changedFiles": [
+      "tools/export-pages.ts",
+      "deno-tests/pages-check.ts",
+      "src/workflow.js",
+      "src/index.d.ts",
+      "test/claims.test.js"
+    ]
+  },
+  "completedAt": "2026-12-25T14:45:15.264Z"
+}
