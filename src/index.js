@@ -5,10 +5,10 @@ import { TICKET_KINDS, workGraph, readinessOf, nextTickets, claimTicket, release
 export { TICKET_KINDS } from './workflow.js';
 import { attachDesignApi, validateCodePlanShape, resolvedCodePlan } from './design.js';
 import { semanticStatus, updateIndex, semanticSearch, hybridSearch, similarTickets, similarToText } from './semantic.js';
-import { attachChecklistApi, validateTicketChecklist, validateTicketOrigin } from './checklists.js';
+import { attachChecklistApi } from './checklists.js';
 import { attachBlueprintApi } from './blueprints.js';
 import { attachDecisionApi, validatePlanningFields } from './decisions.js';
-import { validateFields, fieldWarnings, fieldsFor } from './fields.js';
+import { fieldWarnings, fieldsFor } from './fields.js';
 import { dependencies } from './roadmap-deps.js';
 export { dependencies } from './roadmap-deps.js';
 import { relationGraph } from './relation-graph.js';
@@ -19,8 +19,9 @@ import { DEFAULT_STATUSES, RELATION_TYPES } from './planning-types.ts';
 export { DEFAULT_STATUSES, RELATION_TYPES } from './planning-types.ts';
 import { PlanError, NotFoundError, ValidationError, CycleError, ConflictError, UnsupportedSchemaVersionError, StorageError, OpenWorkError } from './errors.ts';
 export { PlanError, NotFoundError, ValidationError, CycleError, ConflictError, UnsupportedSchemaVersionError, StorageError, OpenWorkError } from './errors.ts';
-import { UUID_RE, REQUEST_KEY_RE, KEY_RE, uuidv7, deriveKey, ticketKey, nowIso, validIsoDate, idPath, canonical, hash, stableJson, checkId, exists, assertSafePath } from './storage-primitives.ts';
+import { UUID_RE, KEY_RE, uuidv7, deriveKey, ticketKey, nowIso, validIsoDate, idPath, canonical, hash, stableJson, checkId, exists, assertSafePath } from './storage-primitives.ts';
 export { uuidv7, deriveKey, ticketKey } from './storage-primitives.ts';
+import { assertTicketMutation, ticketInputValidator } from './ticket-model.ts';
 import { readJson, writeJson, cached, listJson, _store } from './record-storage.ts';
 export { _store } from './record-storage.ts';
 
@@ -61,31 +62,14 @@ export async function openProject(options = {}) {
   return p;
 }
 
-function validateTicketInput(input, statuses, config = {}) {
-  if (!input || typeof input.title !== 'string' || !input.title.trim()) throw new ValidationError('Ticket title is required');
-  if (input.status && !statuses.includes(input.status)) throw new ValidationError(`Unknown status: ${input.status}`);
-  if (input.parentId != null) checkId(input.parentId);
-  if(input.description!==undefined&&typeof input.description!=='string')throw new ValidationError('Ticket description must be text');
-  if(input.priority!==undefined&&!['low','normal','high','urgent'].includes(input.priority))throw new ValidationError(`Invalid priority: ${input.priority}`);
-  if(input.labels!==undefined&&(!Array.isArray(input.labels)||input.labels.some(x=>typeof x!=='string')))throw new ValidationError('Ticket labels must be an array of strings');
-  if(input.kind!==undefined&&!TICKET_KINDS.includes(input.kind))throw new ValidationError(`Invalid ticket kind: ${input.kind}`);
-  if(input.assignee!=null&&(typeof input.assignee!=='object'||typeof input.assignee.agent!=='string'||!input.assignee.agent.trim()||Number.isNaN(Date.parse(input.assignee.expiresAt))))throw new ValidationError('Ticket assignee must have an agent name and an expiresAt timestamp');
-  validateCodePlanShape(input.codePlan); validateTicketChecklist(input.checklist); validateTicketOrigin(input.origin); validatePlanningFields(input); validateFields(input, config);
-  if(input.properties!==undefined&&(!input.properties||typeof input.properties!=='object'||Array.isArray(input.properties)))throw new ValidationError('Ticket properties must be an object');
-  if(input.completedAt!==undefined&&(!validIsoDate(input.completedAt)||input.status!=='done'))throw new ValidationError('completedAt must be an ISO timestamp on a done ticket');
-  if(input.completedAtSource!==undefined&&(input.completedAtSource!=='updatedAt'||!input.completedAt))throw new ValidationError('completedAtSource must identify an existing completion estimate');
-  if(input.requestKey!==undefined&&(typeof input.requestKey!=='string'||!REQUEST_KEY_RE.test(input.requestKey)))throw new ValidationError('Ticket requestKey must be 16 to 128 safe characters');
-  if(input.requestHash!==undefined&&(typeof input.requestHash!=='string'||!/^[0-9a-f]{64}$/.test(input.requestHash)))throw new ValidationError('Ticket requestHash must be a SHA-256 hex digest');
-}
+const validateTicketInput = ticketInputValidator({ validateCodePlanShape, validatePlanningFields });
 
 function ticketApi(p) {
-  const statuses = p.config.statuses;
   return {
     async create(input) {
-      if (Object.hasOwn(input ?? {}, 'completedAt')) throw new ValidationError('completedAt is managed by Plan and cannot be set when creating a ticket');
-      if (Object.hasOwn(input ?? {}, 'completedAtSource')) throw new ValidationError('completedAtSource is managed by Plan');
-      if (Object.hasOwn(input ?? {}, 'requestHash')) throw new ValidationError('requestHash is managed by Plan');
+      assertTicketMutation(input, 'create');
       if (input?.parentId && !UUID_RE.test(input.parentId)) input = { ...input, parentId: await ticketRef(p, input.parentId) };
+      const statuses = p.config.statuses;
       validateTicketInput(input, statuses, p.config);
       const requestHash = input.requestKey ? hash(stableJson(Object.fromEntries(Object.entries(input).filter(([key]) => key !== 'requestKey')))) : undefined;
       // A blueprint may carry a description template; a ticket created without a description starts with it.
@@ -110,19 +94,17 @@ function ticketApi(p) {
     async getVersioned(id) { id = await ticketRef(p, id); const file=idPath(path.join(p.dir,'tickets'),id);await assertSafePath(p.dir,file);const r = await readJson(file); return {ticket:r.value,revision:r.revision}; },
     async list({ status, parentId, limit = 5000 } = {}) { const a = await listJson(p, 'tickets'); return a.filter(x => (!status || x.status === status) && (parentId === undefined || x.parentId === parentId)).sort(sortRecords).slice(0, limit); },
     async update(id, patch, {expectedRevision, force = false} = {}) {
+      assertTicketMutation(patch, 'update');
       id = await ticketRef(p, id); if (patch.parentId && !UUID_RE.test(patch.parentId)) patch = { ...patch, parentId: await ticketRef(p, patch.parentId) };
-      if (Object.hasOwn(patch ?? {}, 'requestKey') || Object.hasOwn(patch ?? {}, 'requestHash')) throw new ValidationError('Ticket creation request metadata cannot be changed');
       return withLock(p, `ticket-write-${id}`, async()=>{
       const file = idPath(path.join(p.dir, 'tickets'), id); await assertSafePath(p.dir,file); const current = await readJson(file), rec = current.value;
-      if(Object.hasOwn(patch??{},'completedAt')&&patch.completedAt!==rec.completedAt)throw new ValidationError('completedAt is managed by Plan; use p.roadmap.backfillCompletion() for legacy tickets');
-      if(Object.hasOwn(patch??{},'completedAtSource')&&patch.completedAtSource!==rec.completedAtSource)throw new ValidationError('completedAtSource is managed by Plan');
       if(expectedRevision&&expectedRevision!==current.revision)throw new ConflictError(`Record changed since it was read: ${id}`,{id});
       const next = { ...rec, ...patch, id, number: rec.number, schemaVersion: 1, createdAt: rec.createdAt, updatedAt: nowIso() };
       if (next.status === 'done' && rec.status !== 'done') { next.completedAt = next.updatedAt; delete next.completedAtSource; }
       else if (next.status !== 'done') { delete next.completedAt; delete next.completedAtSource; }
       else if (rec.completedAt !== undefined) next.completedAt = rec.completedAt;
       else { next.completedAt=rec.updatedAt; next.completedAtSource='updatedAt'; }
-      validateTicketInput(next, statuses, p.config); if (next.parentId === id) throw new CycleError('A ticket cannot be its own parent');
+      validateTicketInput(next, p.config.statuses, p.config, true); if (next.parentId === id) throw new CycleError('A ticket cannot be its own parent');
       if (next.parentId) await ensureCanParent(p, id, next.parentId);
       if (next.status === 'done' && rec.status !== 'done' && !force) {
         const g = await workGraph(p), openChildren = g.descendants(id).filter(x => x.status !== 'done' && x.status !== 'cancelled'), blockers = g.openBlockers(id);
@@ -376,7 +358,7 @@ function blockingCycleNodes(relations){
 
 export async function validateProject(p) {
   const errors=[], tickets=await listJson(p,'tickets'), ids=new Set(), ticketMap=new Map(tickets.map(t=>[t.id,t]));
-  for(const t of tickets){if(ids.has(t.id))errors.push(`Duplicate ticket id ${t.id}`);ids.add(t.id);try{checkId(t.id);validateTicketInput(t,p.config.statuses,p.config);}catch(e){errors.push(e.message);}if(t.parentId&&!ticketMap.has(t.parentId))errors.push(`Missing parent ${t.parentId} for ${t.id}`);}
+  for(const t of tickets){if(ids.has(t.id))errors.push(`Duplicate ticket id ${t.id}`);ids.add(t.id);try{checkId(t.id);validateTicketInput(t,p.config.statuses,p.config,true);}catch(e){errors.push(e.message);}if(t.parentId&&!ticketMap.has(t.parentId))errors.push(`Missing parent ${t.parentId} for ${t.id}`);}
   const done=new Set(); for(const t of tickets){let n=t.id,pathSeen=new Set();while(n){if(pathSeen.has(n)){errors.push(`Parent cycle at ${n}`);break;}if(done.has(n))break;pathSeen.add(n);const cur=ticketMap.get(n);n=cur?.parentId??null;}for(const x of pathSeen)done.add(x);}
   const rs=await listJson(p,'relationships'),comments=await listJson(p,'comments'),docIds=new Set(),documents=[];for(const kind of kinds)try{for(const d of await p.documents.list(kind)){try{checkId(d.id);}catch(e){errors.push(e.message);}if(docIds.has(d.id))errors.push(`Duplicate document id ${d.id}`);docIds.add(d.id);documents.push(d);}}catch(e){errors.push(e.message);}
   const unique=new Set(ids);for(const rec of [...comments,...rs]){try{checkId(rec.id);}catch(e){errors.push(e.message);}if(unique.has(rec.id))errors.push(`Duplicate entity id ${rec.id}`);unique.add(rec.id);}

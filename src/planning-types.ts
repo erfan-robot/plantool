@@ -98,6 +98,8 @@ export interface CodePlanEntry {
   component: string;
   requires?: string[];
   provides?: string[];
+  stage?: "mock" | "full";
+  needs?: "mock" | "full";
 }
 export interface CodePlan {
   implements?: CodePlanEntry[];
@@ -274,13 +276,60 @@ export interface RoadmapStructureRow {
   contextOnly?: boolean;
   [key: string]: unknown;
 }
-export type TicketPatch =
-  & Omit<
-    Partial<Ticket>,
-    "completedAt" | "completedAtSource" | "requestKey" | "requestHash"
-  >
-  & { completedAt?: never; completedAtSource?: never };
-export type TicketCreateInput = TicketPatch & {
-  title: string;
-  requestKey?: string;
-};
+/** Writable ticket fields. Keep this explicit: Omit on the record's string
+ * index signature would erase its named field types. Legacy extension
+ * metadata remains readable on Ticket; project-defined fields use properties. */
+export interface TicketPatch {
+  title?: string;
+  description?: string;
+  status?: Status;
+  priority?: Priority;
+  kind?: TicketKind;
+  labels?: string[];
+  parentId?: string | null;
+  properties?: Record<string, unknown>;
+  assignee?: Assignee | null;
+  codePlan?: CodePlan | null;
+  checklist?: TicketChecklist | null;
+  origin?: TicketOrigin | null;
+  why?: string | null;
+  acceptance?: Array<{ text: string; met?: boolean }> | null;
+  todos?: Array<{ text: string; met?: boolean }> | null;
+  files?: string[] | null;
+  size?: "xs" | "s" | "m" | "l" | "xl" | null;
+  assumptions?: string[] | null;
+  evaluation?: boolean | null;
+  decision?: Record<string, unknown> | null;
+  option?: Record<string, unknown> | null;
+  createdBy?: string | null;
+  refs?: string[] | null;
+  outcome?: {
+    summary?: string;
+    verifiedBy?: string;
+    changedFiles?: string[];
+    commits?: string[];
+  } | null;
+  repro?: {
+    steps?: string[];
+    expected?: string;
+    actual?: string;
+    environment?: string;
+  } | null;
+  risks?: string[] | null;
+  id?: never;
+  number?: never;
+  schemaVersion?: never;
+  createdAt?: never;
+  updatedAt?: never;
+  completedAt?: never;
+  completedAtSource?: never;
+  requestKey?: never;
+  requestHash?: never;
+}
+export type TicketCreateInput =
+  & Omit<TicketPatch, "title" | "requestKey" | "assignee">
+  & {
+    title: string;
+    requestKey?: string;
+    assignee?: never;
+  };

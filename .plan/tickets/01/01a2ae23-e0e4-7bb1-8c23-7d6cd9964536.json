@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ae23-e0e4-7bb1-8c23-7d6cd9964536",
+  "number": 120,
+  "title": "Type revision-safe ticket lifecycle and hierarchy API",
+  "kind": "task",
+  "description": "Migrate canonical create/get/list/update/move/rollup/readiness and hierarchy helpers, preserving idempotency, numbering, completion and optimistic revisions.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2adda-5050-7752-a2d3-b3e822844869",
+  "acceptance": [
+    {
+      "text": "Canonical ticket API and host boundaries pass strict Deno check",
+      "met": false
+    },
+    {
+      "text": "Ticket, idempotency, keys, completion, hierarchy and readiness regressions pass",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T16:58:36.643Z",
+  "updatedAt": "2026-12-25T17:00:36.740Z",
+  "why": "Make the remaining stateful mutation and read lifecycle strict, without changing valid JSON or workflow semantics."
+}

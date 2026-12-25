@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ae23-dfce-7fbc-877d-472909b81399",
+  "number": 119,
+  "title": "Type and validate canonical ticket inputs",
+  "kind": "task",
+  "description": "Extract strict TypeScript ticket model, enforce unknown input shape and reserved fields at create/update boundaries; preserve valid records and metadata.",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2adda-5050-7752-a2d3-b3e822844869",
+  "acceptance": [
+    {
+      "text": "Malformed creation and update input rejected without writes",
+      "met": true
+    },
+    {
+      "text": "Known public input fields are strictly typed and custom statuses preserved",
+      "met": true
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T16:58:36.366Z",
+  "updatedAt": "2026-12-25T17:01:01.091Z",
+  "assignee": null,
+  "why": "Prevent corrupt or loosely typed ticket input at the single canonical boundary shared by CLI, HTTP and MCP.",
+  "outcome": {
+    "summary": "Canonical strict ticket-input validation and explicit public mutation contracts. Rejects malformed envelopes, reserved metadata and invalid required field removal; custom statuses immediately follow saved configuration and legacy extensions survive edits.",
+    "verifiedBy": "deno task check: 142 core and 2 Pages tests passed, one opt-in ignored; compile-time invalid inputs plus two runtime regression tests.",
+    "changedFiles": [
+      "src/ticket-model.ts",
+      "src/planning-types.ts",
+      "src/index.js",
+      "deno.json",
+      "deno-tests/ticket-model-check.ts",
+      "test/ticket-model.test.js"
+    ]
+  },
+  "completedAt": "2026-12-25T17:01:01.091Z"
+}
