@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2adf2-2f4b-7d0c-8abd-7fc673bf4cdf",
+  "ticketId": "01a2adda-4ee5-7ae7-88b0-e27176a64481",
+  "body": "Canonical strict project-config.ts covers unknown config boundary, project initialization/discovery, key derivation/renumbering and ticket references. Legacy index orchestration and public APIs remain; extension metadata/legacy missing key preserved. Reject stale config writes by revision, reject symlink replacement, invalid key before setup, atomically update valid config.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T16:04:19.915Z"
+}
