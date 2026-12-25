@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ad89-ed19-7691-a767-d9c8a27fc064",
+  "ticketId": "01a2ad87-3cba-72b2-8cdd-c45700a60f4f",
+  "body": "Canonical strict fields.ts and schema.ts, retain legacy fields.js and design normalization/reexports. Typed field/config and schema boundary checks preserve valid JSON, own properties and recursive path safety. PLAN85 split into PLAN94–96. Prepared separate local feature branch; Pages priority remains.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T14:10:27.225Z"
+}

@@ -4,82 +4,10 @@ export const DEFAULT_COMPONENT_KINDS = Object.freeze(['module', 'service', 'clas
 export const CODE_PLAN_KEYS = Object.freeze(['implements', 'consumes', 'changes']);
 /** implements.stage: 'mock' is a stand-in with the contract's shape; 'full' is the real implementation (default). consumes.needs says which one a consumer waits for. */
 export const CODE_STAGES = Object.freeze(['mock', 'full']);
-const PRIMITIVES = ['string', 'number', 'integer', 'boolean', 'null', 'any'];
-const SCHEMA_TYPES = [...PRIMITIVES, 'array', 'object'];
-const NAME_RE = /^[A-Za-z_][A-Za-z0-9_-]*$/;
+import {PRIMITIVES,NAME_RE,normalizeSchema,refs,deref,schemaAt,compatible,describe} from "./schema.ts";
+export {normalizeSchema,schemaAt} from "./schema.ts";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const kindsOf = p => p.config.componentKinds ?? DEFAULT_COMPONENT_KINDS;
-
-// ---------- schema subset ----------
-
-/**
- * Normalises a schema written in full JSON-Schema-subset form or in shorthand:
- *   "string" | "string?" | "string[]" | "User" | ["User"] | { field: <shorthand>, ... }
- * Full form: { type, properties, required, items, enum, description } or { $ref: "TypeName" }.
- */
-export function normalizeSchema(input, where = 'schema') {
-  const fail = msg => { throw new ValidationError(`${where}: ${msg}`); };
-  if (typeof input === 'string') {
-    let s = input.trim(); if (s.endsWith('?')) fail('"?" marks optional object properties only');
-    if (s.endsWith('[]')) return { type: 'array', items: normalizeSchema(s.slice(0, -2), where) };
-    if (PRIMITIVES.includes(s)) return { type: s };
-    if (NAME_RE.test(s)) return { $ref: s };
-    fail(`unknown type "${input}"`);
-  }
-  if (Array.isArray(input)) { if (input.length !== 1) fail('array shorthand needs exactly one item type'); return { type: 'array', items: normalizeSchema(input[0], `${where}[]`) }; }
-  if (!input || typeof input !== 'object') fail('must be a type name, an array or an object');
-  if (typeof input.$ref === 'string') { if (!NAME_RE.test(input.$ref)) fail(`invalid $ref "${input.$ref}"`); return { $ref: input.$ref }; }
-  if (typeof input.type === 'string' && SCHEMA_TYPES.includes(input.type)) {
-    const out = { type: input.type };
-    if (input.description !== undefined) out.description = String(input.description);
-    if (input.enum !== undefined) { if (!Array.isArray(input.enum) || !input.enum.length) fail('enum must be a non-empty array'); out.enum = [...input.enum]; }
-    if (input.type === 'array') out.items = normalizeSchema(input.items ?? 'any', `${where}[]`);
-    if (input.type === 'object') {
-      out.properties = {};
-      for (const [k, v] of Object.entries(input.properties ?? {})) out.properties[k] = normalizeSchema(v, `${where}.${k}`);
-      const req = input.required ?? [];
-      if (!Array.isArray(req) || req.some(x => !(x in out.properties))) fail('required must list existing properties');
-      out.required = [...new Set(req)];
-    }
-    return out;
-  }
-  const out = { type: 'object', properties: {}, required: [] };
-  for (const [rawKey, v] of Object.entries(input)) {
-    let key = rawKey, optional = false, value = v;
-    if (typeof v === 'string' && v.trim().endsWith('?')) { optional = true; value = v.trim().slice(0, -1); }
-    if (key.endsWith('?')) { optional = true; key = key.slice(0, -1); }
-    out.properties[key] = normalizeSchema(value, `${where}.${key}`);
-    if (!optional) out.required.push(key);
-  }
-  return out;
-}
-
-function refs(schema, acc = new Set()) {
-  if (!schema || typeof schema !== 'object') return acc;
-  if (schema.$ref) acc.add(schema.$ref);
-  if (schema.items) refs(schema.items, acc);
-  for (const v of Object.values(schema.properties ?? {})) refs(v, acc);
-  return acc;
-}
-
-function deref(schema, types, seen = new Set()) {
-  while (schema?.$ref) { if (seen.has(schema.$ref)) return null; seen.add(schema.$ref); schema = types.get(schema.$ref)?.schema ?? null; }
-  return schema;
-}
-
-/** Follows a dotted path through objects, $refs and (implicitly) array items. */
-export function schemaAt(schema, path, types) {
-  let cur = deref(schema, types);
-  for (const seg of path) {
-    while (cur?.type === 'array') cur = deref(cur.items, types);
-    if (!cur || cur.type !== 'object' || !cur.properties || !(seg in cur.properties)) return null;
-    cur = deref(cur.properties[seg], types);
-  }
-  return cur;
-}
-
-const compatible = (actual, wanted) => wanted === 'any' || actual === 'any' || actual === wanted || (wanted === 'number' && actual === 'integer');
-const describe = s => !s ? 'unknown' : s.type === 'array' ? `${describe(s.items?.$ref ? { type: s.items.$ref } : s.items)}[]` : s.type ?? s.$ref;
 
 // ---------- change classification ----------
 

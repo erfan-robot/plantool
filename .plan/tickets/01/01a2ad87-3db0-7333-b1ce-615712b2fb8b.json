@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ad87-3db0-7333-b1ce-615712b2fb8b",
+  "number": 95,
+  "title": "Type blueprint definitions and project blueprint validation",
+  "kind": "task",
+  "description": "Migrate blueprint field expectations/templates and validation against new field definitions. Preserve existing project config and CLI/MCP/UI behavior.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad4e-d4d4-7659-ae49-e12c2befe3c8",
+  "why": "Keep ticket intent and expected fields typed.",
+  "acceptance": [
+    {
+      "text": "Blueprint regression and metadata validation pass",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T14:07:31.248Z",
+  "updatedAt": "2026-12-25T14:07:31.248Z"
+}
