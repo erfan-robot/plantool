@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ad56-e91e-72cb-bb3a-9cfcb4834c91",
+  "number": 90,
+  "title": "Publish read-only Plantool roadmap on GitHub Pages",
+  "kind": "feature",
+  "description": "E03/E04, owner request: publish a static public dashboard of this repository, with hierarchy, status, readiness, blockers, and exact build revision. No backend, editing, raw ticket records or private fields.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": null,
+  "why": "Let the owner track progress from any browser without running the local server.",
+  "acceptance": [
+    {
+      "text": "Static page generated from validated allowlisted snapshot",
+      "met": true
+    },
+    {
+      "text": "Automatic Pages deployment after main pushes",
+      "met": false
+    },
+    {
+      "text": "Published page reports source revision and build time",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T13:14:43.870Z",
+  "updatedAt": "2026-12-25T13:17:32.431Z"
+}

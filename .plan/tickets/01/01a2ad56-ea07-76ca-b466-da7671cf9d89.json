@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ad56-ea07-76ca-b466-da7671cf9d89",
+  "number": 91,
+  "title": "Generate dependency-free read-only public roadmap snapshot",
+  "kind": "task",
+  "description": "Typed Deno exporter using validated roadmap structure and explicit field allowlist, omit private/no-public descendants, responsive static HTML with search and status filter. No network or raw records in output.",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad56-e91e-72cb-bb3a-9cfcb4834c91",
+  "why": "Show the useful current plan safely and without server.",
+  "acceptance": [
+    {
+      "text": "Hierarchy, statuses, blockers and exact revision rendered",
+      "met": true
+    },
+    {
+      "text": "Unsafe text escaped and nonpublic fields/tickets omitted",
+      "met": true
+    },
+    {
+      "text": "Deterministic fixture tests and Deno build pass",
+      "met": true
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-25T13:14:44.102Z",
+  "updatedAt": "2026-12-25T13:17:32.190Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Static read-only public snapshot with typed allowlist, hierarchy/rollups, readiness, blockers, search/status filters, safe escaped titles, UTC build time and exact revision. Nonpublic labels omit subtree; no raw records copied.",
+    "verifiedBy": "deno task check: 126 core tests passed, one real-model opt-in skip, plus static exporter fixture passes including hidden fields, injection, deterministic output and artifact allowlist. Actual 92-ticket export generated with only index.html/.nojekyll.",
+    "changedFiles": [
+      "tools/export-pages.ts",
+      "deno-tests/pages-check.ts",
+      "deno.json",
+      "README.md",
+      ".gitignore"
+    ]
+  },
+  "completedAt": "2026-12-25T13:17:32.190Z"
+}

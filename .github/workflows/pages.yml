@@ -1,0 +1,64 @@
+name: Publish public Plantool roadmap
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.plan/**'
+      - 'src/**'
+      - 'tools/export-pages.ts'
+      - 'deno-tests/pages-check.ts'
+      - 'deno.json'
+      - '.github/workflows/pages.yml'
+  pull_request:
+    paths:
+      - '.plan/**'
+      - 'src/**'
+      - 'tools/export-pages.ts'
+      - 'deno-tests/pages-check.ts'
+      - 'deno.json'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plantool-pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.9.10
+      - run: deno task pages:check
+      - run: deno task pages:build
+      - name: Configure public Pages source (must already be enabled)
+        if: github.repository == 'erfan-robot/plantool' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/configure-pages@v5
+      - name: Upload only the public static artifact
+        if: github.repository == 'erfan-robot/plantool' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist/plantool-pages
+  deploy:
+    needs: build
+    if: github.repository == 'erfan-robot/plantool' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

@@ -3,8 +3,10 @@
   "tasks": {
     "plan": "deno run --no-lock --no-npm --no-remote --allow-read --allow-write --allow-env --allow-sys --allow-run=git --allow-net=127.0.0.1,localhost bin/plantool.js",
     "serve": "deno task plan serve",
-    "typecheck": "deno check --no-lock --no-npm --no-remote src/sqlite-errors.ts tools/run-deno-suite.ts",
+    "typecheck": "deno check --no-lock --no-npm --no-remote src/sqlite-errors.ts tools/run-deno-suite.ts tools/export-pages.ts deno-tests/pages-check.ts",
     "test": "deno run --no-lock --no-npm --no-remote --allow-read --allow-write --allow-env --allow-run=deno tools/run-deno-suite.ts",
-    "check": "deno task typecheck && deno task test"
+    "check": "deno task typecheck && deno task test && deno task pages:check",
+    "pages:build": "deno run --no-lock --no-npm --no-remote --allow-read --allow-write=dist --allow-env=GITHUB_SHA --allow-sys tools/export-pages.ts",
+    "pages:check": "deno test --no-lock --no-npm --no-remote --allow-read --allow-write --allow-env --allow-sys deno-tests/pages-check.ts"
   }
 }
