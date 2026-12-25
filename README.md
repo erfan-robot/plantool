@@ -2,6 +2,13 @@
 
 Plan is a Git-native planning tool for projects and coding agents. It stores goals, tickets and their relationships in a `.plan/` folder in your repository, so project data can be reviewed and shared with Git.
 
+
+**[Open the live project roadmap →](https://erfan-robot.github.io/plantool/)**
+
+Follow the current tickets, priorities, blockers and shipped progress directly in your browser. The public dashboard is rebuilt automatically from the Git-tracked plan after changes to main. It is read-only; the CLI, MCP and local web UI are the editing interfaces.
+
+This fork is migrating Plantool incrementally toward a dependency-free Deno and TypeScript core. The JSON files in Git remain the single source of truth; SQLite is a derived, rebuildable search cache. See the [evolution roadmap](docs/evolution/ROADMAP.md) and [Deno CI policy](docs/evolution/CI-POLICY.md).
+
 ## Install
 
 ### Deno-first development (migration in progress)
@@ -87,8 +94,12 @@ Start the local web interface with:
 plantool serve
 ```
 
-From this repository checkout, the equivalent shortcut is `pnpm serve`.
+From this repository checkout, using Deno, the equivalent shortcut is `deno task serve`.
 
 In the ticket view, search by title, ticket key or UUID to find parents and child tickets. Ticket fields save when you change a selection or leave an edited field. Add a reusable checklist as a `checklist:<name>` label; its checks appear on the ticket, where each can be ticked directly. Add ticket-specific checks under **Individual checks**.
 
 For all available commands, run `plantool --help`. For an introduction to the planning workflow, run `plantool agent onboard`.
+
+## Acknowledgements
+
+A heartfelt thank you to **[Milad](https://github.com/mmilad)** for creating [the original Plantool](https://github.com/mmilad/plantool) and for the excellent work behind it. The thoughtful Git-native approach is the foundation that makes this fork possible. We build on that work with gratitude and respect.
