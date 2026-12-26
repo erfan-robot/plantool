@@ -5,7 +5,7 @@
   "title": "Type semantic index sources, transactional updates and readiness",
   "kind": "task",
   "description": "Extract actual source chunking, SQLite incremental indexing, status and embedding validation into strict TypeScript. Keep canonical .plan records unchanged and fallback behavior.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,27 @@
   "acceptance": [
     {
       "text": "Actual source projection, incremental indexing and status strict TypeScript using typed host and validated SQLite/embedding values",
-      "met": false
+      "met": true
     },
     {
       "text": "Deno regressions cover chunk bounds, interrupted transaction, reuse and offline search status",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T23:08:03.003Z",
-  "updatedAt": "2026-12-26T23:08:03.003Z"
+  "updatedAt": "2026-12-26T23:10:35.285Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Typed canonical source chunks, incremental transactional index and status; validate vectors and SQLite read values, generation advances per committed change to prevent stale matrices even across interrupted runs, fresh keyword read does not create cache, hybrid falls back after failure.",
+    "verifiedBy": "26 targeted semantic/provider/server/MCP tests, actual 33-source interruption and SQLite trigger rollback, full Deno gate",
+    "changedFiles": [
+      "src/semantic-index.ts",
+      "src/semantic.js",
+      "test/semantic.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T23:10:35.285Z"
 }

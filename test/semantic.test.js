@@ -160,3 +160,34 @@ test('obsolete typed cache schema is quarantined and rebuilt, never changing can
   assert.ok((await fs.readdir(cacheDir(p.config.projectId))).some(f=>f.startsWith('db.sqlite.broken-')));
   assert.deepEqual(await fs.readFile(file),before);
 });
+
+test('typed source chunking handles hard boundaries and fresh keyword reads do not create SQLite',async t=>{
+  const p=await setup(t);const typed=await import('../src/semantic-index.ts');
+  assert.equal(typed.splitText,splitText);
+  for(const n of [1,2,7,40]){const chunks=splitText('x'.repeat(101),n);assert.ok(chunks.every(c=>c.length<=n));assert.equal(chunks.join(''),'x'.repeat(101));}
+  assert.throws(()=>splitText('a',0),{code:'VALIDATION'});
+  await p.tickets.create({title:'No SQLite keyword'});
+  assert.equal((await p.semantic.hybrid('keyword')).mode,'keyword');
+  assert.equal(await fs.access(cacheDir(p.config.projectId)).then(()=>true,()=>false),false);
+  const projected=await typed.projectSources(p);assert.equal(projected[0].chunks[0],'No SQLite keyword');
+});
+
+test('typed index resumes committed batches after interruption, rejects malformed vectors and rolls back failed SQL writes',async t=>{
+  const p=await setup(t);const {getEmbedder}=await import('../src/embedder.ts');const base=await getEmbedder();
+  for(let i=0;i<33;i++)await p.tickets.create({title:'Typed source '+i,description:'Description '+i});
+  const db=await openCache(p.config.projectId);
+  await assert.rejects(()=>p.semantic.update({embedder:base,onProgress:()=>{throw new Error('injected interruption');}}),/injected interruption/);
+  const row=()=>db.prepare('SELECT generation,status FROM index_state WHERE root=? AND model=?').get(path.resolve(p.root),base.id);
+  const sources=()=>db.prepare('SELECT count(*) AS n FROM sources').get().n;
+  assert.equal(sources(),32);assert.equal(row().status,'error');assert.equal((await p.semantic.status()).available,false);assert.equal((await p.semantic.hybrid('Typed')).mode,'keyword');
+  const before=row().generation;const resumed=await p.semantic.update({embedder:base});assert.equal(resumed.changed,1);assert.equal(resumed.sources,33);assert.ok(row().generation>before);
+  const stable=row().generation;assert.equal((await p.semantic.update({embedder:base})).changed,0);assert.equal(row().generation,stable);
+  const a=await p.tickets.create({title:'Rollback target A'}),b=await p.tickets.create({title:'Rollback target B'});
+  await assert.rejects(()=>p.semantic.update({embedder:{...base,async embed(){return [new Float32Array(2)];}}}),/Embedding response|Invalid embedding/);
+  assert.equal(sources(),33);assert.equal(row().generation,stable);
+  db.exec("CREATE TRIGGER reject_test_chunk BEFORE INSERT ON chunks WHEN NEW.source_id='"+b.id+"' BEGIN SELECT RAISE(ABORT,'injected SQL failure'); END");
+  await assert.rejects(()=>p.semantic.update({embedder:base}),/injected SQL failure/);
+  assert.equal(sources(),33);assert.equal(row().generation,stable);assert.equal(db.prepare('SELECT count(*) AS n FROM chunks WHERE source_id=?').get(a.id).n,0);
+  db.exec('DROP TRIGGER reject_test_chunk');
+  const recovered=await p.semantic.update({embedder:base});assert.equal(recovered.changed,2);assert.equal(recovered.sources,35);assert.equal(row().status,'ready');
+});

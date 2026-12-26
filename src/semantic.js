@@ -1,145 +1,12 @@
-import fs from 'node:fs/promises';
 import path from 'node:path';
-import { createHash } from 'node:crypto';
 import { getEmbedder } from './embedder.ts';
 
-const CHUNK_CHARS = 450;
-// Bump when chunking or embedding roles change: every source is then re-indexed.
-const INDEX_FORMAT = 3;
-const hash = s => createHash('sha256').update(s).digest('hex');
+import { modelOpt, updateIndex as updateSemanticIndex, semanticStatus } from './semantic-index.ts';
 import { openCache } from './semantic-cache.ts';
 export { cacheDir, openCache, closeCaches } from './semantic-cache.ts';
-
-const vecToBlob = v => Buffer.from(v.buffer, v.byteOffset, v.byteLength);
+export { splitText, projectSources, semanticStatus } from './semantic-index.ts';
+export function updateIndex(p,options){return updateSemanticIndex(p,options,(projectId,root,model)=>vectorCache.delete(`${projectId}|${root}|${model}`));}
 const blobToVec = b => new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
-
-/** Splits text into chunks of at most CHUNK_CHARS at paragraph/sentence boundaries. */
-export function splitText(text, max = CHUNK_CHARS) {
-  const parts = String(text ?? '').replace(/\r\n/g, '\n').split(/\n\s*\n/).map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
-  const out = []; let cur = '';
-  const push = s => { if (s) out.push(s); };
-  for (const p of parts) {
-    if ((cur + ' ' + p).trim().length <= max) { cur = (cur + ' ' + p).trim(); continue; }
-    push(cur); cur = '';
-    if (p.length <= max) { cur = p; continue; }
-    let rest = p;
-    while (rest.length > max) { let cut = rest.lastIndexOf('. ', max); if (cut < max * 0.5) cut = rest.lastIndexOf(' ', max); if (cut < max * 0.3) cut = max; push(rest.slice(0, cut + 1).trim()); rest = rest.slice(cut + 1).trim(); }
-    cur = rest;
-  }
-  push(cur);
-  return out;
-}
-
-/** Builds the chunk list for every source of a project (tickets, comments, documents). */
-export async function projectSources(p) {
-  const tickets = await p.tickets.list({ limit: Infinity });
-  const byId = new Map(tickets.map(t => [t.id, t]));
-  const pathOf = t => { const names = []; const seen = new Set(); for (let cur = t.parentId && byId.get(t.parentId); cur && !seen.has(cur.id); cur = cur.parentId && byId.get(cur.parentId)) { seen.add(cur.id); names.unshift(cur.title); } return names; };
-  const sources = [];
-  for (const t of tickets) {
-    const header = [...pathOf(t), t.title].join(' › ');
-    const meta = [t.kind, ...(t.labels ?? [])].filter(Boolean).join(', ');
-    // chunk 0 is the ticket identity (title only: first sentences are often findings, parent paths make siblings alike); duplicate detection compares it
-    const identity = t.title; // no parent path: siblings share it and would all look alike
-    const body = splitText(t.description, CHUNK_CHARS - Math.min(header.length, 200)).map(b => `${header}: ${b}`);
-    const chunks = [identity, ...body.filter(b => b !== identity)];
-    sources.push({ type: 'ticket', id: t.id, title: t.title, ticketId: t.id, chunks });
-  }
-  for (const c of await p.comments.list()) {
-    const t = byId.get(c.ticketId); const header = t ? `Comment on ${t.title}` : 'Comment';
-    sources.push({ type: 'comment', id: c.id, title: header, ticketId: c.ticketId, chunks: splitText(c.body, CHUNK_CHARS - 60).map(b => `${header}: ${b}`) });
-  }
-  for (const [kind, type] of [['goals', 'goal'], ['plans', 'plan'], ['decisions', 'decision']]) {
-    for (const d of await p.documents.list(kind)) {
-      const sections = String(d.body ?? '').split(/\n(?=#{1,6}\s)/);
-      const chunks = [];
-      for (const s of sections) { const m = /^#{1,6}\s+(.*)\n?/.exec(s); const heading = m ? m[1].trim() : ''; const text = m ? s.slice(m[0].length) : s; for (const b of splitText(text, CHUNK_CHARS - 80)) chunks.push(`${d.title}${heading ? ` › ${heading}` : ''}: ${b}`); }
-      sources.push({ type, id: d.id, title: d.title, ticketId: null, chunks: chunks.length ? chunks : [d.title] });
-    }
-  }
-  return sources;
-}
-
-const modelOpt = p => (p.config.semantic?.model ? { model: p.config.semantic.model } : {});
-const sourceHash = s => hash(`format:${INDEX_FORMAT}\n${s.chunks.join('\n\u0000')}`);
-const running = new Map();
-/**
- * Brings the index for this checkout up to date: only changed sources are re-chunked, only
- * unseen texts are embedded (content-addressed, shared across worktrees), deletions are removed.
- * Each source is replaced in its own transaction, so an interrupted run resumes cleanly.
- */
-export async function updateIndex(p, { embedder, rebuild = false, onProgress } = {}) {
-  const key = `${p.root}`;
-  if (running.has(key)) return running.get(key);
-  const job = (async () => {
-    embedder ??= await getEmbedder(modelOpt(p));
-    const db = await openCache(p.config.projectId); const root = path.resolve(p.root), model = embedder.id;
-    const now = new Date().toISOString();
-    db.prepare(`INSERT INTO index_state(root, model, status, started_at) VALUES(?, ?, 'indexing', ?) ON CONFLICT(root, model) DO UPDATE SET status='indexing', started_at=excluded.started_at, error=NULL`).run(root, model, now);
-    try {
-      if (rebuild) { db.prepare('DELETE FROM chunks WHERE root=? AND model=?').run(root, model); db.prepare('DELETE FROM sources WHERE root=? AND model=?').run(root, model); }
-      const sources = await projectSources(p);
-      const known = new Map(db.prepare('SELECT source_type, source_id, content_hash FROM sources WHERE root=? AND model=?').all(root, model).map(r => [`${r.source_type}:${r.source_id}`, r.content_hash]));
-      const wanted = new Set(sources.map(s => `${s.type}:${s.id}`));
-      let changed = 0, embedded = 0;
-      // deletions
-      const delChunks = db.prepare('DELETE FROM chunks WHERE root=? AND model=? AND source_type=? AND source_id=?');
-      const delSource = db.prepare('DELETE FROM sources WHERE root=? AND model=? AND source_type=? AND source_id=?');
-      for (const k of known.keys()) if (!wanted.has(k)) { const [type, id] = k.split(/:(.*)/s); db.exec('BEGIN'); delChunks.run(root, model, type, id); delSource.run(root, model, type, id); db.exec('COMMIT'); changed++; }
-      const hasVec = db.prepare('SELECT 1 FROM embeddings WHERE model=? AND text_hash=?');
-      const putVec = db.prepare('INSERT OR IGNORE INTO embeddings(model, text_hash, vector) VALUES(?, ?, ?)');
-      const putChunk = db.prepare('INSERT INTO chunks(root, model, source_type, source_id, ord, text_hash, text, title, ticket_id) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)');
-      const putSource = db.prepare('INSERT INTO sources(root, model, source_type, source_id, content_hash) VALUES(?, ?, ?, ?, ?) ON CONFLICT(root, model, source_type, source_id) DO UPDATE SET content_hash=excluded.content_hash');
-      const keyOf = (s, ord, text) => (ord === -1 ? hash('identity\u0000' + text) : hash(text));
-      const entries = s => [...(s.type === 'ticket' ? [[-1, s.chunks[0]]] : []), ...s.chunks.map((c, ord) => [ord, c])];
-      const todo = sources.filter(s => known.get(`${s.type}:${s.id}`) !== sourceHash(s));
-      for (let i = 0; i < todo.length; i += 32) {
-        const batch = todo.slice(i, i + 32);
-        const pending = new Map();
-        for (const s of batch) for (const [ord, c] of entries(s)) { const k = keyOf(s, ord, c); if (!pending.has(k) && !hasVec.get(model, k)) pending.set(k, { text: c, identity: ord === -1 }); }
-        const docs = [...pending].filter(([, v]) => !v.identity), ids = [...pending].filter(([, v]) => v.identity);
-        const docVecs = docs.length ? await embedder.embed(docs.map(([, v]) => v.text)) : [];
-        const idVecs = ids.length ? await embedder.embed(ids.map(([, v]) => v.text), { query: true }) : [];
-        const texts = [...docs, ...ids]; const vecs = [...docVecs, ...idVecs];
-        db.exec('BEGIN');
-        try {
-          texts.forEach(([k], j) => putVec.run(model, k, vecToBlob(vecs[j])));
-          for (const s of batch) {
-            delChunks.run(root, model, s.type, s.id);
-            for (const [ord, c] of entries(s)) putChunk.run(root, model, s.type, s.id, ord, keyOf(s, ord, c), c, s.title, s.ticketId);
-            putSource.run(root, model, s.type, s.id, sourceHash(s));
-          }
-          db.exec('COMMIT');
-        } catch (e) { db.exec('ROLLBACK'); throw e; }
-        embedded += texts.length; changed += batch.length;
-        onProgress?.({ done: Math.min(i + 32, todo.length), total: todo.length });
-      }
-      const counts = db.prepare('SELECT (SELECT count(*) FROM sources WHERE root=? AND model=?) AS s, (SELECT count(*) FROM chunks WHERE root=? AND model=?) AS c').get(root, model, root, model);
-      db.prepare(`UPDATE index_state SET status='ready', finished_at=?, generation=generation+?, sources=?, chunks=? WHERE root=? AND model=?`).run(new Date().toISOString(), changed || rebuild ? 1 : 0, counts.s, counts.c, root, model);
-      vectorCache.delete(`${p.config.projectId}|${root}|${model}`);
-      return { changed, embedded, sources: counts.s, chunks: counts.c, model: embedder.model };
-    } catch (e) {
-      try { db.prepare(`UPDATE index_state SET status='error', error=? WHERE root=? AND model=?`).run(String(e.message), root, model); } catch {}
-      throw e;
-    }
-  })();
-  running.set(key, job);
-  try { return await job; } finally { running.delete(key); }
-}
-
-/** Readiness for the UI/API: never throws. */
-export async function semanticStatus(p, { load = false } = {}) {
-  let embedder;
-  try { embedder = load ? await getEmbedder(modelOpt(p)) : null; } catch (e) { return { available: false, reason: e.message, mode: 'keyword' }; }
-  try {
-    const db = await openCache(p.config.projectId);
-    const rows = db.prepare('SELECT * FROM index_state WHERE root=?').all(path.resolve(p.root));
-    const row = embedder ? rows.find(r => r.model === embedder.id) : rows.sort((a, b) => String(b.finished_at).localeCompare(String(a.finished_at)))[0];
-    if (!row) return { available: false, reason: 'The semantic index has not been built yet (plantool index update).', mode: 'keyword', indexing: running.has(p.root) };
-    return { available: row.status === 'ready' || (row.generation > 0 && row.status === 'indexing'), mode: row.generation > 0 ? 'hybrid' : 'keyword', status: row.status, generation: row.generation, sources: row.sources, chunks: row.chunks, finishedAt: row.finished_at, error: row.error, indexing: running.has(p.root) || row.status === 'indexing', model: embedder?.model };
-  } catch (e) { return { available: false, reason: `Cache database unavailable: ${e.message}`, mode: 'keyword' }; }
-}
-
 const vectorCache = new Map();
 async function vectors(p, embedder) {
   const root = path.resolve(p.root), key = `${p.config.projectId}|${root}|${embedder.id}`;
@@ -180,7 +47,7 @@ export async function semanticSearch(p, query, { types, limit = 50, embedder } =
 export async function hybridSearch(p, query, { types, embedder } = {}) {
   const keyword = await p.search(query, { types });
   let semantic = null, reason = null;
-  try { const st = await semanticStatus(p); if (!st.generation && !embedder) throw new Error(st.reason ?? 'Semantic index not built yet'); semantic = await semanticSearch(p, query, { types, embedder, limit: 100 }); }
+  try { const st = await semanticStatus(p); if ((!st.generation || !st.available) && !embedder) throw new Error(st.reason ?? 'Semantic index not built yet'); semantic = await semanticSearch(p, query, { types, embedder, limit: 100 }); }
   catch (e) { reason = e.message; }
   if (!semantic) return { mode: 'keyword', fallbackReason: reason, generation: null, hits: keyword.map(h => ({ ...h, matchedBy: ['keyword'] })) };
   const K = 60, fused = new Map();

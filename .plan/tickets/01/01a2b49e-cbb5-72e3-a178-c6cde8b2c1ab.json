@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b49e-cbb5-72e3-a178-c6cde8b2c1ab",
+  "number": 202,
+  "title": "Type semantic vector reads, similarity ranking and hybrid search",
+  "kind": "task",
+  "description": "Move remaining actual semantic.js ranking, vector matrix cache, hybrid fusion, similar and duplicate hint functions to strict TypeScript using canonical API types; validate SQLite rows and dimensions, isolate cache per registry home, remove legacy declaration facade when complete.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad4e-d80a-7450-8a27-30a81ac96d21",
+  "why": "The final semantic computation must be checked and safely fall back to keyword-only behavior.",
+  "acceptance": [
+    {
+      "text": "Actual semantic ranking and API imports strict TypeScript, JS compatibility reexport without declaration facade",
+      "met": false
+    },
+    {
+      "text": "Offline deterministic search parity, malformed cache fallback, lineage and tie-break tests pass",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T23:10:35.445Z",
+  "updatedAt": "2026-12-26T23:10:35.445Z"
+}
