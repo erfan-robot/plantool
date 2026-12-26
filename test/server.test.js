@@ -282,3 +282,21 @@ test('typed server contexts coalesce opens and stop pending semantic polls after
   await registerProject(p);const reopened=await registry.contextFor(entry.id);assert.notEqual(reopened,ctx);assert.equal(reopened.closed,false);
   registry.dispose();assert.equal(reopened.closed,true);await assert.rejects(registry.contextFor(entry.id),e=>e.code==='NOT_FOUND');
 });
+
+test('typed HTTP read dispatcher preserves canonical projection results and rejects invalid enums',async t=>{
+  const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-http-read-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd});
+  const p=await (await import('../src/index.js')).openProject({cwd});const a=await p.tickets.create({title:'Foundation'}),b=await p.tickets.create({title:'Follow-up'});await p.relations.add(a.id,b.id,'blocks');
+  const app=await serve({cwd,port:0});t.after(()=>new Promise(r=>app.server.close(r)));const host=new URL(app.url).host;
+  const get=async route=>{const r=await send(app.url+route,'GET',{host});assert.equal(r.status,200,r.body);return JSON.parse(r.body);};
+  const json=x=>JSON.parse(JSON.stringify(x));
+  assert.deepEqual(await get('/api/roadmap/deps?limit=2'),json(await p.deps({limit:2,includeFinished:false})));
+  assert.deepEqual(await get('/api/roadmap/graph?limit=2'),json(await p.relationGraph({limit:2})));
+  assert.deepEqual(await get('/api/roadmap/timeline?order=desc&limit=2'),json(await p.timeline({order:'desc',limit:2,offset:0})));
+  assert.deepEqual(await get('/api/roadmap/structure?fields=row&limit=2'),json(await p.roadmap.structure(null,{fields:'row',limit:2,offset:0,maxDepth:Infinity,ready:false,blocked:false})));
+  assert.deepEqual(await get('/api/next?limit=2'),json(await p.next({limit:2})));
+  assert.deepEqual(await get('/api/validate'),json(await p.validate()));
+  assert.deepEqual(await get('/api/context/'+a.id),json(await p.context(a.id)));
+  for(const [route,message] of [['/api/roadmap/structure?fields=broken',"fields must be 'plan', 'row', or 'full'"],['/api/roadmap/timeline?order=broken',"order must be 'asc' or 'desc'"]]){
+    const r=await send(app.url+route,'GET',{host});assert.equal(r.status,400);assert.deepEqual(JSON.parse(r.body),{code:'VALIDATION',error:message});
+  }
+});

@@ -5,7 +5,7 @@
   "title": "Type HTTP roadmap and core read projections",
   "kind": "task",
   "description": "Move version, roadmap, tree, next, context and validation read routes to a strict typed dispatcher. Decode query values and preserve all current response contracts, pagination and project scoping.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,27 @@
   "acceptance": [
     {
       "text": "Strict typed read dispatcher used by the local server",
-      "met": false
+      "met": true
     },
     {
       "text": "Actual HTTP regressions verify projection parity and invalid queries",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T16:07:51.352Z",
-  "updatedAt": "2026-12-26T16:07:51.352Z"
+  "updatedAt": "2026-12-26T16:08:42.885Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Canonical typed read-route dispatcher uses scoped context; version, tree, next, context, validation and roadmap projections preserve pagination, status and typed query enums.",
+    "verifiedBy": "25 focused HTTP and roadmap tests passed including direct API projection parity and malformed enum responses.",
+    "changedFiles": [
+      "src/http-read-routes.ts",
+      "src/server.js",
+      "test/server.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T16:08:42.885Z"
 }

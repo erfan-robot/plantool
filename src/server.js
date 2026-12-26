@@ -3,8 +3,9 @@ import { createHash } from 'node:crypto';
 import { openBrowser } from './browser-platform.ts';
 import { ValidationError } from './index.js';
 import { ServerProjects } from './server-context.ts';
+import { dispatchReadRoute } from './http-read-routes.ts';
 import { parseAppRoute, renderAppHtml } from './ui.js';
-import { body, boolParam, csrfToken, decodeSegment, errorResponse, guardRequest, intParam, listenLoopback, send, sendHtml, validatePort } from './http-transport.ts';
+import { body, csrfToken, decodeSegment, errorResponse, guardRequest, intParam, listenLoopback, send, sendHtml, validatePort } from './http-transport.ts';
 
 export async function serve({ cwd = process.cwd(), port = 4000, open = false, register = false } = {}) {
   validatePort(port);
@@ -28,12 +29,7 @@ export async function serve({ cwd = process.cwd(), port = 4000, open = false, re
       const {context:ctx,pathname}=scope;
       const project=ctx.project;
 
-      if (req.method==='GET'&&pathname==='/api/version')return send(res,200,await ctx.version());
-      if (req.method==='GET'&&pathname==='/api/roadmap/deps')return send(res,200,await project.deps({root:url.searchParams.get('root')??undefined,includeFinished:boolParam(url,'includeFinished'),limit:intParam(url,'limit',200,1,200),snapshot:url.searchParams.get('snapshot')??undefined}));
-      if (req.method==='GET'&&pathname==='/api/roadmap/graph')return send(res,200,await project.relationGraph({root:url.searchParams.get('root')??undefined,limit:intParam(url,'limit',200,1,200)}));
-      if (req.method==='GET'&&pathname==='/api/roadmap/timeline')return send(res,200,await project.timeline({since:url.searchParams.get('since')??undefined,until:url.searchParams.get('until')??undefined,kind:url.searchParams.get('kind')??undefined,status:url.searchParams.get('status')??undefined,order:url.searchParams.get('order')??'asc',limit:intParam(url,'limit',50,1,200),offset:intParam(url,'offset',0,0),snapshot:url.searchParams.get('snapshot')??undefined}));
-      if (req.method==='GET'&&pathname==='/api/roadmap/structure')return send(res,200,await project.roadmap.structure(url.searchParams.get('root')||null,{fields:url.searchParams.get('fields')??'plan',status:url.searchParams.get('status')??undefined,hide:url.searchParams.get('hide')??undefined,kind:url.searchParams.get('kind')??undefined,query:url.searchParams.get('q')??undefined,ready:boolParam(url,'ready'),blocked:boolParam(url,'blocked'),maxDepth:intParam(url,'maxDepth',Infinity,0),limit:intParam(url,'limit',50,1,200),offset:intParam(url,'offset',0,0),snapshot:url.searchParams.get('snapshot')??undefined}));
-      if (req.method==='GET'&&pathname==='/api/tree'){const offset=intParam(url,'offset',0,0),limit=intParam(url,'limit',5000,1,5000);const {items,total}=await project.tree(null,{limit,offset,fields:'row',withTotal:true});return send(res,200,{items,total,offset,limit});}
+      if(await dispatchReadRoute({method:req.method,pathname,url,context:ctx,res}))return;
       if (req.method==='GET'&&pathname==='/api/search/status')return send(res,200,{...await project.semantic.status(),indexing:ctx.indexing||undefined});
       if (req.method==='POST'&&pathname==='/api/index/update'){ctx.enableIndex();return send(res,202,{started:true});}
       // Decisions. Requests from the web view act for the person, so `by` defaults to human.
@@ -96,9 +92,6 @@ export async function serve({ cwd = process.cwd(), port = 4000, open = false, re
       if(m&&req.method==='GET'){const ctx=await project.context(m[1],{budget:1e9});const check=await project.check();const mine=x=>x.ticketId===m[1]||(x.tickets??[]).includes(m[1])||(x.consumers??[]).includes(m[1]);return send(res,200,{readiness:ctx.readiness,codePlan:ctx.codePlan,errors:check.errors.filter(mine),warnings:check.warnings.filter(mine)});}
       if(pathname==='/api/design'&&req.method==='GET'){const [components,types,contracts,check]=await Promise.all([project.components.list(),project.types.list(),project.contracts.list(),project.check()]);const {qualifiedNames}=await import('./design.js');const names=qualifiedNames(components);const tickets=await project.tickets.list({limit:Infinity});const usage=new Map();for(const t of tickets)for(const [key,list] of Object.entries(t.codePlan??{}))for(const e of list??[]){if(!usage.has(e.component))usage.set(e.component,[]);usage.get(e.component).push({ticketId:t.id,title:t.title,status:t.status,relation:key,requires:e.requires});}
         return send(res,200,{components:components.map(c=>({...c,qualifiedName:names.get(c.id),contract:contracts.find(k=>k.componentId===c.id)?{version:contracts.find(k=>k.componentId===c.id).version,input:contracts.find(k=>k.componentId===c.id).input,output:contracts.find(k=>k.componentId===c.id).output}:null,tickets:usage.get(c.id)??[]})).sort((a,b)=>a.qualifiedName.localeCompare(b.qualifiedName)),types:types.map(x=>({name:x.name,version:x.version??1,schema:x.schema,description:x.description})),check});}
-      m=/^\/api\/context\/([A-Za-z0-9-]+)$/.exec(pathname);if(m&&req.method==='GET')return send(res,200,await project.context(m[1]));
-      if(pathname==='/api/next'&&req.method==='GET')return send(res,200,await project.next({limit:intParam(url,'limit',5,1,50)}));
-      if(pathname==='/api/validate'&&req.method==='GET')return send(res,200,await project.validate());
       return send(res,404,{error:'Not found'});
     } catch(e) { const result=errorResponse(e,projects.roots());return send(res,result.status,result.value); }
   });
