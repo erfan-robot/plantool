@@ -12,7 +12,10 @@ import type {
   TimelineItem,
   TreeRow,
 } from "./planning-types.ts";
-import type { DocumentMetadata } from "./document-api.ts";
+import type {
+  BrowserDocument,
+  BrowserDocumentMeta,
+} from "./browser-documents.ts";
 
 export interface BrowserBoot {
   csrf: string;
@@ -91,12 +94,12 @@ export interface BrowserInitialState extends BrowserNavigationState {
   treeFocusId?: string | null;
   matchCount?: number;
   indexSize: number;
-  documents: DocumentMetadata[];
+  documents: BrowserDocumentMeta[];
   documentsLoaded: boolean;
   documentRequest: number;
   docDraft: unknown;
   currentDocumentId: string | null;
-  documentCache: Map<string, unknown>;
+  documentCache: Map<string, BrowserDocument>;
   searchRequest: number;
   designRequest: number;
   project: BrowserProject | null;

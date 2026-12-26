@@ -5,7 +5,7 @@
   "title": "Type document listing, navigation and reading",
   "kind": "task",
   "description": "Extract actual document pagination, metadata and body/revision validation, document list and Markdown reader/deep links, with project and document generation guards. Preserve related ticket linking and existing draft boundaries; draft mutation editor handled next.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,28 @@
   "acceptance": [
     {
       "text": "Actual document list and reader emitted from strict TypeScript",
-      "met": false
+      "met": true
     },
     {
       "text": "Emitted tests verify scoped HTTP, paging, links and stale document selection isolation",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T22:08:49.407Z",
-  "updatedAt": "2026-12-26T22:08:49.407Z"
+  "updatedAt": "2026-12-26T22:10:37.562Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Document metadata/body/revision DTOs validated; actual paginated list and Markdown reader/deep links are checked TypeScript, same-scope reads coalesced, stale project/page/selection response and duplicate page guards.",
+    "verifiedBy": "76 focused tests including real scoped list/reader, Markdown escaping, links, cache, paging and switch invalidation",
+    "changedFiles": [
+      "src/browser-documents.ts",
+      "src/browser-foundation.ts",
+      "src/ui.ts",
+      "test/browser-documents.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T22:10:37.562Z"
 }
