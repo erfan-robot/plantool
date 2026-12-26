@@ -5,7 +5,7 @@
   "title": "Type openProject lifecycle and optional semantic bridge",
   "kind": "task",
   "description": "Construct typed project from validated state and attached APIs, retaining runtime identity and JS compatibility. Isolate remaining optional semantic implementation behind narrow typed adapter.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,37 @@
   "acceptance": [
     {
       "text": "Strict openProject lifecycle compatible with public API",
-      "met": false
+      "met": true
     },
     {
       "text": "Actual project CLI MCP and optional semantic regressions pass",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T10:07:24.259Z",
-  "updatedAt": "2026-12-26T10:07:24.259Z"
+  "updatedAt": "2026-12-26T10:23:28.532Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "openProject uses typed staged attachments on one shared validated state; public Project contract re-exported from canonical types, MCP/Pages use direct typed entry point; optional legacy embedding operations isolated in typed bridge pending PLAN-89. JS export identity retained.",
+    "verifiedBy": "deno task check: 204 core + 2 Pages tests passed, one opt-in ignored; direct project lifecycle, state and config/key mutation, optional semantic fallback and mock index tests; 30 exact previous/current actual plan comparisons; plan validate and design check.",
+    "changedFiles": [
+      "src/project.ts",
+      "src/project-api-types.ts",
+      "src/semantic-api-types.ts",
+      "src/semantic-bridge.ts",
+      "src/semantic-legacy.d.ts",
+      "src/index.d.ts",
+      "src/index.js",
+      "src/checklists.ts",
+      "src/blueprints.ts",
+      "src/mcp.ts",
+      "tools/export-pages.ts",
+      "deno-tests/project-api-check.ts",
+      "test/project-config.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T10:23:28.532Z"
 }

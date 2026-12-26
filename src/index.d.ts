@@ -1,68 +1,237 @@
-import type { ContextOptions, ContextPacket } from "./agent-context.ts";
-export type { ContextOptions, ContextPacket, ContextTicketBrief, ContextTicket, ContextDocument, ContextChecklist, ContextChecklistItem, ContextOmissions, ContextReadiness } from "./agent-context.ts";
-import type { KeywordSearchOptions, KeywordSearchPageOptions, KeywordSearchHit, KeywordSearchPage } from "./keyword-search.ts";
-export type { KeywordSearchOptions, KeywordSearchPageOptions, KeywordSearchHit, KeywordSearchPage, KeywordSearchType, KeywordTicketHit, KeywordCommentHit, KeywordDocumentHit } from "./keyword-search.ts";
+export type {
+  ContextChecklist,
+  ContextChecklistItem,
+  ContextDocument,
+  ContextOmissions,
+  ContextOptions,
+  ContextPacket,
+  ContextReadiness,
+  ContextTicket,
+  ContextTicketBrief,
+} from "./agent-context.ts";
+export type {
+  KeywordCommentHit,
+  KeywordDocumentHit,
+  KeywordSearchHit,
+  KeywordSearchOptions,
+  KeywordSearchPage,
+  KeywordSearchPageOptions,
+  KeywordSearchType,
+  KeywordTicketHit,
+} from "./keyword-search.ts";
 export { SEARCH_TYPES } from "./keyword-search.ts";
-import type { CompletionBackfillOptions, CompletionBackfillResult } from "./roadmap-timeline.ts";
-export type { CompletionBackfillOptions, CompletionBackfillResult, CompletionBackfillItem, CompletionBackfillSkipped } from "./roadmap-timeline.ts";
-import type { TreeResult, TreeOptions, TreeRow, FullTreeRow } from "./planning-types.ts";
-export type { TreeResult, TreeOptions, TreeRow, FullTreeRow } from "./planning-types.ts";
-import type { SemanticReadApi } from "./semantic-read-types.ts";
-export type { SemanticReadApi, HybridSearchResult, SearchHit } from "./semantic-read-types.ts";
-import type { CodePlanApi } from "./code-plan-api.ts";
-export type { CodePlanApi, CodePlanOptions, CodePlanOptionsByKey } from "./code-plan-api.ts";
+export type {
+  CompletionBackfillItem,
+  CompletionBackfillOptions,
+  CompletionBackfillResult,
+  CompletionBackfillSkipped,
+} from "./roadmap-timeline.ts";
+export type {
+  FullTreeRow,
+  TreeOptions,
+  TreeResult,
+  TreeRow,
+} from "./planning-types.ts";
+export type {
+  HybridSearchResult,
+  SearchHit,
+  SemanticReadApi,
+} from "./semantic-read-types.ts";
+export type {
+  CodePlanApi,
+  CodePlanOptions,
+  CodePlanOptionsByKey,
+} from "./code-plan-api.ts";
 export type { CodePlanKey, CodeStage } from "./design-model.ts";
 export type { DesignApi } from "./design-api.ts";
-import type { ComponentApi } from "./component-api.ts";
-export type { ComponentApi, ComponentCreateInput, ComponentPatch } from "./component-api.ts";
-import type { TypeApi, ContractApi } from "./schema-record-api.ts";
-export type { TypeApi, ContractApi, TypeSetOptions, ContractSetInput, TypeSetResult, ContractSetResult } from "./schema-record-api.ts";
-export type { TypeHistoryEntry, ContractHistoryEntry } from "./planning-types.ts";
-export type { SchemaSide, SchemaChangeKind, SchemaChange, AffectedConsumer, SchemaImpact, SchemaDiffOptions } from "./schema-impact.ts";
-export type { DecisionOwner, DecisionCriterion, StoredDecisionCriterion, DecisionMetadata, DecisionRecommendation, OptionMetadata, TicketSize } from "./decision-model.ts";
+export type {
+  ComponentApi,
+  ComponentCreateInput,
+  ComponentPatch,
+} from "./component-api.ts";
+export type {
+  ContractApi,
+  ContractSetInput,
+  ContractSetResult,
+  TypeApi,
+  TypeSetOptions,
+  TypeSetResult,
+} from "./schema-record-api.ts";
+export type {
+  ContractHistoryEntry,
+  TypeHistoryEntry,
+} from "./planning-types.ts";
+export type {
+  AffectedConsumer,
+  SchemaChange,
+  SchemaChangeKind,
+  SchemaDiffOptions,
+  SchemaImpact,
+  SchemaSide,
+} from "./schema-impact.ts";
+export type {
+  DecisionCriterion,
+  DecisionMetadata,
+  DecisionOwner,
+  DecisionRecommendation,
+  OptionMetadata,
+  StoredDecisionCriterion,
+  TicketSize,
+} from "./decision-model.ts";
 // Public API declarations; core record types live in planning-types.ts.
-import type { Status, TicketKind, Priority, Assignee, NextTicket, Schema, SchemaInput, Component, TypeRecord, Contract, CodePlanEntry, CodePlan, Diagnostic, CheckResult, Ticket, TimelineItem, RoadmapPage, TimelineOptions, RoadmapStructureOptions, RoadmapBlocker, DependencyOptions, DependencyNode, DependencyEdge, DependencyResult, RelationGraphOptions, GraphNode, GraphEdge, RelationGraphResult, RoadmapStructureRow, TicketPatch, TicketCreateInput } from "./planning-types.ts";
-export type { Status, TicketKind, Priority, Assignee, NextTicket, Schema, SchemaInput, Component, TypeRecord, Contract, CodePlanEntry, CodePlan, Diagnostic, CheckResult, Ticket, TimelineItem, RoadmapPage, TimelineOptions, RoadmapStructureOptions, RoadmapBlocker, DependencyOptions, DependencyNode, DependencyEdge, DependencyResult, RelationGraphOptions, GraphNode, GraphEdge, RelationGraphResult, RoadmapStructureRow, TicketPatch, TicketCreateInput, DefaultStatus, RelationType } from "./planning-types.ts";
-export type { Blueprint, BlueprintApi, BlueprintDescription, BlueprintExpected, BlueprintExpectation, BlueprintExpectOptions, BlueprintSave, SourcedBlueprint } from './blueprints.ts';
-import type { BlueprintApi } from './blueprints.ts';
-export type { ChecklistCriterion, ChecklistDefinition, ChecklistItem, TicketChecklist, TicketOrigin } from "./checklist-model.ts";
-export type { ChecklistApi, ChecklistApplyOptions, ChecklistApplyResult, ChecklistCoverage, ChecklistCoverageItem, ChecklistItemState, ChecklistSource, ResolvedChecklist } from "./checklists.ts";
-import type { ChecklistApi } from "./checklists.ts";
-export type { ProjectConfig, ProjectState, InitProjectOptions, OpenProjectOptions, ProjectKeysApi } from "./project-config.ts";
-import type { ProjectConfig } from "./project-config.ts";
-import type { CommentApi, CommentRecord, RelationshipApi } from './comment-relation-api.ts';
-export type { CommentApi, CommentInput, CommentRecord, RelationshipApi, RelationshipRecord, RelationLock } from './comment-relation-api.ts';
-import type { DocumentApi } from './document-api.ts';
-export type { DocumentApi, DocumentKind, DocumentMetadata, PlanningDocument, DocumentPatch, DocumentCreateInput, DocumentVersion, DocumentUpdateResult, DocumentUpdateOptions } from './document-api.ts';
-import type { TicketApi } from './ticket-api.ts';
-export type { TicketApi, TicketListOptions, TicketUpdateOptions, TicketVersion, TicketReadiness } from './ticket-api.ts';
-import type { ProjectValidationResult } from "./project-validation.ts";
+export type {
+  Assignee,
+  CheckResult,
+  CodePlan,
+  CodePlanEntry,
+  Component,
+  Contract,
+  DefaultStatus,
+  DependencyEdge,
+  DependencyNode,
+  DependencyOptions,
+  DependencyResult,
+  Diagnostic,
+  GraphEdge,
+  GraphNode,
+  NextTicket,
+  Priority,
+  RelationGraphOptions,
+  RelationGraphResult,
+  RelationType,
+  RoadmapBlocker,
+  RoadmapPage,
+  RoadmapStructureOptions,
+  RoadmapStructureRow,
+  Schema,
+  SchemaInput,
+  Status,
+  Ticket,
+  TicketCreateInput,
+  TicketKind,
+  TicketPatch,
+  TimelineItem,
+  TimelineOptions,
+  TypeRecord,
+} from "./planning-types.ts";
+export type {
+  Blueprint,
+  BlueprintApi,
+  BlueprintDescription,
+  BlueprintExpectation,
+  BlueprintExpected,
+  BlueprintExpectOptions,
+  BlueprintSave,
+  SourcedBlueprint,
+} from "./blueprints.ts";
+export type {
+  ChecklistCriterion,
+  ChecklistDefinition,
+  ChecklistItem,
+  TicketChecklist,
+  TicketOrigin,
+} from "./checklist-model.ts";
+export type {
+  ChecklistApi,
+  ChecklistApplyOptions,
+  ChecklistApplyResult,
+  ChecklistCoverage,
+  ChecklistCoverageItem,
+  ChecklistItemState,
+  ChecklistSource,
+  ResolvedChecklist,
+} from "./checklists.ts";
+export type {
+  InitProjectOptions,
+  OpenProjectOptions,
+  ProjectConfig,
+  ProjectKeysApi,
+  ProjectState,
+} from "./project-config.ts";
+export type {
+  CommentApi,
+  CommentInput,
+  CommentRecord,
+  RelationLock,
+  RelationshipApi,
+  RelationshipRecord,
+} from "./comment-relation-api.ts";
+export type {
+  DocumentApi,
+  DocumentCreateInput,
+  DocumentKind,
+  DocumentMetadata,
+  DocumentPatch,
+  DocumentUpdateOptions,
+  DocumentUpdateResult,
+  DocumentVersion,
+  PlanningDocument,
+} from "./document-api.ts";
+export type {
+  TicketApi,
+  TicketListOptions,
+  TicketReadiness,
+  TicketUpdateOptions,
+  TicketVersion,
+} from "./ticket-api.ts";
 export type { ProjectValidationResult } from "./project-validation.ts";
-import type { DecisionApi } from "./decision-api.ts";
-export type { DecisionApi, DecisionAskOptions, DecisionOptionInput, DecisionReasonInput, DecisionOptionRow, DecisionStatus, DecisionEvaluation, DecisionOutcome, DecisionListRow } from "./decision-api.ts";
-import type { NextOptions } from "./next-ranking.ts";
+export type {
+  DecisionApi,
+  DecisionAskOptions,
+  DecisionEvaluation,
+  DecisionListRow,
+  DecisionOptionInput,
+  DecisionOptionRow,
+  DecisionOutcome,
+  DecisionReasonInput,
+  DecisionStatus,
+} from "./decision-api.ts";
 export type { NextOptions } from "./next-ranking.ts";
-import type { ClaimOptions, ReleaseOptions, FinishOptions, FinishResult } from "./workflow-api.ts";
-export type { ClaimOptions, ReleaseOptions, FinishOptions, FinishResult } from "./workflow-api.ts";
-export interface Project { semantic:SemanticReadApi; decisions: DecisionApi; saveConfig(config: unknown): Promise<void>; checklists: ChecklistApi; blueprints: BlueprintApi; root: string; dir: string; config: ProjectConfig; key: string; ticketKey(ticket: Ticket): string | null; resolveTicket(ref: string): Promise<string>; timeline(options?:TimelineOptions):Promise<RoadmapPage<TimelineItem>>; deps(options?:DependencyOptions):Promise<DependencyResult>; relationGraph(options?:RelationGraphOptions):Promise<RelationGraphResult>; roadmap:{deps(options?:DependencyOptions):Promise<DependencyResult>;backfillCompletion(options?:CompletionBackfillOptions):Promise<CompletionBackfillResult>;structure(id?:string|null,options?:RoadmapStructureOptions):Promise<RoadmapPage<RoadmapStructureRow>>}; keys: { init(options?: { key?: string }): Promise<{ key: string; assigned: number; total: number }>; renumber(): Promise<{ changed: Array<{ id: string; from: string; to: string }> }> }; tickets: TicketApi; documents: DocumentApi; comments: CommentApi; relations: RelationshipApi; validate():Promise<ProjectValidationResult>; search(query:string,options?:KeywordSearchOptions):Promise<KeywordSearchHit[]>; searchPage(query:string,options?:KeywordSearchPageOptions):Promise<KeywordSearchPage>; context(id:string,options?:ContextOptions):Promise<ContextPacket>; tree(id?:string|null,options?:RoadmapStructureOptions & {withTotal?:boolean}):Promise<TreeResult | RoadmapStructureRow[] | RoadmapPage<RoadmapStructureRow>>; next(options?:NextOptions):Promise<NextTicket[]>; claim(id:string,options:ClaimOptions):Promise<Ticket>; release(id:string,options?:ReleaseOptions):Promise<Ticket>; finish(id:string,options?:FinishOptions):Promise<FinishResult>; components:ComponentApi; types:TypeApi; contracts:ContractApi; codePlan:CodePlanApi; check():Promise<CheckResult> }
-export { PlanError, NotFoundError, ValidationError, CycleError, ConflictError, UnsupportedSchemaVersionError, StorageError, OpenWorkError } from "./errors.ts";
-export const TICKET_KINDS: readonly TicketKind[];
-export const DEFAULT_COMPONENT_KINDS: readonly string[];
-export function normalizeSchema(input:SchemaInput,where?:string):Schema;
-export const DEFAULT_STATUSES: readonly string[];
-export const RELATION_TYPES: readonly string[];
-export function uuidv7(now?:number):string;
-export function deriveKey(name:string):string;
-export function initProject(options?:{cwd?:string;name?:string;key?:string}):Promise<ProjectConfig>;
-export function findProject(cwd?:string):Promise<string|null>;
-export function openProject(options?:{cwd?:string;cache?:boolean}):Promise<Project>;
-export function buildTree(project:Project,id?:string|null,options?:TreeOptions & {fields?:"full";withTotal?:false}):Promise<FullTreeRow[]>;
-export function buildTree(project:Project,id:string|null,options:TreeOptions & {fields:"row";withTotal?:false}):Promise<TreeRow[]>;
-export function buildTree(project:Project,id?:string|null,options?:TreeOptions):Promise<TreeResult>;
-export function timeline(project:Project,options?:TimelineOptions):Promise<RoadmapPage<TimelineItem>>;
-export function dependencies(project:Project,options?:DependencyOptions):Promise<DependencyResult>;
-export function relationGraph(project:Project,options?:RelationGraphOptions):Promise<RelationGraphResult>;
-export function validateProject(project:Project):Promise<ProjectValidationResult>;
-export function searchProject(project:Project,query:string,options?:KeywordSearchOptions):Promise<KeywordSearchHit[]>;
-export function searchPage(project:Project,query:string,options?:KeywordSearchPageOptions):Promise<KeywordSearchPage>;
-export function contextFor(project:Project,id:string,options?:ContextOptions):Promise<ContextPacket>;
+export type {
+  ClaimOptions,
+  FinishOptions,
+  FinishResult,
+  ReleaseOptions,
+} from "./workflow-api.ts";
+export type { Project } from "./project-api-types.ts";
+export type {
+  Embedder,
+  IndexOptions,
+  IndexResult,
+  SemanticApi,
+  SemanticSearchOptions,
+  SemanticSearchResult,
+  SemanticStatus,
+  SimilarHit,
+  SimilarOptions,
+} from "./semantic-api-types.ts";
+export {
+  ConflictError,
+  CycleError,
+  NotFoundError,
+  OpenWorkError,
+  PlanError,
+  StorageError,
+  UnsupportedSchemaVersionError,
+  ValidationError,
+} from "./errors.ts";
+export {
+  DEFAULT_STATUSES,
+  RELATION_TYPES,
+  TICKET_KINDS,
+} from "./planning-types.ts";
+export { DEFAULT_COMPONENT_KINDS } from "./design-model.ts";
+export { normalizeSchema } from "./schema.ts";
+export { deriveKey, ticketKey, uuidv7 } from "./storage-primitives.ts";
+export { findProject, initProject } from "./project-config.ts";
+export { openProject } from "./project.ts";
+export {
+  buildTree,
+  contextFor,
+  searchPage,
+  searchProject,
+  timeline,
+  validateProject,
+} from "./project-projections.ts";
+export { dependencies, relationGraph } from "./workflow.ts";
+export { _store } from "./record-storage.ts";
