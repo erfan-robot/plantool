@@ -47,7 +47,7 @@ Inside the tool checkout:
 - deno task serve
 
 In another project's working directory, either use the Deno-backed plantool wrapper described in the README or run the absolute entry point directly:
-deno run --no-config --no-lock --no-npm --no-remote --allow-read --allow-write --allow-env --allow-sys --allow-run=git --allow-net=127.0.0.1,localhost "/absolute/path/to/plantool/bin/plantool.js" next
+deno run --no-config --no-lock --no-npm --no-remote --allow-read --allow-write --allow-env --allow-sys --allow-run=git --allow-net=127.0.0.1,localhost "/absolute/path/to/plantool/bin/plantool.ts" next
 
 The working directory selects the project, not the location of the tool. Replace next with any CLI command. Examples elsewhere in this guide use plantool as shorthand for that Deno invocation.
 

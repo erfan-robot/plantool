@@ -27,13 +27,13 @@ deno task serve
 deno task check
 ```
 
-The Deno task deliberately prohibits package downloads and uses loopback-only networking for the local server. Run the CLI from another project by invoking the checkout's `bin/plantool.js` with equivalent Deno permissions:
+The Deno task deliberately prohibits package downloads and uses loopback-only networking for the local server. Run the CLI from another project by invoking the checkout's `bin/plantool.ts` with equivalent Deno permissions:
 
 ```sh
-deno run --no-config --no-lock --no-npm --no-remote --allow-read --allow-write --allow-env --allow-sys --allow-run=git --allow-net=127.0.0.1,localhost "/path/to/plantool/bin/plantool.js" next
+deno run --no-config --no-lock --no-npm --no-remote --allow-read --allow-write --allow-env --allow-sys --allow-run=git --allow-net=127.0.0.1,localhost "/path/to/plantool/bin/plantool.ts" next
 ```
 
-Real model embeddings remain an optional integration and are not enabled by these dependency-free tasks. The TypeScript migration is still in progress; the current JavaScript entry point runs under Deno's built-in compatibility layer. See [the evolution roadmap](docs/evolution/ROADMAP.md).
+Real model embeddings remain an optional integration and are not enabled by these dependency-free tasks. The canonical CLI entry and command groups are strict TypeScript; the old `bin/plantool.js` remains a Deno-backed compatibility launcher. The remaining HTTP/UI and release migration is in progress. See [the evolution roadmap](docs/evolution/ROADMAP.md).
 
 ### Public roadmap (GitHub Pages)
 
@@ -53,7 +53,7 @@ Open `dist/plantool-pages/index.html` in a browser. Public data is restricted to
 From your own project directory, initialize Plan once using the Deno entry point from your Plantool checkout (replace the path with its absolute location):
 
 ```sh
-deno run --no-config --no-lock --no-npm --no-remote --allow-read --allow-write --allow-env --allow-sys --allow-run=git --allow-net=127.0.0.1,localhost "/path/to/plantool/bin/plantool.js" init --name "My project"
+deno run --no-config --no-lock --no-npm --no-remote --allow-read --allow-write --allow-env --allow-sys --allow-run=git --allow-net=127.0.0.1,localhost "/path/to/plantool/bin/plantool.ts" init --name "My project"
 ```
 
 For convenience, define a shell function once per session so that the examples below work verbatim. Replace the path with your checkout's absolute path.
@@ -62,7 +62,7 @@ PowerShell (Windows):
 
 ```powershell
 function plantool {
-  deno run --no-config --no-lock --no-npm --no-remote --allow-read --allow-write --allow-env --allow-sys --allow-run=git --allow-net=127.0.0.1,localhost "C:/path/to/plantool/bin/plantool.js" @args
+  deno run --no-config --no-lock --no-npm --no-remote --allow-read --allow-write --allow-env --allow-sys --allow-run=git --allow-net=127.0.0.1,localhost "C:/path/to/plantool/bin/plantool.ts" @args
 }
 ```
 
@@ -70,7 +70,7 @@ Bash or Zsh (Linux/macOS):
 
 ```sh
 plantool() {
-  deno run --no-config --no-lock --no-npm --no-remote --allow-read --allow-write --allow-env --allow-sys --allow-run=git --allow-net=127.0.0.1,localhost "/path/to/plantool/bin/plantool.js" "$@"
+  deno run --no-config --no-lock --no-npm --no-remote --allow-read --allow-write --allow-env --allow-sys --allow-run=git --allow-net=127.0.0.1,localhost "/path/to/plantool/bin/plantool.ts" "$@"
 }
 ```
 

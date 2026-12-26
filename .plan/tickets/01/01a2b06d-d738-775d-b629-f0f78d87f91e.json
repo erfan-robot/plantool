@@ -5,7 +5,7 @@
   "title": "Type local HTTP server, routes and request security",
   "kind": "task",
   "description": "Type local HTTP transport/routes and request decoding without changing loopback/Host/Origin/CSRF rules, JSON contract or paths. Split security/route groups as needed.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -24,5 +24,5 @@
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T03:38:38.264Z",
-  "updatedAt": "2026-12-26T03:38:38.264Z"
+  "updatedAt": "2026-12-26T14:09:06.761Z"
 }

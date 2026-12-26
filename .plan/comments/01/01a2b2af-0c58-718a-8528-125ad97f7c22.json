@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b2af-0c58-718a-8528-125ad97f7c22",
+  "ticketId": "01a2b279-902e-7738-bef8-e61e2e765596",
+  "body": "Canonical bin/plantool.ts CLI entry now passes strict Deno checking and deno task plan invokes it. Existing executable JS path is a thin Deno compatibility launcher. Startup/help/version/init/registry/guide/onboard/MCP/serve/status/project keys use typed APIs and documented Deno permissions. HTTP server internals retain a narrow temporary declaration pending PLAN-148.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T14:09:06.136Z"
+}
