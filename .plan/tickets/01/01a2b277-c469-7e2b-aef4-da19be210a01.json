@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b277-c469-7e2b-aef4-da19be210a01",
+  "number": 170,
+  "title": "Type CLI blueprint and checklist command handlers",
+  "kind": "task",
+  "description": "Move blueprint and checklist commands to strict TypeScript using canonical project APIs. Validate option types, preserve templates, dry-run, progress and optional item handling, and maintain text and JSON stdout.",
+  "status": "in_progress",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d620-7e8e-be37-9a31057887b9",
+  "why": "The remaining planning-method CLI paths need typed command boundaries before the bootstrap migration.",
+  "acceptance": [
+    {
+      "text": "Strict blueprint/checklist CLI handlers with canonical input/output contracts",
+      "met": false
+    },
+    {
+      "text": "Real CLI template, checklist dry-run, status and answer/skip regressions pass",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T13:08:43.241Z",
+  "updatedAt": "2026-12-26T13:08:43.420Z",
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2026-12-26T13:08:43.340Z",
+    "expiresAt": "2026-12-26T14:08:43.340Z"
+  }
+}

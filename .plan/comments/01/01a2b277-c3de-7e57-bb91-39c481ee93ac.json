@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b277-c3de-7e57-bb91-39c481ee93ac",
+  "ticketId": "01a2b276-a818-7336-9e90-e42a45dd6123",
+  "body": "Moved decision/new command group to strict TS using canonical APIs. Validates owner and option enums, uses own scores dictionary, preserves human-owner enforcement; preflights checklist before creating a product.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T13:08:43.102Z"
+}
