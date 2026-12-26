@@ -1,6 +1,5 @@
 // Canonical supported schema subset and typed reference/path traversal.
 // Pure logic; no storage or external dependencies.
-// @deno-types="./index.d.ts"
 import { ValidationError } from "./errors.ts";
 import type { Schema, TypeRecord } from "./planning-types.ts";
 export const PRIMITIVES = [

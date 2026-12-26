@@ -3,7 +3,6 @@
 // Built-in checklists ship with plantool; a project can add or override them in .plan/checklists/<name>.json.
 import fs from "node:fs/promises";
 import path from "node:path";
-// @deno-types="./index.d.ts"
 import { NotFoundError, PlanError, ValidationError } from "./errors.ts";
 import type { Project } from "./index.d.ts";
 import type { Diagnostic, Ticket } from "./planning-types.ts";

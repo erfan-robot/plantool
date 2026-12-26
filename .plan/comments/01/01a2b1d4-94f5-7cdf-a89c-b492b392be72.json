@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b1d4-94f5-7cdf-a89c-b492b392be72",
+  "ticketId": "01a2b1d1-c361-7cbf-8eee-3e42a0c7170b",
+  "body": "Typed project projection IO hosts share canonical ticket/comment/relation decoders. Completion history uses narrow tolerant snapshots so legacy outcome text and invalid date strings remain visible/diagnosable without weakening mutation validation. Removed obsolete Deno type overrides on direct error imports.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T10:10:28.726Z"
+}

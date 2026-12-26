@@ -73,3 +73,26 @@ test('roadmap HTTP routes preserve parity, project scoping, filters and stale-pa
   assert.equal((await get('/api/roadmap/structure?blocked=true&snapshot='+structure.body.snapshot)).status,409);
   assert.equal((await get('/api/roadmap/deps?snapshot='+deps.body.snapshot)).status,409);
 });
+
+test('typed project projection adapters share canonical API exports and preserve live record identity', async t => {
+  const {p,first,waiting}=await fixture(t);
+  const api=await import('../src/index.js');
+  const typed=await import('../src/project-projections.ts');
+  for(const name of ['buildTree','timeline','validateProject','searchProject','searchPage','contextFor'])assert.equal(api[name],typed[name],name);
+  assert.deepEqual(await typed.buildTree(p),await p.tree());
+  assert.deepEqual(await typed.roadmapStructure(p,null,{fields:'plan'}),await p.roadmap.structure(null,{fields:'plan'}));
+  assert.deepEqual(await typed.timeline(p),await p.timeline());
+  assert.deepEqual(await typed.searchProject(p,'First'),await p.search('First'));
+  assert.deepEqual(await typed.searchPage(p,'Waiting'),await p.searchPage('Waiting'));
+  assert.deepEqual(await typed.contextFor(p,p.ticketKey(waiting)),await p.context(waiting.id));
+  assert.deepEqual(await typed.backfillCompletion(p,{dryRun:true}),await p.roadmap.backfillCompletion({dryRun:true}));
+  // A malformed record is not silently projected as a valid Ticket.
+  const file=path.join(p.dir,'tickets',first.id.slice(0,2),first.id+'.json');
+  const bytes=await fs.readFile(file,'utf8');
+  await fs.writeFile(file,JSON.stringify({...JSON.parse(bytes),labels:42}));
+  await assert.rejects(()=>typed.buildTree(p),{code:'VALIDATION'});
+  await assert.rejects(()=>typed.searchProject(p,'First'),{code:'VALIDATION'});
+  assert.equal((await typed.validateProject(p)).valid,false);
+  await fs.writeFile(file,bytes);
+  assert.equal((await typed.validateProject(p)).valid,true);
+});

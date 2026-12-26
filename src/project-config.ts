@@ -271,7 +271,7 @@ export async function writeConfig(
   p.key = config.key ?? deriveKey(config.name);
 }
 export async function ticketRef(
-  p: ProjectState,
+  p: RecordStorageHost & { key: string },
   ref: unknown,
 ): Promise<string> {
   if (typeof ref === "string" && UUID_RE.test(ref)) return ref;

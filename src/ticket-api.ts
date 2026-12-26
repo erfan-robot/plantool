@@ -231,6 +231,32 @@ async function normalizeParent(
     : input;
 }
 
+export function decodeTicketRecord(
+  record: CanonicalRecord,
+  p: Pick<ProjectState, "config">,
+  validate: ReturnType<typeof ticketInputValidator>,
+): Ticket {
+  checkId(record.id);
+  validate(record, p.config.statuses, { fields: p.config.fields }, true);
+  // Legacy dates can be malformed strings: completion backfill diagnoses
+  // them separately. Do not silently normalize persisted history.
+  if (
+    typeof record.createdAt !== "string" ||
+    typeof record.updatedAt !== "string" ||
+    !(record.parentId === null || typeof record.parentId === "string") ||
+    (record.number !== undefined &&
+      (typeof record.number !== "number" || !Number.isInteger(record.number)))
+  ) {
+    throw new ValidationError(
+      "Invalid persisted ticket identity or timestamps",
+      { id: record.id },
+    );
+  }
+  // Canonical storage validates schemaVersion and filename identity.
+  // Domain validation above establishes the required Ticket shape.
+  return record as Ticket;
+}
+
 export function ticketApi(p: ProjectState, hooks: TicketApiHooks): TicketApi {
   const validate = (input: unknown, persisted = false) =>
     hooks.validate(
@@ -239,27 +265,8 @@ export function ticketApi(p: ProjectState, hooks: TicketApiHooks): TicketApi {
       { fields: p.config.fields },
       persisted,
     );
-  function ticketRecord(record: CanonicalRecord): Ticket {
-    checkId(record.id);
-    validate(record, true);
-    // Legacy dates can be malformed strings: completion backfill diagnoses
-    // them separately. Do not silently normalize persisted history.
-    if (
-      typeof record.createdAt !== "string" ||
-      typeof record.updatedAt !== "string" ||
-      !(record.parentId === null || typeof record.parentId === "string") ||
-      (record.number !== undefined &&
-        (typeof record.number !== "number" || !Number.isInteger(record.number)))
-    ) {
-      throw new ValidationError(
-        "Invalid persisted ticket identity or timestamps",
-        { id: record.id },
-      );
-    }
-    // Canonical storage validates schemaVersion and filename identity.
-    // Domain validation above establishes the required Ticket shape.
-    return record as Ticket;
-  }
+  const ticketRecord = (record: CanonicalRecord) =>
+    decodeTicketRecord(record, p, hooks.validate);
   async function allTickets(): Promise<Ticket[]> {
     return (await listJson(p, "tickets")).map(ticketRecord);
   }
