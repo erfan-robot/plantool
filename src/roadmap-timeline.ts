@@ -10,9 +10,23 @@ import {
 } from "./planning-types.ts";
 import type { TicketVersion } from "./ticket-api.ts";
 
+/** Read-only history deliberately accepts legacy outcome text and invalid date
+ * strings; the full versioned ticket decoder still guards every mutation. */
+export interface TimelineTicket {
+  id: string;
+  number?: number;
+  title: string;
+  status: string;
+  kind?: string;
+  parentId?: string | null;
+  updatedAt: string;
+  completedAt?: string;
+  completedAtSource?: string;
+  outcome?: unknown;
+}
 export interface TimelineHost {
-  tickets(): Promise<Ticket[]>;
-  ticketKey(ticket: Ticket): string | null;
+  tickets(): Promise<TimelineTicket[]>;
+  ticketKey(ticket: TimelineTicket): string | null;
 }
 
 export interface CompletionBackfillOptions {
@@ -193,14 +207,14 @@ export async function backfillCompletionFrom(
     const changed: CompletionBackfillItem[] = [],
       skipped: CompletionBackfillSkipped[] = [];
     const item = (
-      ticket: Ticket,
+      ticket: TimelineTicket,
       timestamp: string,
     ): CompletionBackfillItem => ({
       id: ticket.id,
       key: host.ticketKey(ticket),
       completedAt: timestamp,
     });
-    const skip = (ticket: Ticket) =>
+    const skip = (ticket: TimelineTicket) =>
       skipped.push({
         id: ticket.id,
         key: host.ticketKey(ticket),

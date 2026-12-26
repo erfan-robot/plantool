@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b1d1-c463-79e3-a1c4-0593b6af5604",
+  "number": 160,
+  "title": "Type openProject lifecycle and optional semantic bridge",
+  "kind": "task",
+  "description": "Construct typed project from validated state and attached APIs, retaining runtime identity and JS compatibility. Isolate remaining optional semantic implementation behind narrow typed adapter.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b19a-74d7-7a76-ab35-e766036e22b6",
+  "why": "Finish strict project entry point without false full-project casts.",
+  "acceptance": [
+    {
+      "text": "Strict openProject lifecycle compatible with public API",
+      "met": false
+    },
+    {
+      "text": "Actual project CLI MCP and optional semantic regressions pass",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T10:07:24.259Z",
+  "updatedAt": "2026-12-26T10:07:24.259Z"
+}

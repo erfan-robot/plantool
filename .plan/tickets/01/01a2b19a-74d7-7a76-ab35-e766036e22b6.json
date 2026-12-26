@@ -5,7 +5,7 @@
   "title": "Type canonical project API assembly",
   "kind": "task",
   "description": "Type openProject and projection hosts with a narrow optional semantic bridge; retain compatible public API and entry points.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -24,5 +24,5 @@
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T09:06:59.415Z",
-  "updatedAt": "2026-12-26T09:06:59.415Z"
+  "updatedAt": "2026-12-26T10:07:23.778Z"
 }

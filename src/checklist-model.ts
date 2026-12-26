@@ -1,5 +1,4 @@
 // Strict model for reusable checklist templates and persisted ticket checklist state.
-// @deno-types="./index.d.ts"
 import { ValidationError } from "./errors.ts";
 import type { TicketKind } from "./planning-types.ts";
 

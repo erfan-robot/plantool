@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b1d1-c361-7cbf-8eee-3e42a0c7170b",
+  "number": 159,
+  "title": "Type canonical project projection hosts",
+  "kind": "task",
+  "description": "Move the tree, roadmap, timeline, search, context and validation integration adapters into strict TS. Use shared record decoders and preserve canonical traversal, ordering and public exports.",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b19a-74d7-7a76-ab35-e766036e22b6",
+  "why": "Small typed IO boundary for project API assembly.",
+  "acceptance": [
+    {
+      "text": "Strict projection adapters and shared record decoders",
+      "met": true
+    },
+    {
+      "text": "Actual API, CLI, MCP, HTTP and Pages regression tests pass",
+      "met": true
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T10:07:24.001Z",
+  "updatedAt": "2026-12-26T10:10:28.666Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Typed project projection IO hosts share canonical ticket/comment/relation decoders. Completion history uses narrow tolerant snapshots so legacy outcome text and invalid date strings remain visible/diagnosable without weakening mutation validation. Removed obsolete Deno type overrides on direct error imports.",
+    "verifiedBy": "deno task check: 203 core + 2 Pages tests passed, one opt-in ignored; direct project adapters and malformed record regression; 26 exact previous/current projection comparisons on actual plan; plan validate and design check.",
+    "changedFiles": [
+      "src/project-projections.ts",
+      "src/index.js",
+      "src/ticket-api.ts",
+      "src/project-config.ts",
+      "src/roadmap-timeline.ts",
+      "src/blueprints.ts",
+      "src/checklists.ts",
+      "src/checklist-model.ts",
+      "src/fields.ts",
+      "src/schema.ts",
+      "deno-tests/project-projections-check.ts",
+      "test/roadmap-surfaces.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T10:10:28.666Z"
+}

@@ -1,5 +1,4 @@
 // Canonical field definitions and validation for untrusted JSON metadata.
-// @deno-types="./index.d.ts"
 import { ValidationError } from "./errors.ts";
 import { TICKET_KINDS, type TicketKind } from "./planning-types.ts";
 export type FieldType =
