@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b20a-1353-736d-aed0-8981c315c475",
+  "ticketId": "01a2b1ff-61d3-7d80-b631-30c7001f1e64",
+  "body": "Extracted CLI metadata, custom properties, typed relationship direction/resolution and Git evidence adapters using canonical project contracts. Rejects malformed custom booleans and numeric values before mutation, preserves unrelated properties, handles duplicate relations, and keeps real filenames intact via NUL-delimited Git output and verified commit references.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T11:08:54.483Z"
+}

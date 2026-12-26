@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b20a-14c7-7350-9358-f1f4267ba95e",
+  "number": 163,
+  "title": "Type CLI output rendering and key projection",
+  "kind": "task",
+  "description": "Extract CLI text/JSON formatting, ticket detail, context truncation warnings and schema impact renderers. Replace global project-key state with an explicit renderer context, narrow unknown record shapes safely, and preserve the existing stdout/stderr contracts.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d620-7e8e-be37-9a31057887b9",
+  "why": "Stable human-readable and machine-readable output is essential for all command groups.",
+  "acceptance": [
+    {
+      "text": "Strict renderer types with explicit project key and no global state",
+      "met": false
+    },
+    {
+      "text": "Regression tests prove actual CLI text and JSON output remain compatible",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T11:08:54.855Z",
+  "updatedAt": "2026-12-26T11:08:54.855Z"
+}
