@@ -5,7 +5,7 @@
   "title": "Type agent onboarding and platform metadata",
   "kind": "task",
   "description": "Type onboard/guide and platform/version adapters, remove obsolete Node-first briefing, preserve generated guidance and no-write behavior.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,36 @@
   "acceptance": [
     {
       "text": "Typed read-only onboarding",
-      "met": false
+      "met": true
     },
     {
       "text": "CLI and MCP briefing tests pass",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T08:06:32.420Z",
-  "updatedAt": "2026-12-26T08:06:32.420Z"
+  "updatedAt": "2026-12-26T10:35:57.871Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Typed pure onboarding, shared Deno-first setup guide for CLI/MCP, canonical package version metadata, safe typed local browser command adapter. CLI onboarding now runs before project loading/registration and needs no write permission or initialized project. Retains legacy CLI version text and guide entries; documents expired lease readiness.",
+    "verifiedBy": "deno task check: 207 core + 2 Pages tests passed, one opt-in ignored; actual Deno CLI onboarding/guide/version from project and empty directory with no write permission, unchanged project bytes and absent local registry; MCP guide/version parity and browser command specs for all three OS.",
+    "changedFiles": [
+      "src/onboard.ts",
+      "src/onboard.js",
+      "src/guide.ts",
+      "src/guide.js",
+      "src/runtime-metadata.ts",
+      "src/browser-platform.ts",
+      "src/mcp.ts",
+      "src/server.js",
+      "bin/plantool.js",
+      "deno-tests/onboarding-check.ts",
+      "test/onboarding.test.js",
+      "README.md",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T10:35:57.871Z"
 }

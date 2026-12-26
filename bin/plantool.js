@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { initProject, openProject, PlanError, NotFoundError } from '../src/index.js';
-import { onboardText } from '../src/onboard.js';
+import { onboardText } from '../src/onboard.ts';
+import { versionText } from '../src/runtime-metadata.ts';
 import { registerProject, addProjectPath, removeProject, listProjects, pruneProjects, registryHome } from '../src/registry.js';
 const autoRegister=async p=>{if(process.env.PLANTOOL_NO_REGISTER==='1')return;try{await registerProject(p);}catch{}};
 import { qualifiedNames } from '../src/design.js';
@@ -45,7 +46,7 @@ function customFlags(project,kind,opts,current={}){const sets=[].concat(opts.set
 const gitFiles=(cwd,commit)=>{try{const run=a=>execFileSync('git',a,{cwd,encoding:'utf8',stdio:['ignore','pipe','ignore']});if(commit)return run(['show','--name-only','--format=',commit]).split('\n').filter(Boolean);return [...new Set(run(['status','--porcelain']).split('\n').filter(Boolean).map(l=>l.slice(3).split(' -> ').at(-1)))];}catch{return [];}};
 import { serve } from '../src/server.js';
 import { execFileSync } from 'node:child_process';
-import { guide, GUIDE } from '../src/guide.js';
+import { guide, GUIDE_TOPICS } from '../src/guide.ts';
 
 const usage = `plantool — Git-native planning and issue tracking
 
@@ -128,7 +129,7 @@ Metadata (plantool fields [KIND] lists what each kind supports):
 
 Start and method:
   plantool new "What you want to build" [--why TEXT]   top ticket + product checklist (goal, platform, stack, ...)
-  plantool guide [decisions|blueprints|checklists|metadata|workflow|contracts]   the planning method for agents
+  plantool guide [setup|decisions|blueprints|checklists|metadata|workflow|contracts]   the planning method for agents
 
 Blueprints (what is expected of a ticket of a kind, like an issue template):
   plantool blueprint list [--format json]
@@ -212,7 +213,7 @@ const out=(value,format='text',kind)=>{
   else console.log(JSON.stringify(value,null,2));
 };
 async function main(argv) {
-  if(argv[0]==='--version'||argv[0]==='-v'||argv[0]==='-V'||argv[0]==='version'){const {readFile}=await import('node:fs/promises');const pkg=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8'));console.log(`${pkg.name} ${pkg.version}`);return;}
+  if(argv[0]==='--version'||argv[0]==='-v'||argv[0]==='-V'||argv[0]==='version'){console.log(versionText());return;}
   if(argv.includes('--help')||argv[0]==='-h'||argv[0]==='help'||!argv.length){console.log(usage);return;}
   const [command,sub,...rest]=argv;
   if(command==='init'){const {opts}=parse([sub,...rest].filter(Boolean));const c=await initProject({name:opts.name,key:opts.key});await autoRegister(await openProject());out(`Initialized ${c.name} (${c.key}) at .plan/`);return;}
@@ -224,7 +225,8 @@ async function main(argv) {
     if(action==='remove'){if(!positional[0])throw new Error('Usage: plantool projects remove ID|KEY|PATH');const e=await removeProject(positional[0]);out(`Removed ${e.name} (${e.key}) from the registry; no files were changed.`);return;}
     if(action==='prune'){const gone=await pruneProjects();out(gone.length?`Removed ${gone.length} missing project(s) from the registry.`:'Nothing to prune.');return;}
     throw new Error(`Unknown projects command: ${action}`);}
-  if(command==='guide'){const text=guide(sub);if(!text)throw new Error(`Unknown guide topic: ${sub}. Topics: ${Object.keys(GUIDE).join(', ')}`);console.log(text);return;}
+  if(command==='guide'){const text=guide(sub);if(!text)throw new Error(`Unknown guide topic: ${sub}. Topics: ${GUIDE_TOPICS.join(', ')}`);console.log(text);return;}
+  if(command==='agent'&&sub==='onboard'){console.log(onboardText());return;}
   const project=await openProject();globalThis.__planKey=project.key;await autoRegister(project);
   if(command==='status'&&sub==='list') {const {opts}=parse(rest);out(project.config.statuses,opts.format);return;}
   if(command==='status'&&sub==='add') {const {opts,positional}=parse(rest),name=positional[0]?.trim();if(!name)throw new Error('Usage: plantool status add NAME');if(project.config.statuses.includes(name)){out(opts.format==='json'?{added:false,statuses:project.config.statuses}:`Status already configured: ${name}`,opts.format);return;}const statuses=[...project.config.statuses];const at=name==='in_planning'?Math.max(0,statuses.indexOf('todo')+1):statuses.length;statuses.splice(at,0,name);await project.saveConfig({...project.config,statuses});out(opts.format==='json'?{added:true,statuses}:`Added status ${name}. Existing tickets were not changed.`,opts.format);return;}
@@ -315,7 +317,6 @@ async function main(argv) {
   if(command==='claim') {const {opts,positional}=parse([sub,...rest].filter(Boolean));const t=await project.claim(positional[0],{agent:opts.agent??process.env.PLANTOOL_AGENT,leaseMinutes:opts.lease===undefined?undefined:Number(opts.lease),force:!!opts.force});out(opts.format==='json'?t:`Claimed ${t.id} for ${t.assignee.agent} until ${t.assignee.expiresAt}`,opts.format);return;}
   if(command==='release') {const {opts,positional}=parse([sub,...rest].filter(Boolean));const t=await project.release(positional[0],{agent:opts.agent??process.env.PLANTOOL_AGENT,force:!!opts.force});out(opts.format==='json'?t:`Released ${t.id}`,opts.format);return;}
   if(command==='done') {const {opts,positional}=parse([sub,...rest].filter(Boolean));const changed=opts.changed!==undefined?labels(opts.changed):opts.files||opts.commit?gitFiles(project.root,one(opts.commit)):undefined;const outcome=(opts.note||opts.verified||changed||opts.commit)?{...(opts.note?{summary:one(opts.note)}:{}),...(opts.verified?{verifiedBy:one(opts.verified)}:{}),...(changed?.length?{changedFiles:changed}:{}),...(opts.commit?{commits:labels(opts.commit)}:{})}:undefined;if(!opts.note&&opts.format!=='json')console.error('Note: no --note. A short note on what changed and how it was verified helps whoever picks this up next.');const r=await project.finish(positional[0],{note:one(opts.note),agent:opts.agent??process.env.PLANTOOL_AGENT,force:!!opts.force,outcome});if(opts.format==='json'){out(r,'json');return;}console.log(`Done ${r.ticket.id}  ${r.ticket.title}`);if(r.unblocked.length){console.log('Now ready:');for(const x of r.unblocked)console.log(`  ${x.id}  ${x.title}`);}return;}
-  if(command==='agent'&&sub==='onboard'){console.log(onboardText());return;}
   if(command==='component'&&sub==='add') {const {opts}=parse(rest);const c=await project.components.create({kind:opts.kind,name:opts.name,parentId:opts.parent,description:opts.description});out(opts.format==='json'?c:`component ${c.id}  ${c.kind} ${await qname(project,c.id)}`,opts.format);return;}
   if(command==='component'&&sub==='list') {const {opts}=parse(rest);const all=await project.components.list(),q=qualifiedNames(all),ks=new Map((await project.contracts.list()).map(k=>[k.componentId,k]));const rows=all.map(c=>({...c,qualifiedName:q.get(c.id),contractVersion:ks.get(c.id)?.version??null})).sort((a,b)=>a.qualifiedName.localeCompare(b.qualifiedName));if(opts.format==='json'){out(rows,'json');return;}if(!rows.length)console.log('No components.');for(const r of rows)console.log(`${r.id}  ${r.kind.padEnd(12)}  ${r.qualifiedName}${r.contractVersion?`  (contract v${r.contractVersion})`:''}`);return;}
   if(command==='component'&&sub==='show') {const {opts,positional}=parse(rest);const c=await project.components.resolve(positional[0]);const k=(await project.contracts.list()).find(x=>x.componentId===c.id)??null;out({...c,qualifiedName:await qname(project,c.id),contract:k},'json');return;}

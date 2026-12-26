@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b1eb-ea89-735c-8da1-ffe591b8288e",
+  "ticketId": "01a2b163-1ce4-73c8-af46-a12e063e4f4f",
+  "body": "Typed pure onboarding, shared Deno-first setup guide for CLI/MCP, canonical package version metadata, safe typed local browser command adapter. CLI onboarding now runs before project loading/registration and needs no write permission or initialized project. Retains legacy CLI version text and guide entries; documents expired lease readiness.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T10:35:57.961Z"
+}

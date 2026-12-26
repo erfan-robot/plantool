@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b1eb-ed55-7c58-9a93-48d64aa20142",
+  "ticketId": "01a2b06d-d511-74cc-967e-1acd8e057317",
+  "body": "Registry, project assembly, workflow/projection adapters and onboarding/platform metadata are now strict typed modules, retaining JS compatibility exports and legacy optional semantic bridge pending PLAN-89.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T10:35:58.677Z"
+}

@@ -1,4 +1,4 @@
-import fs from "node:fs";
+import { packageMetadata } from "./runtime-metadata.ts";
 import { createInterface } from "node:readline";
 import { openProject } from "./project.ts";
 import { PlanError } from "./errors.ts";
@@ -9,7 +9,7 @@ import {
   type TicketPatch,
 } from "./planning-types.ts";
 import type { Project } from "./project-api-types.ts";
-import { GUIDE, guide } from "./guide.ts";
+import { guide, GUIDE_TOPICS } from "./guide.ts";
 
 export const MCP_PROTOCOL = "2024-11-05";
 export const SERVER_INSTRUCTIONS = [
@@ -21,13 +21,7 @@ export const SERVER_INSTRUCTIONS = [
 
 const isRecord = (x: unknown): x is Record<string, unknown> =>
   typeof x === "object" && x !== null && !Array.isArray(x);
-const pkg: unknown = JSON.parse(
-  fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"),
-);
-if (!isRecord(pkg) || typeof pkg.version !== "string") {
-  throw new Error("Missing package version");
-}
-const version = pkg.version;
+const version = packageMetadata().version;
 const KINDS = ["task", "feature", "bug"] as const;
 const RELATIONS = RELATION_TYPES;
 const str = (description: string) => ({ type: "string", description } as const);
@@ -164,10 +158,10 @@ function createTools(statuses: readonly string[]): McpTool[] {
     defineTool({
       name: "plantool_guide",
       description:
-        "The full briefing on how the plan works. Topics: overview, decisions, blueprints, checklists, metadata, contracts, workflow. Without a topic, lists the topics.",
+        "The full briefing on how the plan works. Topics: overview, setup, decisions, blueprints, checklists, metadata, contracts, workflow. Without a topic, lists the topics.",
       inputSchema: {
         type: "object",
-        properties: { topic: oneOf(Object.keys(GUIDE), "Topic to read") },
+        properties: { topic: oneOf(GUIDE_TOPICS, "Topic to read") },
       },
       run: async (
         p,
@@ -177,7 +171,7 @@ function createTools(statuses: readonly string[]): McpTool[] {
           topic: a.topic,
           text: guide(a.topic) ?? fail(`Unknown topic: ${a.topic}`),
         }
-        : { topics: Object.keys(GUIDE) }),
+        : { topics: GUIDE_TOPICS }),
     }),
     defineTool({
       name: "plantool_next",

@@ -5,7 +5,7 @@
   "title": "Type project assembly and local registry/platform adapters",
   "kind": "task",
   "description": "Type openProject orchestration, registry and onboard/guide, narrow integration hosts. Keep compatibility exports, stable local registry behavior and Deno built-ins; split if necessary.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,21 @@
   "acceptance": [
     {
       "text": "Strict project API assembly",
-      "met": false
+      "met": true
     },
     {
       "text": "Registry and onboarding tests pass",
-      "met": false
+      "met": true
     }
   ],
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T03:38:37.712Z",
-  "updatedAt": "2026-12-26T08:06:31.659Z"
+  "updatedAt": "2026-12-26T10:35:58.624Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Registry, project assembly, workflow/projection adapters and onboarding/platform metadata are now strict typed modules, retaining JS compatibility exports and legacy optional semantic bridge pending PLAN-89.",
+    "verifiedBy": "PLAN-154/155/156 completed with 209 full Deno tests green, including parallel registry processes, typed project lifecycle, actual read-only Deno CLI and MCP."
+  },
+  "completedAt": "2026-12-26T10:35:58.624Z"
 }
