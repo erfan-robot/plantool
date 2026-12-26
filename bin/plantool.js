@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { initProject, openProject, PlanError, NotFoundError } from '../src/index.js';
+import { initProject, openProject, PlanError } from '../src/index.js';
 import { onboardText } from '../src/onboard.ts';
 import { versionText } from '../src/runtime-metadata.ts';
 import { registerProject, addProjectPath, removeProject, listProjects, pruneProjects, registryHome } from '../src/registry.js';
@@ -10,6 +10,7 @@ import { parse, json, labels, items, one } from '../src/cli-arguments.ts';
 import { ticketCommand, workflowCommand } from '../src/cli-ticket-workflow.ts';
 import { roadmapCommand } from '../src/cli-roadmap.ts';
 import { readCommand } from '../src/cli-read.ts';
+import { recordsCommand } from '../src/cli-records.ts';
 import { serve } from '../src/server.js';
 import { guide, GUIDE_TOPICS } from '../src/guide.ts';
 
@@ -157,16 +158,7 @@ async function main(argv) {
   if(command==='status'&&sub==='add') {const {opts,positional}=parse(rest),name=positional[0]?.trim();if(!name)throw new Error('Usage: plantool status add NAME');if(project.config.statuses.includes(name)){out(opts.format==='json'?{added:false,statuses:project.config.statuses}:`Status already configured: ${name}`,opts.format);return;}const statuses=[...project.config.statuses];const at=name==='in_planning'?Math.max(0,statuses.indexOf('todo')+1):statuses.length;statuses.splice(at,0,name);await project.saveConfig({...project.config,statuses});out(opts.format==='json'?{added:true,statuses}:`Added status ${name}. Existing tickets were not changed.`,opts.format);return;}
   if(command==='ticket'&&await ticketCommand(project,sub,rest,out))return;
   if(await roadmapCommand(project,command,sub,rest,out))return;
-  if(['goal','plan','decision'].includes(command)&&sub==='create') {const {opts}=parse(rest);const kind={goal:'goals',plan:'plans',decision:'decisions'}[command];out(await project.documents.create(kind,{title:opts.title,body:opts.body??'',links:opts.links?opts.links.split(',').filter(Boolean):[]}),opts.format);return;}
-  if(['goal','plan','decision'].includes(command)&&['list','show','update'].includes(sub)) {const {opts,positional}=parse(rest);const kind={goal:'goals',plan:'plans',decision:'decisions'}[command];
-    if(sub==='list'){const all=await project.documents.list(kind,{body:false});if(opts.format==='json'){out(all,'json');return;}if(!all.length)console.log('No documents.');for(const d of all)console.log(`${d.id}  ${d.status}  ${d.title}`);return;}
-    if(sub==='show'){const r=await project.documents.getVersioned(kind,positional[0]);if(opts.format==='json'){out({...r.document,revision:r.revision},'json');return;}console.log(`${command} ${r.document.id}  ${r.document.status}  ${r.document.title}\nlinks: ${(r.document.links??[]).join(', ')||'none'}\n\n${r.document.body??''}`);return;}
-    const patch={};for(const k of ['title','status','body'])if(opts[k]!==undefined)patch[k]=opts[k];if(opts.links!==undefined)patch.links=labels(opts.links);const r=await project.documents.update(kind,positional[0],patch);out(opts.format==='json'?{...r.document,revision:r.revision,changed:r.changed}:(r.changed?`Updated ${command} ${r.document.id}`:'No changes.'),opts.format);return;}
-  if(command==='comment'&&sub==='add') {const {opts,positional}=parse(rest);out(await project.comments.add(positional[0],{body:positional.slice(1).join(' '),author:one(opts.author)??process.env.PLANTOOL_AGENT??undefined}),opts.format);return;}
-  if(command==='comment'&&sub==='list') {const {opts,positional}=parse(rest);const all=await project.comments.list((await project.tickets.get(positional[0])).id);if(opts.format==='json'){out(all,'json');return;}console.log(all.length?all.map(c=>`${c.author??'local'} · ${c.createdAt}\n  ${String(c.body).split('\n').join('\n  ')}`).join('\n\n'):'No comments yet.');return;}
-  if(command==='relation'&&sub==='add') {const {positional}=parse(rest);out(await project.relations.add(...positional));return;}
-  if(command==='relation'&&sub==='list') {const {positional,opts}=parse(rest);out(await project.relations.list(positional[0]),opts.format);return;}
-  if(command==='relation'&&sub==='remove') {const {positional}=parse(rest);let id=positional[0];if(positional.length===3){const match=(await project.relations.list(positional[0])).find(r=>r.sourceId===positional[0]&&r.targetId===positional[1]&&r.type===positional[2]);if(!match)throw new NotFoundError('No matching relationship');id=match.id;}await project.relations.remove(id);out(`Removed relationship ${id}`);return;}
+  if(await recordsCommand(project,command,sub,rest,out))return;
   if(await workflowCommand(project,command,[sub,...rest].filter(Boolean),out))return;
   if(command==='component'&&sub==='add') {const {opts}=parse(rest);const c=await project.components.create({kind:opts.kind,name:opts.name,parentId:opts.parent,description:opts.description});out(opts.format==='json'?c:`component ${c.id}  ${c.kind} ${await qname(project,c.id)}`,opts.format);return;}
   if(command==='component'&&sub==='list') {const {opts}=parse(rest);const all=await project.components.list(),q=qualifiedNames(all),ks=new Map((await project.contracts.list()).map(k=>[k.componentId,k]));const rows=all.map(c=>({...c,qualifiedName:q.get(c.id),contractVersion:ks.get(c.id)?.version??null})).sort((a,b)=>a.qualifiedName.localeCompare(b.qualifiedName));if(opts.format==='json'){out(rows,'json');return;}if(!rows.length)console.log('No components.');for(const r of rows)console.log(`${r.id}  ${r.kind.padEnd(12)}  ${r.qualifiedName}${r.contractVersion?`  (contract v${r.contractVersion})`:''}`);return;}

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b250-1b94-771f-8945-7787c5b801b5",
+  "number": 168,
+  "title": "Type CLI component, schema and code-plan command handlers",
+  "kind": "task",
+  "description": "Move component/type/contract/codeplan commands to strict TypeScript using canonical design APIs, validated schema JSON and stage/role options, preserving diagnostic output and contract history.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d620-7e8e-be37-9a31057887b9",
+  "why": "The design command boundary must align with the now-typed domain and preserve compatibility.",
+  "acceptance": [
+    {
+      "text": "Strict design CLI dispatch with schema and role inputs validated",
+      "met": false
+    },
+    {
+      "text": "Actual CLI design, compatibility and history tests pass",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T12:25:24.116Z",
+  "updatedAt": "2026-12-26T12:25:24.116Z"
+}
