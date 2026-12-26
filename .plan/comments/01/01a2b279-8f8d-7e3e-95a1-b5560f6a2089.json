@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b279-8f8d-7e3e-95a1-b5560f6a2089",
+  "ticketId": "01a2b277-c469-7e2b-aef4-da19be210a01",
+  "body": "Moved blueprint and checklist CLI to strict TS with canonical option and result contracts; preserve configured templates, file selection, optional items, dry-run, coverage, answer and skip rendering; default blueprint JSON list correctly recognizes options.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T13:10:40.781Z"
+}

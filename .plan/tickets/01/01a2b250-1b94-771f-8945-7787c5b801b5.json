@@ -5,7 +5,7 @@
   "title": "Type CLI component, schema and code-plan command handlers",
   "kind": "task",
   "description": "Move component/type/contract/codeplan commands to strict TypeScript using canonical design APIs, validated schema JSON and stage/role options, preserving diagnostic output and contract history.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,28 @@
   "acceptance": [
     {
       "text": "Strict design CLI dispatch with schema and role inputs validated",
-      "met": false
+      "met": true
     },
     {
       "text": "Actual CLI design, compatibility and history tests pass",
-      "met": false
+      "met": true
     }
   ],
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T12:25:24.116Z",
-  "updatedAt": "2026-12-26T12:25:24.116Z"
+  "updatedAt": "2026-12-26T13:07:30.228Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Moved component/type/contract/codeplan CLI to strict TS with canonical normalization and role-specific options; corrected contract --dry-run to actually avoid writes, preserved history and qualified names.",
+    "verifiedBy": "33 focused design and CLI tests, including actual dry-run/no-write, history, schema and code-plan stage regressions; strict compile checks; final full batch CI to follow.",
+    "changedFiles": [
+      "bin/plantool.js",
+      "src/cli-design.ts",
+      "deno-tests/cli-design-check.ts",
+      "test/cli-design.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T13:07:30.228Z"
 }

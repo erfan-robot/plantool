@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b276-a75b-796f-bc23-904599c524b8",
+  "ticketId": "01a2b250-1b94-771f-8945-7787c5b801b5",
+  "body": "Moved component/type/contract/codeplan CLI to strict TS with canonical normalization and role-specific options; corrected contract --dry-run to actually avoid writes, preserved history and qualified names.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T13:07:30.267Z"
+}

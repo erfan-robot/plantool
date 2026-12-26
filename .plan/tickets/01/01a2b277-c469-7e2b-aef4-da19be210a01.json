@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b277-c469-7e2b-aef4-da19be210a01",
+  "number": 170,
+  "title": "Type CLI blueprint and checklist command handlers",
+  "kind": "task",
+  "description": "Move blueprint and checklist commands to strict TypeScript using canonical project APIs. Validate option types, preserve templates, dry-run, progress and optional item handling, and maintain text and JSON stdout.",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d620-7e8e-be37-9a31057887b9",
+  "why": "The remaining planning-method CLI paths need typed command boundaries before the bootstrap migration.",
+  "acceptance": [
+    {
+      "text": "Strict blueprint/checklist CLI handlers with canonical input/output contracts",
+      "met": true
+    },
+    {
+      "text": "Real CLI template, checklist dry-run, status and answer/skip regressions pass",
+      "met": true
+    }
+  ],
+  "size": "m",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T13:08:43.241Z",
+  "updatedAt": "2026-12-26T13:10:40.749Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Moved blueprint and checklist CLI to strict TS with canonical option and result contracts; preserve configured templates, file selection, optional items, dry-run, coverage, answer and skip rendering; default blueprint JSON list correctly recognizes options.",
+    "verifiedBy": "10 focused real CLI/blueprint/checklist regressions; 29 exact previous/current stdout, stderr and exit comparisons for all three command groups; full batch deno task check: 225 core + 2 Pages passed, one opt-in ignored.",
+    "changedFiles": [
+      "bin/plantool.js",
+      "src/cli-methods.ts",
+      "deno-tests/cli-methods-check.ts",
+      "test/cli-methods.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T13:10:40.749Z"
+}

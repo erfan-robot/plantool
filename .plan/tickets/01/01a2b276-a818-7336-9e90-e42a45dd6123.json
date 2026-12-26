@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b276-a818-7336-9e90-e42a45dd6123",
+  "number": 169,
+  "title": "Type CLI decision and product creation commands",
+  "kind": "task",
+  "description": "Move ask, option add/score, criteria, recommend, decide, decisions and new into strict TypeScript using canonical decision and checklist APIs. Validate option values, preserve human-owner guard and existing output.",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d620-7e8e-be37-9a31057887b9",
+  "why": "Decision workflow and initial plan creation need the same typed boundary.",
+  "acceptance": [
+    {
+      "text": "Strict decision and new command dispatch with no blanket casts",
+      "met": true
+    },
+    {
+      "text": "Actual CLI decision, scoring, ownership, and product setup regressions pass",
+      "met": true
+    }
+  ],
+  "size": "m",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T13:07:30.456Z",
+  "updatedAt": "2026-12-26T13:08:43.073Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Moved decision/new command group to strict TS using canonical APIs. Validates owner and option enums, uses own scores dictionary, preserves human-owner enforcement; preflights checklist before creating a product.",
+    "verifiedBy": "11 focused decision, checklist, real CLI tests including human choice and invalid checklist no-write; compile checks; final full batch CI to follow.",
+    "changedFiles": [
+      "bin/plantool.js",
+      "src/cli-decisions.ts",
+      "deno-tests/cli-decisions-check.ts",
+      "test/cli-decisions.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T13:08:43.073Z"
+}
