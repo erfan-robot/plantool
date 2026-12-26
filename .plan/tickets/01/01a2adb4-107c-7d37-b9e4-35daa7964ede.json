@@ -5,7 +5,7 @@
   "title": "Publish candidate PRs with a restricted writer identity",
   "kind": "task",
   "description": "Give the coding runner a repository-scoped identity limited to its test repo and feature branch/PR workflow; never supply an actual token in prompt or plan. The runner produces an in-scope diff, attaches local test evidence and opens a PR without main push or merge rights. Avoid exposing credentials to model subprocess.",
-  "status": "todo",
+  "status": "cancelled",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -28,5 +28,5 @@
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T14:56:28.796Z",
-  "updatedAt": "2026-12-25T14:56:28.796Z"
+  "updatedAt": "2026-12-26T12:06:46.340Z"
 }

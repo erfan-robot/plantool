@@ -5,7 +5,7 @@
   "title": "Complete a bounded revision loop with a separate merge gate",
   "kind": "task",
   "description": "Author consumes specific change requests, edits allowed files, retests and updates same PR. Reviewer rechecks new head and unresolved findings; CI must pass for that exact head. Max two revision rounds initially, then escalate; stop on conflicting or unsafe changes. No merge by writer. Merge only with distinct approval and protected branch rules plus explicit pilot authorization.",
-  "status": "todo",
+  "status": "cancelled",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -28,5 +28,5 @@
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T14:56:29.323Z",
-  "updatedAt": "2026-12-25T14:56:29.323Z"
+  "updatedAt": "2026-12-26T12:06:46.076Z"
 }
