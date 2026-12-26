@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b2af-0e3b-77f0-a73e-0b77e40d1b3c",
+  "ticketId": "01a2b06d-d620-7e8e-be37-9a31057887b9",
+  "body": "All CLI argument, metadata, renderer, workflow, roadmap, read, record, design, decision, method and startup handlers are in strictly checked TypeScript (PLAN-161–171). Canonical Deno entry runs the actual commands; the HTTP server boundary remains explicitly typed and is migrated in PLAN-148.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T14:09:06.619Z"
+}

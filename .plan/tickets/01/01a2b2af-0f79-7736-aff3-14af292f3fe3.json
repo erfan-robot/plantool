@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b2af-0f79-7736-aff3-14af292f3fe3",
+  "number": 172,
+  "title": "Type HTTP request security and transport primitives",
+  "kind": "task",
+  "description": "Extract and strictly type Host/Origin/CSRF checks, loopback listener/port validation, JSON body limits, response/error mapping and URL query decoding. Preserve API status codes, security headers and loopback-only constraints; add targeted malformed/oversize/request guard tests.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d738-775d-b629-f0f78d87f91e",
+  "why": "The HTTP transport is a security boundary and must be tested before typed routing.",
+  "acceptance": [
+    {
+      "text": "Strict typed security/transport primitives actually used by local server",
+      "met": false
+    },
+    {
+      "text": "Real HTTP regression tests cover unauthorized and malformed requests, port errors and existing safe responses",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T14:09:06.937Z",
+  "updatedAt": "2026-12-26T14:09:06.937Z"
+}

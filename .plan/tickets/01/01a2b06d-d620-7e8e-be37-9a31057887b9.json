@@ -5,7 +5,7 @@
   "title": "Type Deno CLI argument handling and command groups",
   "kind": "task",
   "description": "Split bin/plantool.js parser, formatting and bounded command groups into strict TS; preserve CLI help, flags, JSON/text stdout, stderr and exit codes, Deno/Git permissions. Split as needed.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,21 @@
   "acceptance": [
     {
       "text": "Strict CLI graph",
-      "met": false
+      "met": true
     },
     {
       "text": "Existing CLI and end-to-end command tests pass",
-      "met": false
+      "met": true
     }
   ],
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T03:38:37.984Z",
-  "updatedAt": "2026-12-26T10:55:25.582Z"
+  "updatedAt": "2026-12-26T14:09:06.594Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "All CLI argument, metadata, renderer, workflow, roadmap, read, record, design, decision, method and startup handlers are in strictly checked TypeScript (PLAN-161–171). Canonical Deno entry runs the actual commands; the HTTP server boundary remains explicitly typed and is migrated in PLAN-148.",
+    "verifiedBy": "229 tests green; strict CLI entry/graph check; full real command suite, exact output comparisons and actual launch tests. No Node CLI or package download."
+  },
+  "completedAt": "2026-12-26T14:09:06.594Z"
 }

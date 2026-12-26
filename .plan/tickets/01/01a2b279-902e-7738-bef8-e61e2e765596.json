@@ -5,7 +5,7 @@
   "title": "Type CLI bootstrap, registry, status and key handlers and canonical entry",
   "kind": "task",
   "description": "Move remaining CLI startup/help/version/init/projects/guide/onboard/MCP/serve/status/keys dispatch into a strict Deno TypeScript entry. Preserve compatible launch wrappers and narrow the still-legacy HTTP server boundary pending PLAN-148. Verify both existing command entry and canonical typed entry and close PLAN-147 after all CLI paths are checked.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,31 @@
   "acceptance": [
     {
       "text": "Full strict TypeScript CLI entry",
-      "met": false
+      "met": true
     },
     {
       "text": "Actual Deno CLI bootstrap/registry/status/keys/MCP and server launch regressions pass",
-      "met": false
+      "met": true
     }
   ],
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T13:10:40.942Z",
-  "updatedAt": "2026-12-26T13:10:40.942Z"
+  "updatedAt": "2026-12-26T14:09:06.109Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Canonical bin/plantool.ts CLI entry now passes strict Deno checking and deno task plan invokes it. Existing executable JS path is a thin Deno compatibility launcher. Startup/help/version/init/registry/guide/onboard/MCP/serve/status/project keys use typed APIs and documented Deno permissions. HTTP server internals retain a narrow temporary declaration pending PLAN-148.",
+    "verifiedBy": "deno task check: 227 core + 2 Pages passed, one opt-in ignored; 2 new actual CLI launch regressions cover both entry paths, registry/status/key parity, MCP JSON-RPC and loopback server port validation. Existing command and output suites passed.",
+    "changedFiles": [
+      "bin/plantool.ts",
+      "bin/plantool.js",
+      "deno.json",
+      "src/guide.ts",
+      "README.md",
+      "src/server-legacy.d.ts",
+      "deno-tests/cli-entry-check.ts",
+      "test/cli-entry.test.js"
+    ]
+  },
+  "completedAt": "2026-12-26T14:09:06.109Z"
 }
