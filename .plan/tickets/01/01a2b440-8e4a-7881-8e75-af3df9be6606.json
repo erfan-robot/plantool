@@ -5,7 +5,7 @@
   "title": "Type create ticket dialog and idempotent drafts",
   "kind": "task",
   "description": "Extract actual create dialog, fields and template preview, session draft and idempotency request key, submit and retry. Validate payload and template projection, separate project/parent drafts, protect late template and create responses across navigation. Preserve root and child creation.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,27 @@
   "acceptance": [
     {
       "text": "Actual dialog and idempotency workflow emitted from strict TypeScript",
-      "met": false
+      "met": true
     },
     {
       "text": "Emitted tests verify real scoped creation, retry identity, parent isolation and stale responses",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T21:27:39.338Z",
-  "updatedAt": "2026-12-26T21:27:39.338Z"
+  "updatedAt": "2026-12-26T21:29:09.904Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Create dialog and template preview now typed. Exact attempted payload is persisted before request; replays reuse the key, drafts scoped per project and parent, old legacy drafts restored only when matching parent. Late template or POST never updates another project.",
+    "verifiedBy": "66 focused tests; real scoped uncertain POST replay creates one child; root/parent isolation, key rotation and late responses checked",
+    "changedFiles": [
+      "src/browser-ticket-create.ts",
+      "src/ui.ts",
+      "test/browser-ticket-create.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T21:29:09.904Z"
 }
