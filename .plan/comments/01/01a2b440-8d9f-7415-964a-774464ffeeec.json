@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b440-8d9f-7415-964a-774464ffeeec",
+  "ticketId": "01a2b433-74e1-7d3a-888a-c5097cef3518",
+  "body": "Actual detail navigation, validated ticket version/parent DTOs, editor markup and typed save orchestration. Revision/field merge preserves unrelated changes, checks explicit property keys, and guards every awaited mutation against stale scope. Conflict and failed-read inputs retained.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T21:27:39.167Z"
+}

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b444-e835-7fb7-b179-beb87ea09712",
+  "number": 193,
+  "title": "Type reusable checklist panel and blueprint editing",
+  "kind": "task",
+  "description": "Extract actual reusable checklist coverage/rendering and attach/remove/expand/answer/skip actions, plus blueprint configuration editor if small enough; split into sequential leaves where appropriate. Validate canonical DTOs, protect project and detail scopes, preserve dry-run/confirmations and avoid background mutations. Test real scoped commands and emitted DOM actions.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d84a-7486-b467-f5f77ed2f834",
+  "why": "The central ticket and field editor are now typed; reusable methods should use canonical checklist and blueprint interfaces next.",
+  "acceptance": [
+    {
+      "text": "Actual reusable checklist and blueprint interaction code emitted from strict TypeScript",
+      "met": false
+    },
+    {
+      "text": "Emitted tests verify coverage, configuration/mutations, guarded stale responses and error handling",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T21:32:24.501Z",
+  "updatedAt": "2026-12-26T21:32:24.501Z"
+}

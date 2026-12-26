@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b444-e79a-74ac-a9df-1308ace8f127",
+  "ticketId": "01a2b441-f10a-7ff0-b1aa-2ad5fd8fd878",
+  "body": "Ticket blueprint fields and edit collector now checked and emitted from TypeScript. Only explicitly changed fields collected; preserves custom own keys, numeric enum values, checklist ticks and unrelated object keys. Individual check writes are revision and selection guarded, blocked while editor dirty.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T21:32:24.346Z"
+}

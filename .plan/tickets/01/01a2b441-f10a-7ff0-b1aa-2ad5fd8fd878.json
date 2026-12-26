@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b441-f10a-7ff0-b1aa-2ad5fd8fd878",
+  "number": 192,
+  "title": "Type ticket blueprint field panels and custom edit collection",
+  "kind": "task",
+  "description": "Extract actual per-ticket blueprint field read, rendering, inline form collection and acceptance/todo checkbox mutations. Use validated field DTOs and typed value variants, safe escaping of custom identifiers, project/detail guards and revision checks. Preserve other custom fields and unsaved editor inputs.",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d84a-7486-b467-f5f77ed2f834",
+  "why": "The central editor currently delegates custom fields to a legacy adapter; complete that shared typed boundary before reusable checklist and blueprint editing.",
+  "acceptance": [
+    {
+      "text": "Actual field rendering, collection and checkbox edits emitted from strict TypeScript",
+      "met": true
+    },
+    {
+      "text": "Emitted tests verify canonical field projection, edited types, revision conflicts and scope isolation",
+      "met": true
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T21:29:10.154Z",
+  "updatedAt": "2026-12-26T21:32:24.314Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Ticket blueprint fields and edit collector now checked and emitted from TypeScript. Only explicitly changed fields collected; preserves custom own keys, numeric enum values, checklist ticks and unrelated object keys. Individual check writes are revision and selection guarded, blocked while editor dirty.",
+    "verifiedBy": "69 focused tests; actual scoped blueprint DTO and checkbox PATCH, conflict detection, custom constructor and numeric enum, late scope and dirty editor protection; full check passed",
+    "changedFiles": [
+      "src/browser-ticket-fields.ts",
+      "src/ui.ts",
+      "test/browser-ticket-fields.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T21:32:24.314Z"
+}

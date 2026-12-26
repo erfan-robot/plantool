@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b441-f037-735d-bb6d-6df1466fb574",
+  "ticketId": "01a2b440-8e4a-7881-8e75-af3df9be6606",
+  "body": "Create dialog and template preview now typed. Exact attempted payload is persisted before request; replays reuse the key, drafts scoped per project and parent, old legacy drafts restored only when matching parent. Late template or POST never updates another project.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T21:29:09.943Z"
+}

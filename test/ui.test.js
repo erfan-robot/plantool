@@ -37,7 +37,7 @@ test('ticket details save inline and checklist choices come from tags', () => {
   const html = renderAppHtml('token');
   assert.ok(html.includes('Search tickets by title, key or ID'));
   assert.ok(html.includes('id="edit-ticket-form">'));
-  assert.ok(html.includes("form.addEventListener('focusout'"));
+  assert.ok(/form.addEventListener\(\s*['"]focusout['"]/.test(html));
   assert.ok(html.includes("const tag='checklist:'+button.dataset.checklistTag"));
   assert.ok(html.includes("note:box.checked?'Checked':null"));
   assert.ok(!html.includes('Preview checklist'));
