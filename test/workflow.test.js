@@ -146,3 +146,53 @@ test('runtime planning constants have one immutable TypeScript source', async ()
   assert.ok(Object.isFrozen(canonical.RELATION_TYPES));
   assert.ok(Object.isFrozen(canonical.PRIORITY_RANK));
 });
+
+test('workflow key and UUID share one canonical lock across separate project handles', async t => {
+  const p=await project(t), a=await p.tickets.create({title:'Canonical lock'});
+  const p2=await openProject({cwd:p.root});
+  const {checkoutLockPath,withTicketLock}=await import('../src/checkout-lock.ts');
+  const key=p.ticketKey(a), lock=await checkoutLockPath(p,'ticket-workflow-'+a.id);
+  let unblock, entered;
+  const gate=new Promise(r=>unblock=r), ready=new Promise(r=>entered=r);
+  const held=withTicketLock(p,key,async id=>{assert.equal(id,a.id);entered();await gate;});
+  await ready;
+  let secondEntered=false;
+  const second=withTicketLock(p2,a.id,()=>{secondEntered=true;});
+  try {
+    assert.ok((await fs.stat(lock)).isDirectory());
+    await new Promise(r=>setTimeout(r,120));
+    assert.equal(secondEntered,false,'UUID must wait for the key lock');
+  } finally {unblock();await Promise.all([held,second]);}
+  assert.equal(secondEntered,true);
+  const race=await Promise.allSettled([p.claim(key,{agent:'alice'}),p2.claim(a.id,{agent:'bob'})]);
+  assert.equal(race.filter(r=>r.status==='fulfilled').length,1);
+  assert.equal(race.find(r=>r.status==='rejected').reason.code,'CONFLICT');
+  const owner=(await p.tickets.get(a.id)).assignee.agent;
+  assert.equal((await p.release(key,{agent:owner})).status,'todo');
+  await p2.claim(a.id,{agent:owner});
+  assert.equal((await p.finish(key,{agent:owner,note:'Key-based completion'})).ticket.status,'done');
+  assert.equal((await p.comments.list(a.id))[0].body,'Key-based completion');
+});
+
+test('checkout lock refuses traversal and never steals an old live lock', async t => {
+  const p=await project(t);
+  const {checkoutLockPath,withLock,withTicketLock}=await import('../src/checkout-lock.ts');
+  let ran=false;
+  for(const key of ['../other','a/b','a\\b','',null]) await assert.rejects(()=>withLock(p,key,()=>{ran=true;}),{code:'VALIDATION'});
+  await assert.rejects(()=>withTicketLock(p,'../other',()=>{ran=true;}),{code:'VALIDATION'});
+  assert.equal(ran,false);
+  const key='ticket-number', lock=await checkoutLockPath(p,key);
+  let unblock,entered;
+  const gate=new Promise(r=>unblock=r),ready=new Promise(r=>entered=r);
+  const held=withLock(p,key,async()=>{entered();await gate;});
+  await ready;
+  const past=new Date(Date.now()-60000);
+  try {
+    await fs.utimes(lock,past,past);
+    await assert.rejects(()=>withLock(p,key,()=>{ran=true;}),{code:'CONFLICT'});
+    assert.equal(ran,false);
+    assert.ok((await fs.stat(lock)).isDirectory());
+  } finally {unblock();await held;}
+  assert.equal(await withLock(p,key,()=>42),42);
+  await assert.rejects(fs.access(lock),{code:'ENOENT'});
+});

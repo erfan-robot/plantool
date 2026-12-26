@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2afab-a901-77d5-9d1e-3fec74f5a438",
+  "number": 137,
+  "title": "Type workflow mutation contracts and enforce shared lease ownership",
+  "kind": "task",
+  "description": "Type claim, release and finish input/output and enforce shared ownership under a registry guard, conditional compensation on failures, no implicit force finish across worktrees. Preserve existing CLI/MCP semantics and test stale owners and failure paths. Split further if needed.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2af71-f98c-7368-bbce-7ced9051db08",
+  "why": "Prevent one worktree from releasing or finalizing another agent's lease.",
+  "acceptance": [
+    {
+      "text": "Strict workflow API and option validation",
+      "met": false
+    },
+    {
+      "text": "Cross-worktree ownership and rollback tests pass",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T00:06:32.449Z",
+  "updatedAt": "2026-12-26T00:06:32.449Z"
+}

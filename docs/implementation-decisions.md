@@ -159,6 +159,8 @@ This supersedes the earlier single-project server boundary and the "no machine-g
 - The ticket files remain the source of truth inside a worktree; the local shared file is only coordination. `PLANTOOL_HOME` may point to an alternate writable local directory. No Git repository or `PLANTOOL_SHARED_CLAIMS=0` → no-op.
 - PLAN-134: invalid JSON, schema versions or lease records fail closed (STORAGE), including read-only Next. Committed-only Next intentionally never opens the registry. A registry write uses an exclusive directory lock and atomic rename; it does not steal a lock merely because it is old. If a process crashes holding the lock, stop all Plantool writers using that registry, verify no process can resume, back up the registry and remove only the empty claims.lock directory before retrying. Do not mix old clients that steal locks with the new implementation. The registry coordinates worktrees on this machine and local filesystem only, not agents on different machines.
 
+- PLAN-136: checkout locks use a physical checkout path and bounded hashed namespace keys, separate from the shared registry. Ticket workflow refs are resolved to a UUID before locking; inner ticket-write locks stay distinct. Old locks are not stolen by age. Stop all writers before switching from the old lock implementation or recovering a stale checkout lock; the conflict reports its exact lock directory, which must be empty before removal.
+
 ## Verification and remaining release work
 
 - Local checks were run on Node 24.22.1/Linux: package syntax checks, 11 tests (including a 10,000-deep parent chain and HTTP security checks), JSON Schema parsing, `npm pack --dry-run`, local tarball install, `npm exec -- plantool --help`, and a public API import smoke check.
