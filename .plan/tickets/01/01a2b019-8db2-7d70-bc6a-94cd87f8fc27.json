@@ -5,7 +5,7 @@
   "title": "Type schema change and consumer impact classification",
   "kind": "task",
   "description": "Migrate schema diff, input/output variance and consumer impact into strict canonical typed functions. Preserve versioned type/contract change results and deterministic path ordering; guard recursive reference traversal.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,29 @@
   "acceptance": [
     {
       "text": "Strict typed changes and impact results",
-      "met": false
+      "met": true
     },
     {
       "text": "Existing versioning and breaking-change tests pass",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T02:06:34.418Z",
-  "updatedAt": "2026-12-26T02:06:34.418Z"
+  "updatedAt": "2026-12-26T02:15:28.413Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Strict schema-impact.ts typed schema change and consumer impact. Preserve input/output variance and ordering, fix previously skipped nested inline array changes, recursive same-path pairs, own-property checks and JSON enum value equality. Public type/contract set impact and dryRun types match actual API.",
+    "verifiedBy": "deno task check: 177 core + 2 Pages tests passed, one opt-in ignored; contract/type versioning, recursive arrays and references, enum JSON equality, own properties, nested contract impact and dry-run unchanged",
+    "changedFiles": [
+      "src/schema-impact.ts",
+      "src/design.js",
+      "src/index.d.ts",
+      "deno.json",
+      "deno-tests/schema-impact-check.ts",
+      "test/design.test.js"
+    ]
+  },
+  "completedAt": "2026-12-26T02:15:28.413Z"
 }

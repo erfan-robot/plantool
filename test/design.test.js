@@ -239,3 +239,38 @@ test('design shape rejects malformed direct code-plan fields and ambiguous compo
   assert.equal(names.get(a.id),'b.a');assert.equal(names.get(b.id),'a.b');
   assert.equal(qualifiedNames([{...a,parentId:b.id}]).get(a.id),'a');
 });
+
+test('schema impact traverses nested arrays, recursive references and own property names',async t=>{
+  const {diffSchemas}=await import('../src/schema-impact.ts');
+  const empty=new Map(),output={side:'output',typesBefore:empty,typesAfter:empty};
+  assert.deepEqual(diffSchemas(normalizeSchema('integer[][]'),normalizeSchema('string[][]'),output),[
+    {side:'output',path:'',change:'type',breaking:true,from:'integer',to:'string'}
+  ]);
+  assert.equal(diffSchemas(normalizeSchema('number'),normalizeSchema('integer'),output)[0].breaking,false);
+  assert.equal(diffSchemas(normalizeSchema('number'),normalizeSchema('integer'),{...output,side:'input'})[0].breaking,true);
+  const old=normalizeSchema({toString:'string'}), next=normalizeSchema({constructor:'string'});
+  assert.deepEqual(diffSchemas(old,next,output).map(x=>[x.path,x.change,x.breaking]),[['toString','removed',true],['constructor','added-required',false]]);
+  const loop={type:'array',items:{$ref:'Loop'}};
+  const loopTypes=new Map([['Loop',{schema:loop}]]);
+  assert.deepEqual(diffSchemas({$ref:'Loop'},{$ref:'Loop'},{...output,typesBefore:loopTypes,typesAfter:loopTypes}),[]);
+  const before=new Map([['Node',{schema:normalizeSchema({value:'integer',child:'Node?'})}]]);
+  const after=new Map([['Node',{schema:normalizeSchema({value:'string',child:'Node?'})}]]);
+  const recursive=diffSchemas({$ref:'Node'},{$ref:'Node'},{...output,typesBefore:before,typesAfter:after});
+  assert.equal(recursive[0].path,'value');assert.ok(recursive.some(c=>c.path==='child.value'));
+  assert.ok(recursive.length<=32);
+});
+test('schema enums compare JSON values and nested array contract impact reaches consumers',async t=>{
+  const {diffSchemas}=await import('../src/schema-impact.ts');
+  const empty=new Map(),opts={side:'output',typesBefore:empty,typesAfter:empty};
+  const a={type:'object',enum:[{a:1,b:2}],properties:{}}, b={type:'object',enum:[{b:2,a:1}],properties:{}};
+  assert.deepEqual(diffSchemas(a,b,opts),[]);
+  assert.deepEqual(diffSchemas({type:'string',enum:['a','b']},{type:'string',enum:['b','c']},opts).map(c=>[c.change,c.breaking,c.values]),[['enum-values-added',true,['c']],['enum-values-removed',false,['a']]]);
+  const p=await project(t), c=await p.components.create({kind:'function',name:'matrix'});
+  await p.contracts.set(c.id,{output:{matrix:'integer[][]'}});
+  const consumer=await p.tickets.create({title:'Consumes matrix'});
+  await p.codePlan.add(consumer.id,'consumes',c.id,{requires:['matrix']});
+  const preview=await p.contracts.set(c.id,{output:{matrix:'string[][]'},dryRun:true});
+  assert.deepEqual(preview.impact.changes,[{side:'output',path:'matrix',change:'type',breaking:true,from:'integer',to:'string'}]);
+  assert.deepEqual(preview.impact.affectedConsumers.map(x=>x.ticketId),[consumer.id]);
+  assert.equal((await p.contracts.get(c.id)).version,1,'dry run must not change the stored contract');
+});
