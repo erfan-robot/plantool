@@ -5,7 +5,7 @@
   "title": "Type browser search and optional semantic status",
   "kind": "task",
   "description": "Extract actual search results, highlighting, pagination and document/comment/ticket navigation into checked TypeScript with validated HTTP responses, bounded stale retry and project/query isolation. Preserve explicit opt-in semantic indexing and status polling without adding providers or starting index automatically.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,29 @@
   "acceptance": [
     {
       "text": "Actual search and semantic status/navigation emitted from strict TypeScript",
-      "met": false
+      "met": true
     },
     {
       "text": "Emitted tests verify real scoped results, paging/stale handling, escaped markup, navigation and project isolation",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T21:08:30.764Z",
-  "updatedAt": "2026-12-26T21:08:30.764Z"
+  "updatedAt": "2026-12-26T21:10:09.599Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Search results, navigation, highlight and optional semantic status/polling now typed. Query and scope guards, one stale retry and dismiss invalidation prevent stale results. Index update remains explicit opt-in.",
+    "verifiedBy": "57 focused tests with actual HTTP search/status, paging, navigation, repeated stale and late scopes; no provider/model invoked",
+    "changedFiles": [
+      "src/browser-search.ts",
+      "src/browser-foundation.ts",
+      "src/browser-workspace.ts",
+      "src/ui.ts",
+      "test/browser-search.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T21:10:09.599Z"
 }

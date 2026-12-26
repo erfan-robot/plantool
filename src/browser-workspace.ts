@@ -6,7 +6,6 @@ import type { avatarColor } from "./browser-projects.ts";
 interface WorkspaceState extends BrowserInitialState {
   recentId?: string | null;
   scopeId?: string | null;
-  semantic?: unknown;
 }
 interface WorkspacePorts {
   avatarColor: typeof avatarColor;

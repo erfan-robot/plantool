@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b430-89df-734b-ba20-9ca32ee2d82d",
+  "ticketId": "01a2b42f-07ac-72ca-8e8c-34933e6cc0c7",
+  "body": "Search results, navigation, highlight and optional semantic status/polling now typed. Query and scope guards, one stale retry and dismiss invalidation prevent stale results. Index update remains explicit opt-in.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T21:10:09.631Z"
+}
