@@ -5,7 +5,7 @@
   "title": "Type optional embedding provider and keep offline core isolated",
   "kind": "task",
   "description": "Type the actual hash/model embedder and narrow runtime adapter to the optional provider; avoid resolving or importing provider in default core checks. Preserve embedding fingerprint and query roles.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,28 @@
   "acceptance": [
     {
       "text": "Actual embedder module strict TypeScript with JS compatibility reexport and optional dynamic import",
-      "met": false
+      "met": true
     },
     {
       "text": "Offline tests cover deterministic hash, real adapter contract with injected provider, fingerprint, roles and failures without downloading models",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T23:07:08.349Z",
-  "updatedAt": "2026-12-26T23:07:08.349Z"
+  "updatedAt": "2026-12-26T23:08:02.815Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Strict hash and optional provider implementation; dynamic optional import outside checked core graph, preserved fingerprint, query roles, batching, failure retry and runtime vector validation. Real external model intentionally not run.",
+    "verifiedBy": "15 focused semantic/server/provider tests using no downloads",
+    "changedFiles": [
+      "src/embedder.ts",
+      "src/embedder.js",
+      "src/semantic.js",
+      "test/embedder.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T23:08:02.815Z"
 }

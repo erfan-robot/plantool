@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b49c-783b-754b-8296-cd64a9c36a46",
+  "number": 201,
+  "title": "Type semantic index sources, transactional updates and readiness",
+  "kind": "task",
+  "description": "Extract actual source chunking, SQLite incremental indexing, status and embedding validation into strict TypeScript. Keep canonical .plan records unchanged and fallback behavior.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad4e-d80a-7450-8a27-30a81ac96d21",
+  "why": "The derived index must recover from partial runs, preserve worktree isolation and never require a model for ordinary keyword reads.",
+  "acceptance": [
+    {
+      "text": "Actual source projection, incremental indexing and status strict TypeScript using typed host and validated SQLite/embedding values",
+      "met": false
+    },
+    {
+      "text": "Deno regressions cover chunk bounds, interrupted transaction, reuse and offline search status",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T23:08:03.003Z",
+  "updatedAt": "2026-12-26T23:08:03.003Z"
+}

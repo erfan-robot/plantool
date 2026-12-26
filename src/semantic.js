@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { getEmbedder } from './embedder.js';
+import { getEmbedder } from './embedder.ts';
 
 const CHUNK_CHARS = 450;
 // Bump when chunking or embedding roles change: every source is then re-indexed.
