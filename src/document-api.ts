@@ -96,7 +96,7 @@ const errorCode = (error: unknown) => isRecord(error) ? error.code : undefined;
 const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
 
-function checkKind(kind: unknown): asserts kind is DocumentKind {
+export function checkDocumentKind(kind: unknown): asserts kind is DocumentKind {
   if (!DOCUMENT_FOLDERS.some((value) => value === kind)) {
     throw new ValidationError(`Unknown document type: ${kind}`);
   }
@@ -117,7 +117,15 @@ const headerKeys = [
   "updatedAt",
 ] as const;
 const fieldKeys = ["title", "status", "links", "body"] as const;
-function checkInput(
+export function checkDocumentInput(
+  input: unknown,
+  create: true,
+): asserts input is DocumentCreateInput;
+export function checkDocumentInput(
+  input: unknown,
+  create: false,
+): asserts input is DocumentPatch;
+export function checkDocumentInput(
   input: unknown,
   create: boolean,
 ): asserts input is DocumentPatch {
@@ -137,6 +145,9 @@ function checkInput(
   }
   if (input.body !== undefined && typeof input.body !== "string") {
     throw new ValidationError("Document body must be text");
+  }
+  if (input.status !== undefined && typeof input.status !== "string") {
+    throw new ValidationError(`Unknown status: ${input.status}`);
   }
   if (input.links !== undefined) checkLinkIds(input.links);
 }
@@ -272,7 +283,7 @@ export function documentApi(p: ProjectState, lock: DocumentLock): DocumentApi {
     return out.sort(sortRecords);
   }
   async function listFull(kind: DocumentKind): Promise<PlanningDocument[]> {
-    checkKind(kind);
+    checkDocumentKind(kind);
     return cached(p, `doc:${kind}`, kind, ".md", () => listUncached(kind));
   }
   function list(
@@ -341,15 +352,15 @@ export function documentApi(p: ProjectState, lock: DocumentLock): DocumentApi {
     kind: DocumentKind,
     id: string,
   ): Promise<DocumentVersion> {
-    checkKind(kind);
+    checkDocumentKind(kind);
     checkId(id);
     const file = fileOf(kind, id), text = await readText(file, id);
     return { document: parseDocument(text, file), revision: hash(text) };
   }
   return {
     async create(kind, input) {
-      checkKind(kind);
-      checkInput(input, true);
+      checkDocumentKind(kind);
+      checkDocumentInput(input, true);
       checkStatus(input.status);
       const links = input.links ?? [];
       await checkLinks(links);
@@ -378,9 +389,9 @@ export function documentApi(p: ProjectState, lock: DocumentLock): DocumentApi {
     get: async (kind, id) => (await getVersioned(kind, id)).document,
     getVersioned,
     async update(kind, id, patch = {}, options = {}) {
-      checkKind(kind);
+      checkDocumentKind(kind);
       checkId(id);
-      checkInput(patch, false);
+      checkDocumentInput(patch, false);
       const expectedRevision = revisionOption(options);
       return lock(`document-write-${kind}-${id}`, async () => {
         const { document: current, revision } = await getVersioned(kind, id);

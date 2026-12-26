@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b353-b874-72f1-bced-f48dc40248b9",
+  "number": 178,
+  "title": "Type HTTP blueprint and checklist workflow routes",
+  "kind": "task",
+  "description": "Move blueprint expected/list/describe/save/reset/expect and checklist list/coverage/suggest/apply/detach/skip/answer into strict typed routing. Preserve option semantics, especially do not silently coerce malformed dry-run or selected-items inputs into writes.",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d738-775d-b629-f0f78d87f91e",
+  "why": "Completes mutable local web API routes with strict runtime boundaries.",
+  "acceptance": [
+    {
+      "text": "Strict typed blueprint and checklist dispatch used by local server",
+      "met": true
+    },
+    {
+      "text": "HTTP regressions prove safe dry-run, malformed write rejection and existing workflow behavior",
+      "met": true
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T17:08:58.100Z",
+  "updatedAt": "2026-12-26T17:11:02.403Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Typed blueprint and checklist route group rejects malformed booleans, selected-item lists, custom field payloads, notes. Canonical blueprint placement validated before persisting a custom field. Dry-run stays read-only and null skip/answer removal unchanged.",
+    "verifiedBy": "35 focused HTTP/blueprint/checklist tests; full Deno typecheck, 236 core plus 2 Pages passed, one opt-in ignored.",
+    "changedFiles": [
+      "src/http-method-routes.ts",
+      "src/server.js",
+      "src/blueprints.ts",
+      "test/server.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T17:11:02.403Z"
+}

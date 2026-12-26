@@ -1,11 +1,13 @@
 import http from 'node:http';
 import { openBrowser } from './browser-platform.ts';
-import { ValidationError } from './index.js';
 import { ServerProjects } from './server-context.ts';
 import { dispatchReadRoute } from './http-read-routes.ts';
 import { dispatchSearchRoute } from './http-search-routes.ts';
+import { dispatchRecordRoute } from './http-record-routes.ts';
+import { dispatchDecisionRoute } from './http-decision-routes.ts';
+import { dispatchMethodRoute } from './http-method-routes.ts';
 import { parseAppRoute, renderAppHtml } from './ui.js';
-import { body, csrfToken, decodeSegment, errorResponse, guardRequest, intParam, listenLoopback, send, sendHtml, validatePort } from './http-transport.ts';
+import { body, csrfToken, errorResponse, guardRequest, listenLoopback, send, sendHtml, validatePort } from './http-transport.ts';
 
 export async function serve({ cwd = process.cwd(), port = 4000, open = false, register = false } = {}) {
   validatePort(port);
@@ -31,59 +33,10 @@ export async function serve({ cwd = process.cwd(), port = 4000, open = false, re
 
       if(await dispatchReadRoute({method:req.method,pathname,url,context:ctx,res}))return;
       if(await dispatchSearchRoute({method:req.method,pathname,url,context:ctx,res}))return;
-      // Decisions. Requests from the web view act for the person, so `by` defaults to human.
-      if (pathname==='/api/decisions'&&req.method==='GET') return send(res,200,await project.decisions.list({all:url.searchParams.get('all')==='1'}));
-      if (pathname==='/api/decisions'&&req.method==='POST'){const i=await body(req);return send(res,201,await project.decisions.ask(String(i.question??''),{parentId:i.parentId,options:i.options??[],criteria:i.criteria??[],owner:i.owner,reversible:i.reversible,why:i.why,blocks:i.blocks??[],createdBy:'web'}));}
-      const dm=/^\/api\/decisions\/([^/]+)(\/[a-z]+)?$/.exec(pathname);
-      if (dm) {
-        const ref=decodeSegment(dm[1]), action=dm[2]??'';
-        if (req.method==='GET'&&action==='') return send(res,200,await project.decisions.evaluate(ref));
-        if (req.method==='POST'&&action==='/options'){const i=await body(req);return send(res,201,await project.decisions.addOption(ref,i));}
-        if (req.method==='POST'&&action==='/criteria'){const i=await body(req);return send(res,200,await project.decisions.setCriteria(ref,i.criteria??''));}
-        if (req.method==='POST'&&action==='/recommend'){const i=await body(req);return send(res,200,await project.decisions.recommend(ref,i.option,{why:i.why,by:i.by??'human'}));}
-        if (req.method==='POST'&&action==='/decide'){const i=await body(req);return send(res,200,await project.decisions.decide(ref,i.option,{why:i.why,by:i.by??'human'}));}
-        if (req.method==='POST'&&action==='/reopen'){const i=await body(req);return send(res,200,await project.decisions.reopen(ref,{by:i.by??'human'}));}
-      }
-      const sm=/^\/api\/options\/([^/]+)\/score$/.exec(pathname);
-      if (sm&&req.method==='POST'){const i=await body(req);return send(res,200,await project.decisions.score(decodeSegment(sm[1]),i.scores??{}));}
-      let m=/^\/api\/tickets\/([A-Za-z0-9-]+)$/.exec(pathname);
-      if(m&&req.method==='GET')return send(res,200,await project.tickets.get(m[1]));
-      m=/^\/api\/tickets\/([A-Za-z0-9-]+)\/versioned$/.exec(pathname);
-      if(m&&req.method==='GET')return send(res,200,await project.tickets.getVersioned(m[1]));
-      m=/^\/api\/tickets\/([A-Za-z0-9-]+)$/.exec(pathname);
-      if(m&&req.method==='PATCH'){const input=await body(req);const {expectedRevision,...patch}=input;return send(res,200,await project.tickets.update(m[1],patch,{expectedRevision}));}
-      if(pathname==='/api/tickets'&&req.method==='POST')return send(res,201,await project.tickets.create(await body(req)));
-      m=/^\/api\/tickets\/([A-Za-z0-9-]+)\/comments$/.exec(pathname);
-      if(m&&req.method==='GET'){await project.tickets.get(m[1]);const all=await project.comments.list(m[1]),limit=intParam(url,'limit',20,1,200),around=url.searchParams.get('around');let offset;let found=null;if(around){const i=all.findIndex(c=>c.id===around);found=i>=0;offset=i>=0?Math.max(0,Math.min(i-Math.floor(limit/2),all.length-limit)):Math.max(0,all.length-limit);}else offset=url.searchParams.has('offset')?intParam(url,'offset',0,0):Math.max(0,all.length-limit);return send(res,200,{items:all.slice(offset,offset+limit),total:all.length,offset,limit,...(around?{found}:{})});}
-      if(m&&req.method==='POST')return send(res,201,await project.comments.add(m[1],await body(req)));
-      if(pathname==='/api/documents'&&req.method==='GET'){const kind=url.searchParams.get('kind'),offset=intParam(url,'offset',0,0),limit=intParam(url,'limit',200,1,1000);const all=await project.documents.list(kind,{body:false});return send(res,200,{items:all.slice(offset,offset+limit),total:all.length,offset,limit});}
-      m=/^\/api\/documents\/([a-z]+)\/([A-Za-z0-9-]+)$/.exec(pathname);
-      if(m&&req.method==='GET'){const r=await project.documents.getVersioned(m[1],m[2]);return send(res,200,{...r.document,revision:r.revision});}
-      if(m&&req.method==='PATCH'){const {expectedRevision,...patch}=await body(req);if(!expectedRevision)throw new ValidationError('expectedRevision is required');const r=await project.documents.update(m[1],m[2],patch,{expectedRevision});return send(res,200,{...r.document,revision:r.revision,changed:r.changed});}
-      m=/^\/api\/documents\/([a-z]+)$/.exec(pathname);
-      if(m&&req.method==='POST'){const input=await body(req);const d=await project.documents.create(m[1],{title:input.title,body:input.body,status:input.status,links:input.links});const r=await project.documents.getVersioned(m[1],d.id);return send(res,201,{...r.document,kind:m[1],revision:r.revision});}
-      m=/^\/api\/tickets\/([A-Za-z0-9-]+)\/relations$/.exec(pathname);
-      if(m&&req.method==='GET'){await project.tickets.get(m[1]);const tid=await project.resolveTicket(m[1]);const rels=await project.relations.list(tid);const tickets=new Map((await project.tickets.list({limit:Infinity})).map(x=>[x.id,x]));return send(res,200,rels.map(r=>{const outgoing=r.sourceId===tid,other=tickets.get(outgoing?r.targetId:r.sourceId);return {id:r.id,type:r.type,direction:outgoing?'outgoing':'incoming',ticket:other?{id:other.id,key:project.ticketKey(other),title:other.title,status:other.status}:{id:outgoing?r.targetId:r.sourceId,missing:true}};}));}
-      m=/^\/api\/tickets\/([A-Za-z0-9-]+)\/blueprint$/.exec(pathname);
-      if(m&&req.method==='GET')return send(res,200,await project.blueprints.expected(m[1]));
-      if(pathname==='/api/blueprints'&&req.method==='GET')return send(res,200,await project.blueprints.list());
-      m=/^\/api\/blueprints\/([a-z]+)(\/expect)?$/.exec(pathname);
-      if(m&&!m[2]&&req.method==='GET')return send(res,200,await project.blueprints.describe(m[1]));
-      if(m&&!m[2]&&req.method==='PUT'){const input=await body(req);return send(res,200,await project.blueprints.save(m[1],{expects:input.expects,template:input.template}));}
-      if(m&&!m[2]&&req.method==='DELETE')return send(res,200,await project.blueprints.reset(m[1]));
-      if(m&&m[2]&&req.method==='POST'){const input=await body(req);return send(res,200,await project.blueprints.expect(m[1],input.field,{hint:input.hint,optional:input.optional,leaf:input.leaf,before:input.before,type:input.type,values:input.values,label:input.label}));}
-      if(pathname==='/api/checklists'&&req.method==='GET')return send(res,200,await project.checklists.list());
-      m=/^\/api\/tickets\/([A-Za-z0-9-]+)\/checklist(\/skip)?$/.exec(pathname);
-      if(m&&!m[2]&&req.method==='GET'){const coverage=await project.checklists.coverage(m[1]);return send(res,200,{coverage,suggestions:coverage.checklist?[]:await project.checklists.suggest(m[1]),checklists:coverage.checklist?[]:await project.checklists.list()});}
-      if(m&&!m[2]&&req.method==='POST'){const input=await body(req);const r=await project.checklists.apply(m[1],input.name,{only:Array.isArray(input.only)?input.only:undefined,includeOptional:!!input.includeOptional,dryRun:!!input.dryRun});return send(res,input.dryRun?200:201,r);}
-      if(m&&!m[2]&&req.method==='DELETE'){await project.checklists.detach(m[1]);return send(res,200,{detached:true});}
-      if(m&&m[2]&&req.method==='POST'){const input=await body(req);return send(res,200,await project.checklists.skip(m[1],input.item,input.reason===undefined?'':input.reason));}
-      m=/^\/api\/tickets\/([A-Za-z0-9-]+)\/checklist\/answer$/.exec(pathname);
-      if(m&&req.method==='POST'){const input=await body(req);return send(res,200,await project.checklists.answer(m[1],input.item,input.note===undefined?'':input.note));}
-      m=/^\/api\/relations\/([0-9a-f-]{36})$/.exec(pathname);
-      if(m&&req.method==='DELETE'){await project.relations.remove(m[1]);return send(res,200,{removed:m[1]});}
-      if(pathname==='/api/relations'&&req.method==='POST'){const input=await body(req);return send(res,201,await project.relations.add(input.sourceId,input.targetId,input.type));}
-      m=/^\/api\/tickets\/([A-Za-z0-9-]+)\/plan$/.exec(pathname);
+      if(await dispatchDecisionRoute({method:req.method,pathname,url,context:ctx,res,req}))return;
+      if(await dispatchRecordRoute({method:req.method,pathname,url,context:ctx,res,req}))return;
+      if(await dispatchMethodRoute({method:req.method,pathname,url,context:ctx,res,req}))return;
+      let m=/^\/api\/tickets\/([A-Za-z0-9-]+)\/plan$/.exec(pathname);
       if(m&&req.method==='GET'){const ctx=await project.context(m[1],{budget:1e9});const check=await project.check();const mine=x=>x.ticketId===m[1]||(x.tickets??[]).includes(m[1])||(x.consumers??[]).includes(m[1]);return send(res,200,{readiness:ctx.readiness,codePlan:ctx.codePlan,errors:check.errors.filter(mine),warnings:check.warnings.filter(mine)});}
       if(pathname==='/api/design'&&req.method==='GET'){const [components,types,contracts,check]=await Promise.all([project.components.list(),project.types.list(),project.contracts.list(),project.check()]);const {qualifiedNames}=await import('./design.js');const names=qualifiedNames(components);const tickets=await project.tickets.list({limit:Infinity});const usage=new Map();for(const t of tickets)for(const [key,list] of Object.entries(t.codePlan??{}))for(const e of list??[]){if(!usage.has(e.component))usage.set(e.component,[]);usage.get(e.component).push({ticketId:t.id,title:t.title,status:t.status,relation:key,requires:e.requires});}
         return send(res,200,{components:components.map(c=>({...c,qualifiedName:names.get(c.id),contract:contracts.find(k=>k.componentId===c.id)?{version:contracts.find(k=>k.componentId===c.id).version,input:contracts.find(k=>k.componentId===c.id).input,output:contracts.find(k=>k.componentId===c.id).output}:null,tickets:usage.get(c.id)??[]})).sort((a,b)=>a.qualifiedName.localeCompare(b.qualifiedName)),types:types.map(x=>({name:x.name,version:x.version??1,schema:x.schema,description:x.description})),check});}

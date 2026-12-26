@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b354-a7d1-7901-8030-6d045cc7fcc4",
+  "number": 179,
+  "title": "Complete typed HTTP design projections and canonical server entry",
+  "kind": "task",
+  "description": "Move remaining ticket plan/design read routes to TypeScript. Make src/server.ts canonical, consume strict typed dispatchers and actual UI render boundary, retain JS compatibility reexport. Remove server-legacy.d.ts CLI boundary only after actual server graph is strict. Validate direct TS and JS compatibility server entries and all HTTP routes.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d738-775d-b629-f0f78d87f91e",
+  "why": "Completes actual HTTP server migration and removes temporary compatibility declarations.",
+  "acceptance": [
+    {
+      "text": "Canonical strict TypeScript HTTP server including design routes with no unchecked server declaration",
+      "met": false
+    },
+    {
+      "text": "Real HTTP and CLI launch regressions preserve design projection, security and compatibility",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T17:09:59.377Z",
+  "updatedAt": "2026-12-26T17:09:59.377Z"
+}

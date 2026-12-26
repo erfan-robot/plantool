@@ -632,6 +632,17 @@ export function attachBlueprintApi<P extends BlueprintHost>(
       if (typeof field !== "string" || !field) {
         throw new ValidationError("Name the field to expect");
       }
+      // Validate placement before a new project field can be persisted.
+      const cur: Pick<Blueprint, "expects"> = (await all()).get(kind) ??
+        { expects: [] };
+      if (
+        before !== undefined &&
+        !cur.expects.some((e) => e.field === before && e.field !== field)
+      ) {
+        throw new ValidationError(
+          `Blueprint ${kind} does not expect ${before}`,
+        );
+      }
       let created = false;
       if (
         field !== "description" &&
@@ -663,8 +674,6 @@ export function attachBlueprintApi<P extends BlueprintHost>(
           `${field} exists already; its type cannot be changed here`,
         );
       }
-      const cur: Pick<Blueprint, "expects"> = (await all()).get(kind) ??
-        { expects: [] };
       const expects = cur.expects.map((e) => ({ ...e }));
       let entry = expects.find((e) => e.field === field);
       if (!entry) {

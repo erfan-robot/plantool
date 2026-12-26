@@ -5,7 +5,7 @@
   "title": "Type HTTP ticket, comment, document and relation routes",
   "kind": "task",
   "description": "Move ticket create/get/versioned/update, comment paging and add, document list/get/create/update and relation add/remove/list to strict typed routing. Decode untrusted JSON without unchecked casts, preserve canonical optimistic revisions, status codes and record projections. Add HTTP invalid-body and parity tests.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,30 @@
   "acceptance": [
     {
       "text": "Strict typed core record route dispatcher used by local server",
-      "met": false
+      "met": true
     },
     {
       "text": "HTTP regressions cover malformed inputs, parity, revision conflicts and scoping",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T16:09:58.228Z",
-  "updatedAt": "2026-12-26T16:09:58.228Z"
+  "updatedAt": "2026-12-26T17:07:45.391Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Canonical typed HTTP ticket/comment/document/relation dispatcher, shared document/comment/relation validators and explicit untrusted ticket input adapters bound to canonical mutation; malformed fields rejected before writes and revision conflicts tested.",
+    "verifiedBy": "35 targeted HTTP and core-record tests passed; strict route graph check.",
+    "changedFiles": [
+      "src/http-record-routes.ts",
+      "src/server.js",
+      "src/ticket-api.ts",
+      "src/document-api.ts",
+      "src/comment-relation-api.ts",
+      "deno.json",
+      "test/server.test.js"
+    ]
+  },
+  "completedAt": "2026-12-26T17:07:45.391Z"
 }
