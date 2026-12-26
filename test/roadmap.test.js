@@ -151,3 +151,24 @@ test('structure lists the newest tickets first at every level', async t => {
   const under = page.items.filter(x => x.parentId === newer.id).map(x => x.id);
   assert.deepEqual(under, [child2.id, child1.id]);
 });
+
+test('legacy tree and scoped roadmap preserve row/full shapes, depth rollups and ancestor blocking', async t => {
+  const p=await project(t), gate=await p.tickets.create({title:'Gate'}), parent=await p.tickets.create({title:'Parent'}), child=await p.tickets.create({title:'Child',parentId:parent.id}), leaf=await p.tickets.create({title:'Leaf',parentId:child.id,description:'full-only',status:'in_progress'});
+  await p.relations.add(gate.id,parent.id,'blocks');
+  const tree=await p.tree(parent.id,{fields:'row',maxDepth:1,withTotal:true});
+  assert.equal(tree.total,2); assert.deepEqual(tree.items.map(x=>[x.id,x.rollup]),[[parent.id,'blocked'],[child.id,'in_progress']]);
+  assert.equal('description' in tree.items[0],false);
+  assert.equal((await p.tree(leaf.id))[0].description,'full-only');
+  const scoped=await p.roadmap.structure(p.ticketKey(child),{fields:'full'});
+  assert.deepEqual(scoped.items.map(x=>x.id),[child.id,leaf.id]);
+  assert.deepEqual(scoped.items[1].blockedBy.map(x=>x.id),[gate.id]);
+  assert.equal(scoped.items[1].description,'full-only');
+});
+
+test('scoped corrupt hierarchy fails promptly rather than looping in roadmap or tree', async t => {
+  const p=await project(t), a=await p.tickets.create({title:'Parent'}), b=await p.tickets.create({title:'Child',parentId:a.id});
+  const file=path.join(p.dir,'tickets',a.id.slice(0,2),a.id+'.json');
+  await fs.writeFile(file,JSON.stringify({...a,parentId:b.id}));
+  await assert.rejects(()=>p.tree(a.id),{code:'CYCLE'});
+  await assert.rejects(()=>p.roadmap.structure(a.id),{code:'CYCLE'});
+});

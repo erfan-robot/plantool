@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b087-7c0d-7614-a5ca-1def1f39899a",
+  "number": 153,
+  "title": "Type bounded agent context packet",
+  "kind": "task",
+  "description": "Typed context DTO and deterministic UTF-8 byte budget, guard corrupt ancestry and irreducibly large fields.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d3f0-7785-bbcf-d53e29b2c0ac",
+  "why": "Reliable bounded agent inputs",
+  "acceptance": [
+    {
+      "text": "Strict packet and omission types",
+      "met": false
+    },
+    {
+      "text": "Budget and CLI/MCP/HTTP context parity verified",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T04:06:38.861Z",
+  "updatedAt": "2026-12-26T04:06:38.861Z"
+}

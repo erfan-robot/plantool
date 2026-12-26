@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b087-79f5-7279-9b3b-d879385e9b5a",
+  "number": 151,
+  "title": "Type completion timeline and backfill",
+  "kind": "task",
+  "description": "Typed timeline pages, bounds and outcome projection; versioned backfill with legacy date semantics.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d3f0-7785-bbcf-d53e29b2c0ac",
+  "why": "Reliable completion evidence and dates",
+  "acceptance": [
+    {
+      "text": "Strict timeline and backfill contracts",
+      "met": false
+    },
+    {
+      "text": "Timeline and backfill regression tests pass",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T04:06:38.325Z",
+  "updatedAt": "2026-12-26T04:06:38.325Z"
+}
