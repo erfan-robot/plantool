@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b0f6-6df7-7e63-b813-ebea4d929b79",
+  "ticketId": "01a2b087-7b0c-7782-b132-ef21214920bf",
+  "body": "Canonical strict keyword search with discriminated ticket/comment/document hits and typed pagination. Preserved ranks, relative paths, bounded snippets, tie order, snapshot tokens and legacy search behavior; invalid option shapes fail before record reads.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T06:07:49.751Z"
+}

@@ -5,7 +5,7 @@
   "title": "Type ranked keyword search and snapshot pages",
   "kind": "task",
   "description": "Typed search hits and pagination preserving key, ranking, paths and stale snapshot behavior.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,29 @@
   "acceptance": [
     {
       "text": "Strict search types",
-      "met": false
+      "met": true
     },
     {
       "text": "Search and pagination regression tests pass",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T04:06:38.604Z",
-  "updatedAt": "2026-12-26T04:06:38.604Z"
+  "updatedAt": "2026-12-26T06:07:49.694Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Canonical strict keyword search with discriminated ticket/comment/document hits and typed pagination. Preserved ranks, relative paths, bounded snippets, tie order, snapshot tokens and legacy search behavior; invalid option shapes fail before record reads.",
+    "verifiedBy": "193 core and 2 Pages tests passed, one opt-in ignored; 76 exact old/new search and page outputs on identical records including snapshots; actual CLI key search and HTTP stale-page tests, two new regressions.",
+    "changedFiles": [
+      "src/keyword-search.ts",
+      "src/index.d.ts",
+      "src/index.js",
+      "deno.json",
+      "deno-tests/keyword-search-check.ts",
+      "test/core.test.js"
+    ]
+  },
+  "completedAt": "2026-12-26T06:07:49.694Z"
 }
