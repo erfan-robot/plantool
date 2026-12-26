@@ -12,7 +12,7 @@ import { initProject,openProject } from '../src/index.js';
 import { serve } from '../src/server.ts';
 class Element{constructor(fields={}){Object.assign(this,{events:{},queries:new Map(),innerHTML:'',hidden:false,value:'',disabled:false,open:false},fields);}querySelectorAll(s){return this.queries.get(s)||[];}querySelector(s){return this.querySelectorAll(s)[0]??null;}addEventListener(k,f){this.events[k]=f;}focus(){this.focused=true;}showModal(){this.open=true;}close(){this.open=false;this.events.close?.();}reset(){this.onReset?.();}}
 function fixture(){
- const source=browserTicketCreateScript(),html=renderAppHtml('test');assert.ok(html.includes(source));assert.ok(html.includes('=createTicketDialog(state,document'));
+ const source=browserTicketCreateScript(),html=renderAppHtml('test');assert.ok(html.includes(source));assert.ok(html.replace(/\s/g,'').includes('=createTicketDialog(state,document'));
  const b=vm.createContext({URL,URLSearchParams,Headers,fetch,Element,HTMLInputElement:Element,HTMLSelectElement:Element,HTMLTextAreaElement:Element,HTMLFormElement:Element,HTMLDialogElement:Element});
  vm.runInContext(browserFoundationScript()+'\n'+source,b);const state=b.createBrowserState();state.projectId='a1b2c3d4e5f6';state.project={key:'P',name:'P'};
  const nodes=new Map(),node=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id);},doc={getElementById:node},calls=[],storage=new Map();let serial=0;

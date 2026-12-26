@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b490-e973-7586-bd04-655d20902c13",
+  "number": 199,
+  "title": "Type and isolate the optional SQLite semantic cache",
+  "kind": "task",
+  "description": "Extract actual cache opening, schema, repair, file paths and lifecycle from semantic.js to a strict typed module, preserving local rebuildable cache and offline keyword paths.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad4e-d80a-7450-8a27-30a81ac96d21",
+  "why": "Cache must be disposable, optional, and not an additional source of truth.",
+  "acceptance": [
+    {
+      "text": "Actual cache storage and lifecycle typed without mandatory external dependencies",
+      "met": false
+    },
+    {
+      "text": "Existing cache, corruption recovery and offline fallback tests pass with Deno",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T22:55:25.554Z",
+  "updatedAt": "2026-12-26T22:55:25.554Z"
+}

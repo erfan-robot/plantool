@@ -5,7 +5,7 @@
   "title": "Type browser entrypoint and verify full emitted application startup",
   "kind": "task",
   "description": "Move actual boot, factory wiring, route and event handlers into strict TypeScript and run the complete emitted app against real scoped HTTP.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,27 @@
   "acceptance": [
     {
       "text": "All executable browser entry code typechecked and emitted without legacy implementation",
-      "met": false
+      "met": true
     },
     {
       "text": "Full emitted script starts, navigates project/ticket and view with actual scoped HTTP and fixture DOM",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T22:52:34.024Z",
-  "updatedAt": "2026-12-26T22:52:34.024Z"
+  "updatedAt": "2026-12-26T22:55:24.901Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Entire actual browser entry typed; emitted script startup deep link, real HTTP ticket/detail/plan and decision navigation, project registry. DOM fixture; no graphical browser claim.",
+    "verifiedBy": "deno task check and complete emitted startup VM with real scoped server",
+    "changedFiles": [
+      "src/browser-entry.ts",
+      "src/ui.ts",
+      "test/browser-entry.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T22:55:24.901Z"
 }

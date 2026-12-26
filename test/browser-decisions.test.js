@@ -12,7 +12,7 @@ import { initProject,openProject } from '../src/index.js';
 import { serve } from '../src/server.ts';
 class Element{constructor(fields={}){Object.assign(this,{dataset:{},events:{},innerHTML:'',textContent:'',value:'',checked:false},fields);}addEventListener(k,f){this.events[k]=f;}closest(s){return this.matches===s?this:null;}}
 function fixture(){
- const source=browserDecisionScript(),html=renderAppHtml('test');assert.ok(html.includes(source));assert.ok(html.includes('=createDecisionPanel(state,document'));
+ const source=browserDecisionScript(),html=renderAppHtml('test');assert.ok(html.includes(source));assert.ok(html.replace(/\s/g,'').includes('=createDecisionPanel(state,document'));
  const b=vm.createContext({URL,URLSearchParams,Headers,fetch,Element});vm.runInContext(browserFoundationScript()+'\n'+source,b);const state=b.createBrowserState();state.projectId='a1b2c3d4e5f6';state.view='decisions';
  const nodes=new Map(),node=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id);},doc={getElementById:node};
  const make=api=>{const panel=b.createDecisionPanel(state,doc,{api,esc},b.decisionPanelDecoders());panel.install();return panel;};

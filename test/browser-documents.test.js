@@ -14,7 +14,7 @@ import { initProject,openProject } from '../src/index.js';
 import { serve } from '../src/server.ts';
 class Element{constructor(fields={}){Object.assign(this,{dataset:{},events:{},queries:new Map(),attrs:{},innerHTML:'',hidden:false},fields);}querySelectorAll(s){return this.queries.get(s)||[];}addEventListener(k,f){this.events[k]=f;}setAttribute(k,v){this.attrs[k]=v;}removeAttribute(k){delete this.attrs[k];}}
 function fixture(){
- const source=browserDocumentsScript(),html=renderAppHtml('test');assert.ok(html.includes(source));assert.ok(html.includes('=createDocumentReader(state,document'));
+ const source=browserDocumentsScript(),html=renderAppHtml('test');assert.ok(html.includes(source));assert.ok(html.replace(/\s/g,'').includes('=createDocumentReader(state,document'));
  const b=vm.createContext({URL,URLSearchParams,Headers,fetch});vm.runInContext(browserFoundationScript()+'\n'+source,b);const state=b.createBrowserState();state.projectId='a1b2c3d4e5f6';state.view='documents';
  const nodes=new Map(),node=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id);},doc={getElementById:node},calls=[];
  const make=(api)=>b.createDocumentReader(state,doc,{api,esc,statusLabel,appPath,history:{pushState:(...a)=>calls.push(a),replaceState:(...a)=>calls.push(a)},renderMarkdown,findTicket:id=>state.items.find(t=>t.id===id),openTicket:async(...a)=>calls.push(a),confirmLeaveDraft:()=>true,openDocumentEditor:options=>calls.push(options),setView:v=>{state.view=v;}},b.browserDocumentDecoders());

@@ -15,7 +15,7 @@ import { initProject,openProject } from '../src/index.js';
 import { serve } from '../src/server.ts';
 class Element{constructor(fields={}){Object.assign(this,{dataset:{},events:{},queries:new Map(),innerHTML:'',hidden:false,value:'',disabled:false,scrollTop:0,isConnected:true},fields);}querySelectorAll(s){return this.queries.get(s)||[];}querySelector(s){return this.querySelectorAll(s)[0]??null;}addEventListener(k,f){this.events[k]=f;}focus(){this.focused=true;}scrollIntoView(){this.scrolled=true;}matches(){return true;}insertAdjacentHTML(_,s){this.innerHTML+=s;}requestSubmit(){return this.events.submit?.({preventDefault(){}});}}
 function fixture(){
- const source=browserTicketDetailScript(),html=renderAppHtml('test');assert.ok(html.includes(source));assert.ok(html.includes('=createTicketDetail(state,boot,document'));
+ const source=browserTicketDetailScript(),html=renderAppHtml('test');assert.ok(html.includes(source));assert.ok(html.replace(/\s/g,'').includes('=createTicketDetail(state,boot,document'));
  const b=vm.createContext({URL,URLSearchParams,Headers,fetch,Element,HTMLFormElement:Element,HTMLDetailsElement:Element,FormData:class{constructor(form){return Object.entries(form.data||{});}},setTimeout,clearTimeout,requestAnimationFrame:f=>f(),CSS:{escape:x=>x}});
  vm.runInContext(browserFoundationScript()+'\n'+browserSharedUiScript()+'\n'+source,b);const state=b.createBrowserState();state.projectId='a1b2c3d4e5f6';state.view='tickets';state.project={key:'P',name:'P'};
  const nodes=new Map(),node=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id);},doc={getElementById:node,activeElement:null,body:new Element()},calls=[],ui=b.createSharedUi(state,doc,{esc,avatarColor,statusLabel,priorityLabel,appPath});

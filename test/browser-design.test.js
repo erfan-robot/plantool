@@ -13,7 +13,7 @@ import { initProject,openProject } from '../src/index.js';
 import { serve } from '../src/server.ts';
 class Element{constructor(fields={}){Object.assign(this,{dataset:{},events:{},queries:new Map(),innerHTML:''},fields);}querySelectorAll(s){return this.queries.get(s)||[];}addEventListener(k,f){this.events[k]=f;}}
 function fixture(){
- const source=browserDesignScript(),html=renderAppHtml('test');assert.ok(html.includes(source));assert.ok(html.includes('=createDesignPanels(state,document'));
+ const source=browserDesignScript(),html=renderAppHtml('test');assert.ok(html.includes(source));assert.ok(html.replace(/\s/g,'').includes('=createDesignPanels(state,document'));
  const b=vm.createContext({URL,URLSearchParams,Headers,fetch});vm.runInContext(browserFoundationScript()+'\n'+source,b);const state=b.createBrowserState();state.projectId='a1b2c3d4e5f6';state.view='design';
  const nodes=new Map(),node=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id);},doc={getElementById:node},calls=[];
  const make=api=>b.createDesignPanels(state,doc,{api,esc,statusLabel,appPath,findTicket:id=>state.items.find(t=>t.id===id),openTicket:(...a)=>calls.push(a)},b.designPanelDecoders());

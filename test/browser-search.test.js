@@ -14,7 +14,7 @@ import { initProject,openProject } from '../src/index.js';
 import { serve } from '../src/server.ts';
 class Element{constructor(fields={}){Object.assign(this,{dataset:{},attrs:{},events:{},queries:new Map(),innerHTML:'',hidden:true,value:''},fields);}querySelectorAll(s){return this.queries.get(s)||[];}addEventListener(k,f){this.events[k]=f;}setAttribute(k,v){this.attrs[k]=v;}removeAttribute(k){delete this.attrs[k];}focus(){this.focused=true;}closest(s){return this.matches?.includes(s)?this:null;}}
 function fixture(){
- const source=browserSearchScript(),html=renderAppHtml('test');assert.ok(html.includes(source));assert.ok(html.includes('=createBrowserSearch(state,document'));
+ const source=browserSearchScript(),html=renderAppHtml('test');assert.ok(html.includes(source));assert.ok(html.replace(/\s/g,'').includes('=createBrowserSearch(state,document'));
  const b=vm.createContext({URL,URLSearchParams,Headers,fetch,Element,HTMLInputElement:Element,setTimeout,clearTimeout});
  vm.runInContext(browserFoundationScript()+'\n'+browserSharedUiScript()+'\n'+source,b);const state=b.createBrowserState();state.projectId='a1b2c3d4e5f6';
  const nodes=new Map(),node=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id);},events={},doc={getElementById:node,addEventListener:(k,f)=>events[k]=f};

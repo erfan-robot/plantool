@@ -12,7 +12,7 @@ class Element {
  removeAttribute(key){delete this.attributes[key];}
 }
 test('emitted workspace transitions use strict typed controls, invalidate old requests and protect unsaved drafts',async()=>{
- const source=browserWorkspaceScript(),html=renderAppHtml('test');assert.ok(html.includes(source));assert.ok(html.includes('const {selectProject,showProjects,setView}=workspace'));
+ const source=browserWorkspaceScript(),html=renderAppHtml('test');assert.ok(html.includes(source));assert.ok(html.replace(/\s/g,'').includes('const{selectProject,showProjects,setView}=workspace'));
  const browser=vm.createContext({HTMLInputElement:Element,HTMLSelectElement:Element});vm.runInContext(browserFoundationScript()+'\n'+source,browser);
  const state=browser.createBrowserState(),boot={csrf:'token',defaultProjectId:null,statuses:[],projectName:'',folder:''};
  state.projects=[{id:'a1b2c3d4e5f6',name:'First',key:'A',root:'/one',available:true,statuses:['todo']},{id:'a1b2c3d4e5f7',name:'Second',key:'B',root:'C:\\work\\two',available:true}];

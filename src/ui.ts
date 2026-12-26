@@ -1,3 +1,4 @@
+import { startBrowserApp, browserEntryPortNames } from './browser-entry.ts';
 import { browserDesignScript } from './browser-design.ts';
 import { browserDecisionScript } from './browser-decisions.ts';
 import { browserDocumentEditorScript } from './browser-document-editor.ts';
@@ -23,8 +24,8 @@ import { browserFoundationScript, type BrowserBoot } from './browser-foundation.
 import { browserProjectsScript } from './browser-projects.ts';
 import { browserWorkspaceScript } from './browser-workspace.ts';
 
-// Typed server-rendered shell and route helpers. The browser script embedded
-// below remains legacy JavaScript until the dedicated PLAN-149 migration.
+// Typed server-rendered shell and route helpers. The browser entry and all
+// client factories are serialized from checked TypeScript.
 export type AppView = "overview" | "tickets" | "board" | "documents" | "decisions" | "blueprints" | "design" | "roadmap";
 export type AppRoute = { type: "projects" } | { type: "project"; projectId: string; view: AppView; ticketId?: string; documentId?: string; list?: true };
 export function parseAppRoute(pathname: string): AppRoute | null {
@@ -297,54 +298,8 @@ export function renderAppHtml(token: string, { defaultProjectId = null }: { defa
     ${browserRefreshScript()}
     ${browserDecisionScript()}
     ${browserDesignScript()}
-    const state=createBrowserState();
-    const byId=id=>document.getElementById(id);
-    const sharedUi=createSharedUi(state,document,{esc,statusLabel,priorityLabel,avatarColor,appPath});
-    const {flash,avatarHtml,uiIcon,typeIcon,priorityIcon,lozenge,announce,projectHref,ticketHref}=sharedUi;
-    const api=createBrowserApi(boot,()=>state.projectId);
-    const registry=createProjectRegistry(state,api);
-    const {loadProjects,findProject}=registry;
-    const {renderRoadmapMode,renderRoadmapDeps,renderRoadmapGraph,renderRoadmapStructure,renderRoadmapTimeline}=createRoadmapView(state,boot,document,{esc,statusLabel,appPath,openTicket:(id,opts)=>openTicket(id,opts)});
-    const {loadRoadmap,loadRoadmapPage,loadRoadmapDeps,loadRoadmapGraph}=createRoadmapLoader(state,document,{api,esc,renderRoadmapStructure,renderRoadmapTimeline,renderRoadmapDeps,renderRoadmapGraph},roadmapDecoders());
-    const {loadTree,treeIndex,ancestorsOf,expandTo,keyOf,statusOptions,priorityOptions,labelOptions,updateCounts,listState,restoreListState}=createTicketTree(state,boot,document,{api,esc,statusLabel,priorityLabel,renderTree:()=>renderTree(),renderSummary:()=>renderSummary(),renderBoard:()=>renderBoard()},decodeTreePage);
-    const {renderTree,showTicketList,installList}=createTicketList(state,document,{esc,statusLabel,priorityLabel,keyOf,treeIndex,ancestorsOf,ui:sharedUi,href:()=>location.href,setView:view=>setView(view),updateTicketUrl,openTicket:(id,opts)=>openTicket(id,opts),loadTree});
-    const {loadDocuments,renderDocumentList,resolveEntity,updateDocumentUrl,wireInternalLinks,docKindLabel,showDocument,openDocumentView}=createDocumentReader(state,document,{api,esc,statusLabel,appPath,history,renderMarkdown,findTicket:id=>treeIndex().byId.get(id),openTicket:(id,opts)=>openTicket(id,opts),confirmLeaveDraft:()=>confirmLeaveDraft(),openDocumentEditor:options=>openDocumentEditor(options),setView:view=>setView(view)},browserDocumentDecoders());
-    const {openDocumentEditor,confirmLeaveDraft,installDocumentEditor}=createDocumentEditor(state,boot,document,{api,esc,statusLabel,renderMarkdown,loadDocuments,renderDocumentList,showDocument,updateDocumentUrl,resolveEntity,docKindLabel},browserDocumentDecoders());
-    const {runSearch,loadSemanticStatus,enableSemantic,installSearch}=createBrowserSearch(state,document,{api,esc,ui:sharedUi,openTicket:(id,opts)=>openTicket(id,opts),loadDocuments,showDocument,setView:view=>setView(view),updateTicketUrl,loadSimilar:(id,seq)=>loadSimilar(id,seq),confirmLeaveDraft},browserSearchDecoders());
-    const {loadContextPacket,loadTicketPlan,loadDesign}=createDesignPanels(state,document,{api,esc,statusLabel,appPath,findTicket:id=>treeIndex().byId.get(id),openTicket:(id,opts)=>openTicket(id,opts)},designPanelDecoders());
-    const panelDecoders=ticketPanelDecoders();
-    const panels=createTicketPanels(state,document,{api,esc,statusLabel,appPath,ui:sharedUi,openTicket:(id,opts)=>openTicket(id,opts),loadTicketPlan,enableSemantic},panelDecoders,browserSearchDecoders());
-    const {loadSimilar,loadTicketRelations}=panels;
-    const {loadTicketFields,collectEditFields}=createTicketFields(state,document,{api,esc,flash,openTicket:id=>openTicket(id),editingTicket:()=>editingTicket(),decodeVersion:ticketDetailDecoders().version},browserFieldDecoders());
-    const {loadChecklist}=createChecklistPanel(state,document,{api,esc,appPath,openTicket:(id,opts)=>openTicket(id,opts),loadTree,editingTicket:()=>editingTicket()},checklistPanelDecoders());
-    const {openTicket,editingTicket}=createTicketDetail(state,boot,document,{api,esc,statusLabel,priorityLabel,relTime,appPath,ui:sharedUi,history,listState,updateTicketUrl,setView:view=>setView(view),restoreListState,renderTree,expandTo,ancestorsOf,keyOf,panels,panelDecoders,collectEditFields,loadTree,loadTicketFields,loadTicketPlan,loadChecklist,loadContextPacket,showTicketList,openCreateDialog:ticket=>openCreateDialog(ticket)},ticketDetailDecoders(),saveTicketEdit);
-    const {openCreateDialog,closeCreateDialog,installCreate}=createTicketDialog(state,document,{api,storage:sessionStorage,uuid:()=>crypto.randomUUID(),loadTree,openTicket,ref:ticketDetailDecoders().ref},browserCreateDecoders());
-    const {pollVersion,manualRefresh}=createBrowserRefresh(state,document,{api,loadTree,loadDocuments,showDocument,editingTicket,hasTicket:id=>treeIndex().byId.has(id),openTicket,runSearch,loadRoadmap,loadDesign,loadSemanticStatus},decodeProjectVersion);
-    const {renderSummary,renderBoard,installBoard}=createTicketViews(state,boot,document,{api,esc,statusLabel,priorityLabel,typeIcon,priorityIcon,lozenge,avatarHtml,appPath,ticketHref,keyOf,findTicket:id=>treeIndex().byId.get(id),ancestorsOf,flash,loadTree,openTicket},decodeNextTickets);
-    const {loadBlueprints}=createBlueprintEditor(state,document,{api,esc},blueprintPanelDecoders());
-    const {loadDecisions,install:installDecisions}=createDecisionPanel(state,document,{api,esc},decisionPanelDecoders());
-    const workspace=createWorkspace(state,boot,document,{avatarColor,history,confirmLeaveDraft,loadProjects,renderProjects:()=>renderProjects(),loadSemanticStatus,loadTree,pollVersion,renderRoadmapMode,loadRoadmap,loadDecisions,loadBlueprints,loadDocuments,loadDesign,renderBoard,renderSummary});
-    const {selectProject,showProjects,setView}=workspace;
-    const projectView=createProjectView(state,document,{registry,esc,avatarColor,relTime,appPath,renderProjectTable,selectProject,setView,updateTicketUrl});
-    const renderProjects=projectView.renderProjects;
-    async function routeFromUrl({restore=null}={}){return navigateFromLocation(state,location.href,{parseAppRoute,loadProjects,showProjects,findProject,selectProject,setRoadmapControls:(root,finished,graphRoot)=>{byId('roadmap-deps-root').value=root;byId('roadmap-deps-finished').checked=finished;byId('roadmap-graph-root').value=graphRoot;},openDocumentView,openTicket,setMobileDetail:value=>{byId('app-shell').dataset.mobileDetail=String(value);},setView,restoreListState,renderTree},restore);}
-    // ---------- summary ----------
-    // ---------- board ----------
-    function updateTicketUrl(id,commentId,mode,extra={}){updateBrowserHistory(state,id,commentId,mode,extra,appPath,listState,history);}
-    document.querySelectorAll('button[data-view],a[data-view]').forEach(button=>button.addEventListener('click',()=>{const view=button.dataset.view;if(state.view==='documents'&&view!=='documents'&&!confirmLeaveDraft())return;if(view==='tickets'){showTicketList({forceList:true});}else{state.activeId=null;state.detailRequest++;byId('app-shell').dataset.mobileDetail='false';setView(view);updateTicketUrl(null,null,'push',{view});renderTree();}}));
-    byId('refresh-project').addEventListener('click',manualRefresh);
-    setInterval(pollVersion,5000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pollVersion();});
-    installDecisions();
-    installList();
-    installCreate();
-    installSearch();
-    installDocumentEditor(window);
-    installBoard();
-    installRoadmapControls(state,document,{href:()=>location.href,history,renderRoadmapMode,loadRoadmap,loadRoadmapPage,loadRoadmapDeps,loadRoadmapGraph});
-    projectView.install();
-    byId('brand-link').addEventListener('click',event=>{event.preventDefault();showProjects({push:true});});byId('nav-projects').addEventListener('click',()=>showProjects({push:true}));
-    window.addEventListener('popstate',event=>{if(state.docDraft&&!confirmLeaveDraft()){updateDocumentUrl(state.currentDocumentId,'replace');return;}routeFromUrl({restore:event.state?.listState});});
-    await routeFromUrl();
+    ${startBrowserApp.toString()}
+    return await startBrowserApp(boot,{${browserEntryPortNames()}});
     })();
   </script>
 </body>
