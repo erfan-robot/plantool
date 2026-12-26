@@ -5,7 +5,7 @@
   "title": "Type versioned type and contract record APIs",
   "kind": "task",
   "description": "Strict TypeRecord and Contract version/history, set inputs/options, impact and dry-run results. Preserve version increment/history bytes and legacy fields. Serialize same-checkout versioned writes and optimistic revisions; no duplicate named types or component contracts.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,31 @@
   "acceptance": [
     {
       "text": "Strict public contracts compile",
-      "met": false
+      "met": true
     },
     {
       "text": "Existing versioning/impact/dry-run and concurrent write tests pass",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T03:12:37.857Z",
-  "updatedAt": "2026-12-26T03:12:37.857Z"
+  "updatedAt": "2026-12-26T03:23:21.611Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Strict schema-record-api.ts typed Type/Contract APIs, version/history/dryRun/impact, canonical read/shape validation with legacy version default, preserve history/extensions and serialize same-checkout type/contract writes with revision checks. Duplicate identities rejected and malformed history reported. Local coordination only.",
+    "verifiedBy": "deno task check: 183 core + 2 Pages tests passed, one opt-in ignored; parallel type/contract writers, successive history, legacy version, dry-run, malformed history preservation and duplicate detection, existing design impacts",
+    "changedFiles": [
+      "src/schema-record-api.ts",
+      "src/planning-types.ts",
+      "src/design.js",
+      "src/index.d.ts",
+      "src/project-validation.ts",
+      "deno.json",
+      "deno-tests/schema-record-api-check.ts",
+      "test/design.test.js"
+    ]
+  },
+  "completedAt": "2026-12-26T03:23:21.611Z"
 }

@@ -1,6 +1,10 @@
 // Canonical planning and roadmap contracts. No filesystem, runtime, or third-party imports.
 import type { TicketChecklist, TicketOrigin } from "./checklist-model.ts";
-import type { DecisionMetadata, OptionMetadata, TicketSize } from "./decision-model.ts";
+import type {
+  DecisionMetadata,
+  OptionMetadata,
+  TicketSize,
+} from "./decision-model.ts";
 export const DEFAULT_STATUSES = Object.freeze(
   ["todo", "in_planning", "in_progress", "done", "cancelled"] as const,
 );
@@ -76,12 +80,25 @@ export interface Component {
   createdAt: string;
   updatedAt: string;
 }
+export interface TypeHistoryEntry {
+  version: number;
+  schema: Schema;
+  updatedAt: string;
+}
+export interface ContractHistoryEntry {
+  version: number;
+  input: Schema;
+  output: Schema;
+  updatedAt: string;
+}
 export interface TypeRecord {
   schemaVersion: 1;
   id: string;
   name: string;
   description: string;
   schema: Schema;
+  version?: number | null; // Legacy types may omit version/history.
+  history?: TypeHistoryEntry[] | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -93,6 +110,7 @@ export interface Contract {
   description: string;
   input: Schema;
   output: Schema;
+  history?: ContractHistoryEntry[] | null;
   createdAt: string;
   updatedAt: string;
 }

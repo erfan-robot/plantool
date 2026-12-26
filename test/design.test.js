@@ -355,3 +355,45 @@ test('typed component API rejects managed or malformed patches, retains extensio
   assert.ok((await p.validate()).errors.some(x=>x.includes('Invalid persisted component')));
   assert.equal(await fs.readFile(file,'utf8'),JSON.stringify(corrupted,null,2)+'\n');
 });
+
+test('versioned schema APIs serialize same-type and same-contract changes between project handles',async t=>{
+  const p=await project(t),p2=await openProject({cwd:p.root});
+  const c=await p.components.create({kind:'function',name:'Read'});
+  const results=await Promise.all([p.types.set('User',{id:'string'}),p2.types.set('User',{id:'integer'})]);
+  assert.deepEqual(results.map(x=>x.version).sort(),[1,2]);
+  const all=await p.types.list();assert.equal(all.filter(x=>x.name==='User').length,1);
+  const stored=await p.types.get('User');assert.equal(stored.version,2);assert.equal(stored.history.length,1);assert.equal(stored.history[0].version,1);assert.notDeepEqual(stored.history[0].schema,stored.schema);
+  const contracts=await Promise.all([p.contracts.set('Read',{input:{id:'string'}}),p2.contracts.set(c.id,{output:'User'})]);
+  assert.deepEqual(contracts.map(x=>x.version).sort(),[1,2]);
+  assert.equal((await p.contracts.list()).length,1);
+  const k=await p.contracts.get(c.id);assert.equal(k.version,2);assert.equal(k.history.length,1);assert.deepEqual(k.input,normalizeSchema({id:'string'}));assert.deepEqual(k.output,normalizeSchema('User'));
+  const preview=await p.contracts.set(c.id,{output:'string',dryRun:true});
+  assert.equal(preview.version,3);assert.equal((await p.contracts.get(c.id)).version,2);
+});
+test('schema record validation preserves legacy version defaults, rejects corrupt history and refuses duplicate names',async t=>{
+  const p=await project(t);
+  const {uuidv7}=await import('../src/index.js');
+  const c=await p.components.create({kind:'function',name:'Read'});
+  const original=await p.types.set('Legacy','string');
+  const {version,history,impact,...raw}=original;
+  const typeFile=path.join(p.dir,'types',raw.id.slice(0,2),raw.id+'.json');
+  await fs.writeFile(typeFile,JSON.stringify({...raw,legacy:{flag:true}},null,2)+'\n');
+  const next=await p.types.set('Legacy','integer');
+  assert.equal(next.version,2);assert.deepEqual(next.history,[{version:1,schema:raw.schema,updatedAt:raw.updatedAt}]);assert.deepEqual(next.legacy,{flag:true});
+  const before=await fs.readFile(typeFile,'utf8');
+  for(const options of [null,[],{dryRun:'false'},{description:42},{version:9}])await assert.rejects(()=>p.types.set('Legacy','string',options),{code:'VALIDATION'});
+  assert.equal(await fs.readFile(typeFile,'utf8'),before);
+  await assert.rejects(()=>p.contracts.set(c.id,{dryRun:'false'}),{code:'VALIDATION'});
+  const contract=await p.contracts.set(c.id,{output:'Legacy'});const {impact:ignored,...persisted}=contract;
+  const contractFile=path.join(p.dir,'contracts',contract.id.slice(0,2),contract.id+'.json');
+  const corrupt=JSON.stringify({...persisted,history:[{version:1,input:{type:'string'},output:'bad',updatedAt:contract.updatedAt}]},null,2)+'\n';
+  await fs.writeFile(contractFile,corrupt);
+  await assert.rejects(()=>p.contracts.set(c.id,{output:'string'}),{code:'VALIDATION'});
+  assert.equal(await fs.readFile(contractFile,'utf8'),corrupt);
+  assert.ok((await p.validate()).errors.some(x=>x.includes('Invalid design record history')));
+  await fs.writeFile(contractFile,JSON.stringify(persisted,null,2)+'\n');
+  const dupId=uuidv7();const duplicate=path.join(p.dir,'types',dupId.slice(0,2),dupId+'.json');
+  await fs.mkdir(path.dirname(duplicate),{recursive:true});await fs.writeFile(duplicate,JSON.stringify({...JSON.parse(before),id:dupId},null,2)+'\n');
+  await assert.rejects(()=>p.types.set('Legacy','string'),{code:'CONFLICT'});
+  assert.equal(await fs.readFile(typeFile,'utf8'),before);
+});
