@@ -85,3 +85,28 @@ test('ticket keys: sequential numbers, KEY-n references, duplicates and migratio
   const legacy=path.join(p.dir,'tickets',a.id.slice(0,2),a.id+'.json');const rec=JSON.parse(await fs.readFile(legacy,'utf8'));delete rec.number;await fs.writeFile(legacy,JSON.stringify(rec,null,2)+'\n');
   const init=await p.keys.init({key:'shop'});assert.equal(init.key,'SHOP');assert.equal(init.assigned,1);assert.equal(p.key,'SHOP');assert.ok((await p.tickets.get(a.id)).number>10);
   await assert.rejects(()=>p.keys.init({key:'1x'}),{code:'VALIDATION'});});
+
+test('keyword search discriminates record kinds, ranks multiword fallback and validates options', async t=>{
+  const p=await project(t), a=await p.tickets.create({title:'Parser token',description:'Consumes café input'}), b=await p.tickets.create({title:'Parser only',description:'token data'});
+  const cm=await p.comments.add(a.id,{body:'Parser token note'}), goal=await p.documents.create('goals',{title:'Parser token goal',body:'goal body'});
+  const hits=await p.search('parser token');
+  assert.equal(hits.find(x=>x.id===a.id).rank,0);
+  assert.equal(hits.find(x=>x.id===b.id).rank,5);
+  assert.equal(hits.find(x=>x.id===cm.id).ticketId,a.id);
+  assert.equal(hits.find(x=>x.id===goal.id).kind,'goals');
+  assert.ok(hits.every(x=>x.path.startsWith('.plan/') && !x.path.includes('\\')));
+  for(const options of [null,[],{types:'ticket'},{types:['bogus']}]) await assert.rejects(()=>p.search('parser',options),{code:'VALIDATION'});
+  for(const options of [{snapshot:123},{offset:-1},{limit:101}]) await assert.rejects(()=>p.searchPage('parser',options),{code:'VALIDATION'});
+});
+
+test('keyword search retains stable tie ordering and skips unselected document readers',async t=>{
+  const {searchProjectFrom}=await import('../src/keyword-search.ts');
+  const p=await project(t), a=await p.tickets.create({title:'Same title'}), b=await p.tickets.create({title:'Same title'});
+  const hits=await searchProjectFrom({
+    tickets:async()=>[b,a],comments:async()=>{throw Error('not selected')},
+    documents:async()=>{throw Error('not selected')}, ticketKey:x=>p.ticketKey(x),
+    recordPath:(_,id)=>id,
+  },'same title',{types:['ticket']});
+  assert.deepEqual(hits.map(x=>x.id),[a.id,b.id].sort());
+  assert.equal(hits[0].rank,0);
+});

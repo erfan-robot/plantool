@@ -1,3 +1,5 @@
+import { searchProjectFrom, searchPageFrom } from "./keyword-search.ts";
+export { SEARCH_TYPES } from "./keyword-search.ts";
 import { buildTreeFrom, roadmapStructureFrom } from "./roadmap-structure.ts";
 import { timelineFrom, backfillCompletionFrom } from "./roadmap-timeline.ts";
 import fs from 'node:fs/promises';
@@ -115,39 +117,18 @@ function backfillCompletion(p,options) {
 export function validateProject(p) {
   return validateProjectRecords(p, validateTicketInput);
 }
-const DOC_TYPE = { goals: 'goal', plans: 'plan', decisions: 'decision' };
-export const SEARCH_TYPES = Object.freeze(['ticket', 'comment', 'goal', 'plan', 'decision']);
-/**
- * Ranked keyword search over canonical data. Rank: exact title > title starts with > title contains >
- * body contains, then normalised title, type and id as stable tie-breaks.
- */
-export async function searchProject(p, query, { types } = {}) {
-  const q=String(query??'').trim().toLocaleLowerCase(); if(!q) throw new ValidationError('Search query is required');
-  const wanted=types?.length?new Set(types):null; if(wanted)for(const x of wanted)if(!SEARCH_TYPES.includes(x))throw new ValidationError(`Unknown search type: ${x}`);
-  const hits=[], rel=(folder,id,ext)=>path.relative(p.root,idPath(path.join(p.dir,folder),id,ext)).split(path.sep).join('/');
-  const words=[...new Set(q.split(/\s+/).filter(w=>w.length>=2))];
-  // phrase matches rank first; then all words in the title; then all words anywhere
-  const rank=(title,body)=>{const t=String(title??'').toLocaleLowerCase(),b=String(body??'').toLocaleLowerCase();if(t===q)return 0;if(t.startsWith(q))return 1;if(t.includes(q))return 2;if(b.includes(q))return 3;if(words.length>1){if(words.every(w=>t.includes(w)))return 4;if(words.every(w=>t.includes(w)||b.includes(w)))return 5;}return -1;};
-  const snippet=(text)=>{const s=String(text??''),at=s.toLocaleLowerCase().indexOf(q);if(at<0)return s.slice(0,160);let from=Math.max(0,at-70);if(from>0){const sp=s.indexOf(' ',from);if(sp>=0&&sp<at)from=sp+1;}return (from>0?'… ':'')+s.slice(from,at+q.length+90);};
-  const tickets=await listJson(p,'tickets'),titles=new Map(tickets.map(x=>[x.id,x.title]));
-  const keyQuery=/^[a-z][a-z0-9]{1,9}-\d+$/.test(q)?q:null;
-  const idQuery=/^[0-9a-f-]{8,36}$/.test(q)?q:null;
-  if(!wanted||wanted.has('ticket'))for(const t of tickets){const k=ticketKey(p,t),id=t.id.toLocaleLowerCase();const r=keyQuery&&k&&k.toLocaleLowerCase()===keyQuery?-0.5:idQuery&&id.startsWith(idQuery)?-0.25:rank(t.title,t.description);if(r!==-1)hits.push({id:t.id,type:'ticket',key:ticketKey(p,t),title:t.title,rank:r,updatedAt:t.updatedAt,path:rel('tickets',t.id),snippet:r<3?String(t.description??'').slice(0,160):snippet(t.description)});}
-  if(!wanted||wanted.has('comment'))for(const c of await listJson(p,'comments')){const r=rank('',c.body);if(r>=0)hits.push({id:c.id,type:'comment',ticketId:c.ticketId,title:`Comment on ${titles.get(c.ticketId)??c.ticketId}`,rank:r,updatedAt:c.createdAt,path:rel('comments',c.id),snippet:snippet(c.body)});}
-  for(const kind of kinds){const type=DOC_TYPE[kind];if(wanted&&!wanted.has(type))continue;for(const d of await p.documents.list(kind)){const r=rank(d.title,d.body);if(r>=0)hits.push({id:d.id,type,kind,title:d.title,rank:r,updatedAt:d.updatedAt,path:rel(kind,d.id,'.md'),snippet:r<3?String(d.body??'').slice(0,160):snippet(d.body)});}}
-  const norm=x=>String(x.title).toLocaleLowerCase();
-  return hits.sort((a,b)=>a.rank-b.rank||norm(a).localeCompare(norm(b))||a.type.localeCompare(b.type)||a.id.localeCompare(b.id));
+// Canonical keyword search shares one narrow reader with the CLI and HTTP.
+function keywordSearchHost(p) {
+  return {
+    tickets: () => listJson(p,'tickets'),
+    comments: () => listJson(p,'comments'),
+    documents: kind => p.documents.list(kind),
+    ticketKey: ticket => ticketKey(p,ticket),
+    recordPath: (folder,id,ext) => path.relative(p.root,idPath(path.join(p.dir,folder),id,ext)).split(path.sep).join('/'),
+  };
 }
-/** One page of search results plus a snapshot token; passing a stale snapshot fails with STALE_SEARCH. */
-export async function searchPage(p, query, { offset = 0, limit = 20, types, snapshot } = {}) {
-  if(!Number.isInteger(offset)||offset<0)throw new ValidationError('offset must be a non-negative integer');
-  if(!Number.isInteger(limit)||limit<1||limit>100)throw new ValidationError('limit must be an integer between 1 and 100');
-  const all=await searchProject(p,query,{types});
-  const current=hash(all.map(x=>`${x.type}:${x.id}:${x.updatedAt}`).join('\n')).slice(0,16);
-  if(snapshot&&snapshot!==current)throw new PlanError('Search results changed since the first page; restart from the first page',`STALE_SEARCH`,{snapshot:current});
-  const items=all.slice(offset,offset+limit);
-  return {query:String(query).trim(),items,total:all.length,offset,limit,nextOffset:offset+items.length<all.length?offset+items.length:null,snapshot:current};
-}
+export function searchProject(p,query,options) { return searchProjectFrom(keywordSearchHost(p),query,options); }
+export function searchPage(p,query,options) { return searchPageFrom(keywordSearchHost(p),query,options); }
 export async function contextFor(p,id,{budget=24000}={}) {
   id=await ticketRef(p,id);if(!Number.isFinite(Number(budget))||Number(budget)<512)throw new ValidationError('Context budget must be at least 512 bytes');const max=Number(budget);const ticket=await p.tickets.get(id),all=await listJson(p,'tickets'),map=new Map(all.map(x=>[x.id,x])),ancestors=[];let cur=ticket.parentId;
   while(cur){const a=map.get(cur);if(!a)break;ancestors.unshift(a);cur=a.parentId;}
