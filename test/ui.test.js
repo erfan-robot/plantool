@@ -107,3 +107,17 @@ test('manual and disk-change refresh await the visible roadmap and retain page p
     assert.equal(calls.length,0,'unrelated unchanged data does not reload the roadmap');
   }
 });
+
+test('typed server shell preserves JS compatibility and serializes standalone browser route helpers', async()=>{
+  const typed=await import('../src/ui.ts');assert.equal(typed.renderAppHtml,renderAppHtml);assert.equal(typed.parseAppRoute,parseAppRoute);assert.equal(typed.appPath,appPath);
+  const project='a1b2c3d4e5f6';
+  assert.deepEqual(parseAppRoute('/'+project+'/constructor'),{type:'project',projectId:project,view:'tickets',ticketId:'constructor'});
+  assert.equal(appPath(project,'constructor'),'/'+project);
+  const html=renderAppHtml('</script><script>',{defaultProjectId:project});
+  assert.ok(html.includes('\\u003c/script>\\u003cscript>'));
+  const browser=vm.createContext({});vm.runInContext(parseAppRoute.toString()+'\n'+appPath.toString(),browser);
+  for(const path of ['/', '/'+project, '/'+project+'/constructor','/'+project+'/list/ticket','/'+project+'/documents/doc','/'+project+'/%ZZ']){
+    assert.deepEqual(JSON.parse(JSON.stringify(browser.parseAppRoute(path))),parseAppRoute(path));
+  }
+  assert.equal(browser.appPath(project,'ticket','a/b'),appPath(project,'ticket','a/b'));
+});

@@ -5,7 +5,7 @@
   "title": "Type local HTTP server, routes and request security",
   "kind": "task",
   "description": "Type local HTTP transport/routes and request decoding without changing loopback/Host/Origin/CSRF rules, JSON contract or paths. Split security/route groups as needed.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -24,5 +24,11 @@
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T03:38:38.264Z",
-  "updatedAt": "2026-12-26T14:09:06.761Z"
+  "updatedAt": "2026-12-26T17:23:39.344Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "All child tickets 172–179 complete: strict canonical local HTTP server, transport security, scoped lifecycle and all HTTP routes. Browser script separately pending PLAN-149.",
+    "verifiedBy": "Full Deno check 240 tests, native validate and design check; real HTTP/UI/CLI regression."
+  },
+  "completedAt": "2026-12-26T17:23:39.344Z"
 }

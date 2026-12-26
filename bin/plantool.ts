@@ -29,8 +29,7 @@ import { recordsCommand } from "../src/cli-records.ts";
 import { designCommand } from "../src/cli-design.ts";
 import { decisionsCommand } from "../src/cli-decisions.ts";
 import { methodsCommand } from "../src/cli-methods.ts";
-// @deno-types="../src/server-legacy.d.ts"
-import { serve } from "../src/server.js";
+import { serve } from "../src/server.ts";
 import { guide, GUIDE_TOPICS } from "../src/guide.ts";
 
 const usage = `plantool — Git-native planning and issue tracking

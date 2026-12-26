@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b360-36e8-7d38-b939-bf011ff10a91",
+  "number": 180,
+  "title": "Establish strict browser TypeScript build and extract bootstrap/navigation",
+  "kind": "task",
+  "description": "Preserve the local UI server shell and establish a reproducible offline Deno browser TypeScript build or typed standalone-function serialization. Extract actual browser bootstrap/navigation and API transport into checked source, verify emitted JS executes in the existing UI, retain remaining legacy script only as an explicit temporary boundary. Avoid npm/Node, duplicate sources and runtime network installs; split remaining browser workflow groups.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d84a-7486-b467-f5f77ed2f834",
+  "why": "The server shell is typed but embedded browser script is still legacy JavaScript. Migrate executable code, not just the template string.",
+  "acceptance": [
+    {
+      "text": "Actual browser bootstrap/navigation/transport strictly checked and emitted by Deno without external dependencies",
+      "met": false
+    },
+    {
+      "text": "Existing browser route, API, CSRF, rendering and compatibility regressions preserved",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T17:22:36.904Z",
+  "updatedAt": "2026-12-26T17:22:36.904Z"
+}

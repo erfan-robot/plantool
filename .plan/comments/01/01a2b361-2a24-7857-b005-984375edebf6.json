@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b361-2a24-7857-b005-984375edebf6",
+  "ticketId": "01a2b354-a7d1-7901-8030-6d045cc7fcc4",
+  "body": "Canonical strict src/server.ts consumes every typed transport, registry and route dispatcher; remaining design/plan read projections typed, key/UUID diagnostics parity corrected. src/ui.ts shell/route helpers typed; actual inline browser script remains explicitly pending PLAN-149/180. JS server/UI entry points pure reexports, temporary server declaration removed.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T17:23:39.172Z"
+}
