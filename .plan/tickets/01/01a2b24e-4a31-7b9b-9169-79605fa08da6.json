@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b24e-4a31-7b9b-9169-79605fa08da6",
+  "number": 167,
+  "title": "Type CLI document, comment and relationship commands",
+  "kind": "task",
+  "description": "Move goal/plan/decision documents, comments and relation commands into strict TypeScript using canonical record APIs, validate mutation arguments and preserve text/JSON output. Resolve human-readable ticket keys for relation removal.",
+  "status": "in_progress",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d620-7e8e-be37-9a31057887b9",
+  "why": "The remaining basic CLI data operations need typed boundaries and stable relationship behavior.",
+  "acceptance": [
+    {
+      "text": "Strict document/comment/relation dispatch through the actual CLI",
+      "met": false
+    },
+    {
+      "text": "CRUD and relationship key/UUID regressions pass",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T12:23:24.977Z",
+  "updatedAt": "2026-12-26T12:23:25.142Z",
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2026-12-26T12:23:25.071Z",
+    "expiresAt": "2026-12-26T13:23:25.071Z"
+  }
+}

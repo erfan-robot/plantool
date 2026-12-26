@@ -5,7 +5,7 @@
   "title": "Type CLI search, context, file lookup and validation commands",
   "kind": "task",
   "description": "Move keyword and optional semantic search/index/similar, context, fields, file lookup and validation/check commands into strict TypeScript using canonical project APIs and shared option/output adapters. Preserve exit statuses, case and path handling, explicit offline fallback and pagination.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,20 +14,28 @@
   "acceptance": [
     {
       "text": "Strict typed read/diagnostic dispatch with semantic fallback preserved",
-      "met": false
+      "met": true
     },
     {
       "text": "Real CLI keyword, context, path and validation regression tests pass",
-      "met": false
+      "met": true
     }
   ],
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T12:21:38.346Z",
-  "updatedAt": "2026-12-26T12:21:38.504Z",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2026-12-26T12:21:38.435Z",
-    "expiresAt": "2026-12-26T13:21:38.435Z"
-  }
+  "updatedAt": "2026-12-26T12:23:24.797Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Moved CLI search, semantic index and similar, context, fields, file lookup and validation/check commands into strict TypeScript using canonical project APIs and shared option helpers. Offline hybrid fallback and JSON/exit contracts preserved; default index --format json now correctly parses the option.",
+    "verifiedBy": "40 focused CLI/core/semantic/server regressions including actual CLI offline fallback and malformed records; strict compile checks; final full CI to follow on cohesive batch.",
+    "changedFiles": [
+      "bin/plantool.js",
+      "src/cli-read.ts",
+      "deno-tests/cli-read-check.ts",
+      "test/cli-read.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T12:23:24.797Z"
 }
