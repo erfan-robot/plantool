@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b165-3889-7f15-8b5d-20edce7e1037",
+  "ticketId": "01a2b163-1ad9-7c80-8285-24f74faa57b9",
+  "body": "Canonical typed machine-local project registry; stable path IDs, legacy missing name fallback, validated envelope and identities, retained extensions, atomic writes and non-stealing lock. Prune rechecks latest data under lock; ambiguous keys require id/path. Project files unchanged. PLAN-146 split into 154–156.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T08:08:50.569Z"
+}
