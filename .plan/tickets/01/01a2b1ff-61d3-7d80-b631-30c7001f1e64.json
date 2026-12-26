@@ -5,7 +5,7 @@
   "title": "Type CLI metadata, relationships and Git change arguments",
   "kind": "task",
   "description": "Extract command-facing metadata flags, custom properties, link resolution and Git changed-file adapter from bin/plantool.js. Validate scalar versus repeated options at typed boundaries and reuse canonical project types; preserve valid flags and output.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,29 @@
   "acceptance": [
     {
       "text": "Strict metadata and relationship adapters without blanket casts",
-      "met": false
+      "met": true
     },
     {
       "text": "Actual CLI metadata, links and changed-file regressions pass",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T10:57:13.683Z",
-  "updatedAt": "2026-12-26T10:57:13.683Z"
+  "updatedAt": "2026-12-26T11:08:54.419Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Extracted CLI metadata, custom properties, typed relationship direction/resolution and Git evidence adapters using canonical project contracts. Rejects malformed custom booleans and numeric values before mutation, preserves unrelated properties, handles duplicate relations, and keeps real filenames intact via NUL-delimited Git output and verified commit references.",
+    "verifiedBy": "deno task check: 213 core + 2 Pages passed, one opt-in ignored; 3 new focused metadata/real CLI/Git tests, compile checks and existing relationship tests.",
+    "changedFiles": [
+      "bin/plantool.js",
+      "src/cli-metadata.ts",
+      "src/git-changed-files.ts",
+      "deno-tests/cli-metadata-check.ts",
+      "test/cli-metadata.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T11:08:54.419Z"
 }

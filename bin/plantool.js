@@ -9,39 +9,9 @@ const qname=async(p,id)=>qualifiedNames(await p.components.list()).get(id);
 const qualifiedMap=async p=>qualifiedNames(await p.components.list());
 function impactText(head,impact,dryRun,names){console.log(`${dryRun?'[dry run] ':''}${head}`);for(const c of impact.changes)console.log(`  ${c.breaking?'✗ breaking':'· compatible'}  ${c.componentId?names.get(c.componentId)+' ':''}${c.side}.${c.path||'(root)'} ${c.change}${c.from?` (${c.from} → ${c.to})`:''}`);if(impact.affectedConsumers.length){console.log('  Affected open consumer tickets:');for(const a of impact.affectedConsumers)console.log(`    ${a.ticketId}  ${a.title}\n      ${a.reasons.join('; ')}`);}}
 import { parse, json, labels, items, one } from '../src/cli-arguments.ts';
-// --blocked-by, --blocks and --relates on ticket create/update. Every listed ticket is resolved before anything is written.
-const linkSpecs=opts=>[
-  ...(labels(opts.blocked_by)??[]).map(key=>({key,flag:'--blocked-by',type:'blocks',thisIsTarget:true})),
-  ...(labels(opts.blocks)??[]).map(key=>({key,flag:'--blocks',type:'blocks',thisIsTarget:false})),
-  ...(labels(opts.relates)??[]).map(key=>({key,flag:'--relates',type:'relates_to',thisIsTarget:false})),
-];
-const resolveLinks=async(project,opts)=>{
-  const links=[];
-  for(const s of linkSpecs(opts)) links.push({...s,id:await project.resolveTicket(s.key)});
-  const blockedBy=new Set(links.filter(s=>s.flag==='--blocked-by').map(s=>s.id));
-  const both=links.find(s=>s.flag==='--blocks'&&blockedBy.has(s.id));
-  if(both) throw new PlanError(`${both.key} is listed in both --blocked-by and --blocks`,'VALIDATION');
-  return links;
-};
-const applyLinks=async(project,ticketId,links,format)=>{
-  if(!links.length) return;
-  const named=[];
-  for(const s of links){
-    const [source,target]=s.thisIsTarget?[s.id,ticketId]:[ticketId,s.id];
-    try{ await project.relations.add(source,target,s.type); named.push(`${s.flag} ${s.key}`); }
-    catch(e){ if(e.code!=='DUPLICATE_RELATION') throw e; named.push(`${s.flag} ${s.key} (already linked)`); }
-  }
-  if(format!=='json') console.error(`Linked: ${named.join(', ')}`);
-};
-/** Standard metadata flags shared by ticket create/update. */
-function fieldFlags(opts){const f={};if(opts.why!==undefined)f.why=one(opts.why);if(opts.accept!==undefined)f.acceptance=items(opts.accept).map(text=>({text,met:false}));if(opts.todo!==undefined)f.todos=items(opts.todo).map(text=>({text,met:false}));if(opts.files!==undefined&&opts.files!==true)f.files=labels(opts.files);if(opts.size!==undefined)f.size=one(opts.size);if(opts.assume!==undefined)f.assumptions=items(opts.assume);if(opts.refs!==undefined)f.refs=labels(opts.refs);if(opts.risks!==undefined)f.risks=items(opts.risks);if(opts.evaluation)f.evaluation=true;if(opts['no-evaluation'])f.evaluation=false;
-  if(opts.steps!==undefined||opts.expected!==undefined||opts.actual!==undefined||opts.environment!==undefined)f.repro={...(opts.steps!==undefined?{steps:items(opts.steps)}:{}),...(opts.expected!==undefined?{expected:one(opts.expected)}:{}),...(opts.actual!==undefined?{actual:one(opts.actual)}:{}),...(opts.environment!==undefined?{environment:one(opts.environment)}:{})};
-  return f;}
-/** --set name=value for custom fields from .plan/config.json (stored under properties). */
-function customFlags(project,kind,opts,current={}){const sets=[].concat(opts.set??[]);if(!sets.length)return undefined;const defs=new Map(project.fields(kind).filter(d=>d.custom).map(d=>[d.name,d]));const props={...current};for(const s of sets){const i=String(s).indexOf('=');if(i<1)throw new Error('Use --set name=value');const name=s.slice(0,i),raw=s.slice(i+1),d=defs.get(name);if(!d)throw new Error(`Unknown custom field "${name}" for ${kind}; see plantool fields ${kind}`);props[name]=raw===''?undefined:d.type==='number'?Number(raw):d.type==='bool'?raw==='true':d.type==='list'?items(raw):raw;}return props;}
-const gitFiles=(cwd,commit)=>{try{const run=a=>execFileSync('git',a,{cwd,encoding:'utf8',stdio:['ignore','pipe','ignore']});if(commit)return run(['show','--name-only','--format=',commit]).split('\n').filter(Boolean);return [...new Set(run(['status','--porcelain']).split('\n').filter(Boolean).map(l=>l.slice(3).split(' -> ').at(-1)))];}catch{return [];}};
+import { fieldFlags, customFlags, resolveLinks, applyLinks } from '../src/cli-metadata.ts';
+import { gitFiles } from '../src/git-changed-files.ts';
 import { serve } from '../src/server.js';
-import { execFileSync } from 'node:child_process';
 import { guide, GUIDE_TOPICS } from '../src/guide.ts';
 
 const usage = `plantool — Git-native planning and issue tracking
