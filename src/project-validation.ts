@@ -16,6 +16,7 @@ import {
   decodeRelationship,
   type RelationshipRecord,
 } from "./comment-relation-api.ts";
+import { decodeContract, decodeType } from "./schema-record-api.ts";
 import { decodeComponent } from "./component-api.ts";
 import { fieldWarnings } from "./fields.ts";
 import type { ticketInputValidator } from "./ticket-model.ts";
@@ -190,6 +191,7 @@ export async function validateProjectRecords(
   }
   const contractFor = new Set<string>();
   for (const k of contracts) {
+    check(`Contract ${k.id}`, () => decodeContract(k));
     if (typeof k.componentId !== "string") {
       errors.push(`Contract ${k.id} has an invalid component id`);
       continue;
@@ -207,6 +209,7 @@ export async function validateProjectRecords(
   }
   const typeNames = new Set<string>();
   for (const t of types) {
+    check(`Type ${t.id}`, () => decodeType(t));
     if (typeof t.name !== "string" || !t.name.trim()) {
       errors.push(`Type ${t.id} has an invalid name`);
       continue;

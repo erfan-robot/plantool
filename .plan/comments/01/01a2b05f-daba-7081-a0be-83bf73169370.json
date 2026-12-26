@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b05f-daba-7081-a0be-83bf73169370",
+  "ticketId": "01a2b056-07e1-742b-acdf-93984b3a151e",
+  "body": "Strict schema-record-api.ts typed Type/Contract APIs, version/history/dryRun/impact, canonical read/shape validation with legacy version default, preserve history/extensions and serialize same-checkout type/contract writes with revision checks. Duplicate identities rejected and malformed history reported. Local coordination only.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T03:23:21.658Z"
+}
