@@ -1,3 +1,4 @@
+import type { VersionParts } from "./server-context.ts";
 // Functions in this module execute in the browser, not in the server. They
 // are deliberately self-contained, so Deno can serialize its checked and
 // transpiled function bodies without a second compiler or an npm bundle.
@@ -67,6 +68,7 @@ export interface BrowserInitialState extends BrowserNavigationState {
   };
   roadmapTimeline: {
     items: TimelineItem[];
+    since?: string | null;
     offset: number;
     total: number;
     snapshot: string | null;
@@ -94,8 +96,10 @@ export interface BrowserInitialState extends BrowserNavigationState {
   flagTimer: number;
   search: unknown;
   refreshing: boolean;
+  refreshTimer: number;
+  projectGeneration: number;
   version: string | null;
-  versionParts: unknown;
+  versionParts: VersionParts | null;
   createParentId: string | null;
 }
 export function createBrowserState(): BrowserInitialState {
@@ -142,6 +146,8 @@ export function createBrowserState(): BrowserInitialState {
     flagTimer: 0,
     search: null,
     refreshing: false,
+    refreshTimer: 0,
+    projectGeneration: 0,
     version: null,
     versionParts: null,
     createParentId: null,

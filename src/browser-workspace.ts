@@ -73,6 +73,8 @@ export function createWorkspace(
     throw new Error("Expected input: " + id);
   }
   function invalidateRequests(): void {
+    state.projectGeneration++;
+    state.refreshing = false;
     state.treeGeneration++;
     state.detailRequest++;
     state.roadmapRequest++;
@@ -232,6 +234,7 @@ export function createWorkspace(
       default:
         view = "overview";
     }
+    if (state.view !== view) state.roadmapRequest++;
     state.view = view;
     const shell = get("app-shell");
     shell.dataset.view = view;

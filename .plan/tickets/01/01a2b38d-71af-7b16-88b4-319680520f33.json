@@ -5,7 +5,7 @@
   "title": "Type browser roadmap loading, pagination and refresh state",
   "kind": "task",
   "description": "Extract actual roadmap request orchestration (structure/timeline/deps/graph), validated response/cache data, pagination, stale snapshot recovery and project refresh/version polling to checked browser functions. Preserve user filters, active view, stale retries and protection against late responses after project switches. Keep rendering and individual action bindings separate if needed.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,31 @@
   "acceptance": [
     {
       "text": "Actual roadmap loading and refresh functions emitted from strict TypeScript",
-      "met": false
+      "met": true
     },
     {
       "text": "Browser-facing tests cover exact response contracts, pagination, stale retry, view switching and refresh isolation",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T18:12:01.071Z",
-  "updatedAt": "2026-12-26T18:12:01.071Z"
+  "updatedAt": "2026-12-26T19:09:32.214Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Roadmap request orchestration and version/refresh are emitted from checked TypeScript with strict wire decoders, scope and view invalidation, bounded stale retry and retained pagination.",
+    "verifiedBy": "42 focused Deno tests; actual scoped HTTP projections executed in emitted browser VM, pagination/stale/view and refresh isolation; full deno task check passed",
+    "changedFiles": [
+      "src/browser-roadmap.ts",
+      "src/browser-refresh.ts",
+      "src/browser-foundation.ts",
+      "src/browser-workspace.ts",
+      "src/ui.ts",
+      "test/browser-roadmap.test.js",
+      "test/ui.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T19:09:32.214Z"
 }

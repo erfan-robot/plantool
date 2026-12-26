@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b3c2-1ae2-7610-b991-b029ed53703c",
+  "ticketId": "01a2b38d-71af-7b16-88b4-319680520f33",
+  "body": "Roadmap request orchestration and version/refresh are emitted from checked TypeScript with strict wire decoders, scope and view invalidation, bounded stale retry and retained pagination.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T19:09:32.258Z"
+}
