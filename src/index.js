@@ -1,3 +1,4 @@
+import { buildTreeFrom, roadmapStructureFrom, listOption, roadmapPageOptions } from "./roadmap-structure.ts";
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { TICKET_KINDS, workGraph, readinessOf, nextTickets, claimTicket, releaseTicket, finishTicket, withLock } from './workflow.js';
@@ -76,43 +77,26 @@ export async function openProject(options = {}) {
 
 const validateTicketInput = ticketInputValidator({ validateCodePlanShape, validatePlanningFields });
 
-const isFinished = t => t?.status==='done' || t?.status==='cancelled';
-/** Preorder tree rows with derived rollups. fields:'row' returns a lightweight projection for navigation; withTotal returns {items,total}. */
-export async function buildTree(p, id = null, { maxDepth = Infinity, limit = 5000, offset = 0, fields = 'full', withTotal = false } = {}) {
-  const all=await listJson(p,'tickets'), idx=childIndex(all), roots=id?[await p.tickets.get(id)]:idx.get(null)??[];
-  const ordered=[], stack=[], seen=new Set();
-  for(let i=roots.length-1;i>=0;i--) stack.push({ticket:roots[i],depth:0});
-  while(stack.length) { const item=stack.pop(); if(seen.has(item.ticket.id))throw new CycleError('Existing parent cycle detected',{id:item.ticket.id});seen.add(item.ticket.id); ordered.push(item); const cs=idx.get(item.ticket.id)??[]; for(let i=cs.length-1;i>=0;i--) stack.push({ticket:cs[i],depth:item.depth+1}); }
-  const rel=await listJson(p,'relationships'), stats=new Map(), rollups=new Map(), byId=new Map(all.map(x=>[x.id,x]));
-  const openBlocked=new Set(rel.filter(r=>r.type==='blocks'&&!isFinished(byId.get(r.sourceId))).map(r=>r.targetId));
-  for(let i=ordered.length-1;i>=0;i--) {
-    const {ticket}=ordered[i], cs=idx.get(ticket.id)??[];
-    const childStats=cs.map(c=>stats.get(c.id)).filter(Boolean);
-    const blocked=!isFinished(ticket)&&openBlocked.has(ticket.id);
-    const rollup=blocked?'blocked':cs.length>0&&!childStats.some(x=>x.remaining)?'done':childStats.some(x=>x.active)?'in_progress':ticket.status;
-    rollups.set(ticket.id,rollup);
-    stats.set(ticket.id,{active:ticket.status==='in_progress'||childStats.some(x=>x.active),remaining:(ticket.status!=='done'&&ticket.status!=='cancelled')||childStats.some(x=>x.remaining)});
-  }
-  const visible=ordered.filter(x=>x.depth<=maxDepth),page=visible.slice(Math.max(0,offset),Math.max(0,offset)+Math.max(0,limit));
-  const rows=fields==='row'
-    ? page.map(({ticket,depth})=>({id:ticket.id,parentId:ticket.parentId,depth,title:ticket.title,number:ticket.number??null,key:ticketKey(p,ticket),kind:ticket.kind??'task',status:ticket.status,priority:ticket.priority,labels:ticket.labels??[],assignee:ticket.assignee?.agent??null,childCount:(idx.get(ticket.id)??[]).length,rollup:rollups.get(ticket.id),updatedAt:ticket.updatedAt}))
-    : page.map(({ticket,depth})=>({...ticket,depth,rollup:rollups.get(ticket.id)}));
-  if(withTotal)return {items:rows,total:visible.length};
-  return rows;
+// Legacy JS assembly adapter; typed projections do not depend on project orchestration.
+function roadmapHost(p) {
+  return {
+    tickets: () => listJson(p,'tickets'),
+    relations: () => listJson(p,'relationships'),
+    getTicket: ref => p.tickets.get(ref),
+    resolveTicket: ref => ticketRef(p,ref),
+    ticketKey: ticket => ticketKey(p,ticket),
+    graph: () => workGraph(p),
+    statuses: p.config.statuses,
+    designState: async () => {
+      const out=[];
+      for(const folder of designFolders)out.push(...(await listJson(p,folder)).map(x=>`${folder}:${x.id}:${x.updatedAt??x.createdAt}`));
+      return out;
+    },
+  };
 }
+export function buildTree(p,id,options) { return buildTreeFrom(roadmapHost(p),id,options); }
+function roadmapStructure(p,id,options) { return roadmapStructureFrom(roadmapHost(p),id,options); }
 
-function listOption(value, label) {
-  if (value === undefined || value === null || value === '') return [];
-  const values = Array.isArray(value) ? value : String(value).split(',');
-  if (values.some(x => typeof x !== 'string' || !x.trim())) throw new ValidationError(`${label} must contain non-empty values`);
-  return [...new Set(values.map(x => x.trim()))];
-}
-function roadmapPageOptions({ limit = 50, offset = 0, snapshot } = {}) {
-  if (!Number.isInteger(limit) || limit < 1 || limit > 200) throw new ValidationError('limit must be an integer between 1 and 200');
-  if (!Number.isInteger(offset) || offset < 0) throw new ValidationError('offset must be a non-negative integer');
-  if (snapshot !== undefined && typeof snapshot !== 'string') throw new ValidationError('snapshot must be a string');
-  return { limit, offset, snapshot };
-}
 function boundedOutcome(ticket) {
   const source = ticket.outcome;
   if (source === undefined || source === null) return {};
@@ -171,54 +155,6 @@ async function backfillCompletion(p, { dryRun = false } = {}) {
     const items=(dryRun?candidates.filter(t=>validIsoDate(t.updatedAt)).map(t=>({id:t.id,key:ticketKey(p,t),completedAt:t.updatedAt})):changed);
     return {dryRun,candidates:candidates.length,changed:changed.length,skipped,items};
   });
-}
-
-/** Filterable structure projection; filters are applied before pagination and required ancestors remain as context stubs. */
-async function roadmapStructure(p, id = null, options = {}) {
-  const {limit,offset,snapshot}=roadmapPageOptions(options);
-  const {maxDepth=Infinity,fields='plan',status,hide,kind,query,ready,blocked}=options;
-  if (!(maxDepth===Infinity||(Number.isInteger(maxDepth)&&maxDepth>=0))) throw new ValidationError('maxDepth must be a non-negative integer');
-  if (!['plan','row','full'].includes(fields)) throw new ValidationError("fields must be 'plan', 'row', or 'full'");
-  const statuses=listOption(status,'status'), hidden=listOption(hide,'hide'), kindsFilter=listOption(kind,'kind');
-  for(const s of [...statuses,...hidden])if(!p.config.statuses.includes(s))throw new ValidationError(`Unknown status: ${s}`);
-  if(kindsFilter.some(k=>!TICKET_KINDS.includes(k)))throw new ValidationError(`Unknown ticket kind: ${kindsFilter.find(k=>!TICKET_KINDS.includes(k))}`);
-  if (ready !== undefined && typeof ready !== 'boolean') throw new ValidationError('ready must be a boolean');
-  if (blocked !== undefined && typeof blocked !== 'boolean') throw new ValidationError('blocked must be a boolean');
-  const q=query===undefined?'':String(query).trim().toLocaleLowerCase();
-  const all=await listJson(p,'tickets'), byId=new Map(all.map(t=>[t.id,t]));
-  if (id) { id=await ticketRef(p,id); if(!byId.has(id))throw new NotFoundError(`Ticket not found: ${id}`); }
-  // The structure view lists the newest tickets first, at every level (the number grows with creation).
-  const children=childIndex(all); for(const list of children.values()) list.sort((a,b)=>(b.number??0)-(a.number??0));
-  const roots=id?[byId.get(id)]:children.get(null)??[], ordered=[], stack=[];
-  for(let i=roots.length-1;i>=0;i--)stack.push({ticket:roots[i],depth:0});
-  while(stack.length){const item=stack.pop();if(item.depth>maxDepth)continue;ordered.push(item);const cs=children.get(item.ticket.id)??[];for(let i=cs.length-1;i>=0;i--)stack.push({ticket:cs[i],depth:item.depth+1});}
-  const g=await workGraph(p), treeRows=await buildTree(p,id,{maxDepth,limit:Infinity,fields:'row'}), treeById=new Map(treeRows.map(x=>[x.id,x]));
-  const matches=new Set();
-  for(const {ticket:t} of ordered){
-    const r=readinessOf(g,t);
-    if(statuses.length&&!statuses.includes(t.status)||hidden.includes(t.status)||kindsFilter.length&&!kindsFilter.includes(t.kind??'task')||q&&!`${t.title} ${t.description??''} ${ticketKey(p,t)??''}`.toLocaleLowerCase().includes(q)||ready===true&&!r.ready||blocked===true&&!(r.blockers.length||r.reasons.some(x=>x.includes('blocked by')||x.includes('waits for provider'))) )continue;
-    matches.add(t.id);
-  }
-  const included=new Set(matches),contextVisited=new Set();
-  for(const selected of matches){let cur=byId.get(selected)?.parentId;while(cur&&byId.has(cur)&&!contextVisited.has(cur)){contextVisited.add(cur);included.add(cur);cur=byId.get(cur).parentId;}}
-  const snapshotOptions={root:id??null,maxDepth,fields,status:[...statuses].sort(),hide:[...hidden].sort(),kind:[...kindsFilter].sort(),query:q,ready:ready===true,blocked:blocked===true};
-  const designState=[];
-  for(const folder of designFolders)designState.push(...(await listJson(p,folder)).map(x=>`${folder}:${x.id}:${x.updatedAt??x.createdAt}`));
-  const selectedRows=ordered.filter(x=>included.has(x.ticket.id));
-  const inheritedBlockers=new Map();
-  if(id){let chain=g.ancestors(id).reverse(),inherited=[];for(const a of chain)inherited=[...inherited,...g.openBlockers(a.id).map(b=>({id:b.id,key:ticketKey(p,b),title:b.title,via:g.isProviderEdge(b.id,a.id)?'provider':'blocks'}))];if(chain.length)inheritedBlockers.set(id,inherited);}
-  const output=selectedRows.map(({ticket:t,depth})=>{
-    const isMatch=matches.has(t.id), r=readinessOf(g,t), base=treeById.get(t.id)??{childCount:(children.get(t.id)??[]).length,rollup:t.status};
-    const inherited=(id===t.id?inheritedBlockers.get(id):inheritedBlockers.get(t.parentId))??[], direct=g.openBlockers(t.id).map(b=>({id:b.id,key:ticketKey(p,b),title:b.title,via:g.isProviderEdge(b.id,t.id)?'provider':'blocks'}));
-    const blockers=[...new Map([...inherited,...direct].map(b=>[b.id,b])).values()];
-    inheritedBlockers.set(t.id,blockers);
-    const row={id:t.id,parentId:t.parentId??null,depth,title:t.title,number:t.number??null,key:ticketKey(p,t),kind:t.kind??'task',status:t.status,priority:t.priority,labels:t.labels??[],assignee:t.assignee?.agent??null,childCount:base.childCount,rollup:base.rollup,updatedAt:t.updatedAt,ready:r.ready,readyReasons:r.reasons,blockedBy:blockers,...(!isMatch?{contextOnly:true}:{})};
-    return fields==='full'?{...t,...row,assignee:t.assignee??null}:row;
-  });
-  const graphToken=hash(`${JSON.stringify(output)}:${JSON.stringify((await listJson(p,'relationships')).map(x=>`${x.id}:${x.updatedAt??x.createdAt}`).sort())}:${JSON.stringify(designState.sort())}:${JSON.stringify(snapshotOptions)}`).slice(0,16);
-  if(snapshot&&snapshot!==graphToken)throw new PlanError('Roadmap changed since the first page; restart from the first page','STALE_ROADMAP',{snapshot:graphToken});
-  const pageRows=output.slice(offset,offset+limit);
-  return {items:pageRows,total:output.length,offset,limit,nextOffset:offset+pageRows.length<output.length?offset+pageRows.length:null,snapshot:graphToken};
 }
 
 export function validateProject(p) {

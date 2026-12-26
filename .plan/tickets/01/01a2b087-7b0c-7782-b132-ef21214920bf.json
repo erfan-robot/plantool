@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b087-7b0c-7782-b132-ef21214920bf",
+  "number": 152,
+  "title": "Type ranked keyword search and snapshot pages",
+  "kind": "task",
+  "description": "Typed search hits and pagination preserving key, ranking, paths and stale snapshot behavior.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d3f0-7785-bbcf-d53e29b2c0ac",
+  "why": "Agents and web views share search contract",
+  "acceptance": [
+    {
+      "text": "Strict search types",
+      "met": false
+    },
+    {
+      "text": "Search and pagination regression tests pass",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T04:06:38.604Z",
+  "updatedAt": "2026-12-26T04:06:38.604Z"
+}

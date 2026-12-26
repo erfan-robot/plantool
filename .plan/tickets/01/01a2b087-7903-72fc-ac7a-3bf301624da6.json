@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b087-7903-72fc-ac7a-3bf301624da6",
+  "number": 150,
+  "title": "Type tree and roadmap structure projections",
+  "kind": "task",
+  "description": "Extract typed preorder rows, rollups, hierarchy filters, inherited blockers and snapshot paging into canonical projection module.",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d3f0-7785-bbcf-d53e29b2c0ac",
+  "why": "Stable shared navigation contract for CLI, HTTP and agents",
+  "acceptance": [
+    {
+      "text": "Strict tree and roadmap row types with compatible paging",
+      "met": true
+    },
+    {
+      "text": "Preserve API and CLI/HTTP parity and reject corrupt scoped cycles",
+      "met": true
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T04:06:38.083Z",
+  "updatedAt": "2026-12-26T04:08:23.799Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Canonical strict tree and roadmap structure projections with typed host and bounded cycle rejection; preserved legacy and enriched row shapes, rollups, ancestor blockers and snapshot tokens. PLAN-145 split into four sequential leaves.",
+    "verifiedBy": "189 core and 2 Pages tests passed, one opt-in ignored; 44 exact old/new tree and structure projections on identical records including snapshot hashes; actual CLI and HTTP parity and corrupt scoped hierarchy regression.",
+    "changedFiles": [
+      "src/roadmap-structure.ts",
+      "src/planning-types.ts",
+      "src/index.d.ts",
+      "src/index.js",
+      "deno.json",
+      "deno-tests/roadmap-structure-check.ts",
+      "test/roadmap.test.js"
+    ]
+  },
+  "completedAt": "2026-12-26T04:08:23.799Z"
+}

@@ -203,6 +203,34 @@ export interface TimelineOptions {
   offset?: number;
   snapshot?: string;
 }
+export interface TreeRow {
+  id: string;
+  parentId: string | null;
+  depth: number;
+  title: string;
+  number: number | null;
+  key: string | null;
+  kind: TicketKind;
+  status: Status;
+  priority: string;
+  labels: string[];
+  assignee: string | null;
+  childCount: number;
+  rollup: string;
+  updatedAt: string;
+}
+export type FullTreeRow = Ticket & { depth: number; rollup: string };
+export interface TreeOptions {
+  maxDepth?: number;
+  limit?: number;
+  offset?: number;
+  fields?: "full" | "row";
+  withTotal?: boolean;
+}
+export type TreeResult = (TreeRow | FullTreeRow)[] | {
+  items: (TreeRow | FullTreeRow)[];
+  total: number;
+};
 export interface RoadmapStructureOptions {
   maxDepth?: number;
   limit?: number;
