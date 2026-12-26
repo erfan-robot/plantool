@@ -5,7 +5,7 @@
   "title": "Type checkout locking and canonical claim, release and finish workflow",
   "kind": "task",
   "description": "Canonical UUID checkout locks for key and UUID, typed workflow API inputs/results, conditional rollback and release using ownership identity, reject stale ownership across worktrees. Never release another worker's current claim; add concurrent and invalid-input regressions. Split further if needed.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -24,5 +24,5 @@
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T23:03:31.980Z",
-  "updatedAt": "2026-12-25T23:03:31.980Z"
+  "updatedAt": "2026-12-26T00:06:31.991Z"
 }

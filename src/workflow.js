@@ -1,7 +1,5 @@
-import fs from 'node:fs/promises';
-import os from 'node:os';
-import path from 'node:path';
-import { createHash } from 'node:crypto';
+import { withTicketLock } from './checkout-lock.ts';
+export { withLock } from './checkout-lock.ts';
 import { ConflictError, ValidationError } from './index.js';
 import { designModel } from './design.js';
 import { sharedClaim, sharedRelease, claimsElsewhere } from './claims.js';
@@ -29,28 +27,10 @@ export async function nextTickets(p, options) {
   }, options);
 }
 
-/** Short cross-process lock outside the repository; protects claim against concurrent agents in one checkout. */
-export async function withLock(p, id, fn) {
-  const dir = path.join(os.tmpdir(), `plantool-locks-${createHash('sha256').update(p.root).digest('hex').slice(0, 16)}`);
-  await fs.mkdir(dir, { recursive: true });
-  const lock = path.join(dir, `${id}.lock`);
-  for (let i = 0; ; i++) {
-    try { await fs.mkdir(lock); break; }
-    catch (e) {
-      if (e.code !== 'EEXIST') throw e;
-      const st = await fs.stat(lock).catch(() => null);
-      if (st && Date.now() - st.mtimeMs > 10_000) { await fs.rm(lock, { recursive: true, force: true }); continue; }
-      if (i > 100) throw new ConflictError(`Ticket ${id} is locked by another plantool process`, { id });
-      await new Promise(r => setTimeout(r, 50));
-    }
-  }
-  try { return await fn(); } finally { await fs.rm(lock, { recursive: true, force: true }); }
-}
-
 export async function claimTicket(p, id, { agent, leaseMinutes = DEFAULT_LEASE_MINUTES, force = false, now = Date.now() } = {}) {
   if (!agent || typeof agent !== 'string' || !agent.trim()) throw new ValidationError('An agent name is required to claim a ticket');
   if (!Number.isFinite(Number(leaseMinutes)) || Number(leaseMinutes) <= 0) throw new ValidationError('Lease minutes must be a positive number');
-  return withLock(p, id, async () => {
+  return withTicketLock(p, id, async id => {
     const { ticket, revision } = await p.tickets.getVersioned(id);
     if (ticket.assignee && leaseActive(ticket, now) && ticket.assignee.agent !== agent && !force)
       throw new ConflictError(`Ticket is claimed by ${ticket.assignee.agent} until ${ticket.assignee.expiresAt}`, { id, assignee: ticket.assignee });
@@ -65,7 +45,7 @@ export async function claimTicket(p, id, { agent, leaseMinutes = DEFAULT_LEASE_M
 }
 
 export async function releaseTicket(p, id, { agent, force = false } = {}) {
-  return withLock(p, id, async () => {
+  return withTicketLock(p, id, async id => {
     const { ticket, revision } = await p.tickets.getVersioned(id);
     if (!ticket.assignee) return ticket;
     if (agent && ticket.assignee.agent !== agent && !force) throw new ConflictError(`Ticket is claimed by ${ticket.assignee.agent}, not ${agent}`, { id, assignee: ticket.assignee });
@@ -77,7 +57,7 @@ export async function releaseTicket(p, id, { agent, force = false } = {}) {
 
 export async function finishTicket(p, id, { note, agent, force = false, outcome } = {}) {
   const before = new Set((await nextTickets(p, { limit: Infinity })).map(x => x.id));
-  const ticket = await withLock(p, id, async () => {
+  const ticket = await withTicketLock(p, id, async id => {
     const { ticket, revision } = await p.tickets.getVersioned(id);
     if (ticket.assignee && leaseActive(ticket, Date.now()) && ticket.assignee.agent !== agent && !force)
       throw new ConflictError(`Ticket is claimed by ${ticket.assignee.agent}, not ${agent}`, { id, assignee: ticket.assignee });
@@ -85,7 +65,7 @@ export async function finishTicket(p, id, { note, agent, force = false, outcome 
     await sharedRelease(p, ticket.id, { force: true });
     return r;
   });
-  const comment = note?.trim() ? await p.comments.add(id, { body: note, author: agent ?? 'local' }) : null;
+  const comment = note?.trim() ? await p.comments.add(ticket.id, { body: note, author: agent ?? 'local' }) : null;
   const unblocked = (await nextTickets(p, { limit: Infinity })).filter(x => !before.has(x.id));
   return { ticket, comment, unblocked };
 }

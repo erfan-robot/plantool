@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2afab-a80f-77b6-bded-e4d061dc9474",
+  "number": 136,
+  "title": "Type checkout locks and resolve ticket keys before acquisition",
+  "kind": "task",
+  "description": "Canonical strict checkout lock, physical checkout identity and safe hashed key namespace; no age-based stealing. Resolve ticket key/UUID once and use one workflow lock for claim, release and finish. Keep internal namespace locks distinct, no nested ticket-write deadlock.",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2af71-f98c-7368-bbce-7ced9051db08",
+  "why": "Stop same-checkout duplicate workers and unsafe lock removal.",
+  "acceptance": [
+    {
+      "text": "Strict lock API and canonical ticket ref",
+      "met": true
+    },
+    {
+      "text": "Concurrent alias and stale-lock regressions pass",
+      "met": true
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T00:06:32.206Z",
+  "updatedAt": "2026-12-26T00:07:55.879Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Strict checkout-lock.ts: physical checkout identity, safe hashed internal namespace, no age-based lock stealing. Resolve key or UUID before acquiring one workflow lock and use same UUID for read/write/completion comment. Shared lease ownership follows PLAN137.",
+    "verifiedBy": "deno task check: 171 core and 2 Pages tests passed, one opt-in ignored; key/UUID contention, separate project handles, traversal rejected, aged live lock preserved; actual claim/release/finish and comment",
+    "changedFiles": [
+      "src/checkout-lock.ts",
+      "src/workflow.js",
+      "deno.json",
+      "deno-tests/checkout-lock-check.ts",
+      "test/workflow.test.js",
+      "docs/implementation-decisions.md"
+    ]
+  },
+  "completedAt": "2026-12-26T00:07:55.879Z"
+}

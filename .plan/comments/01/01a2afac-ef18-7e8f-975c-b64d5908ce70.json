@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2afac-ef18-7e8f-975c-b64d5908ce70",
+  "ticketId": "01a2afab-a80f-77b6-bded-e4d061dc9474",
+  "body": "Strict checkout-lock.ts: physical checkout identity, safe hashed internal namespace, no age-based lock stealing. Resolve key or UUID before acquiring one workflow lock and use same UUID for read/write/completion comment. Shared lease ownership follows PLAN137.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T00:07:55.928Z"
+}
