@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b38d-71af-7b16-88b4-319680520f33",
+  "number": 183,
+  "title": "Type browser roadmap loading, pagination and refresh state",
+  "kind": "task",
+  "description": "Extract actual roadmap request orchestration (structure/timeline/deps/graph), validated response/cache data, pagination, stale snapshot recovery and project refresh/version polling to checked browser functions. Preserve user filters, active view, stale retries and protection against late responses after project switches. Keep rendering and individual action bindings separate if needed.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d84a-7486-b467-f5f77ed2f834",
+  "why": "The roadmap is a primary shared planning view and must use typed state and bounded request lifecycle.",
+  "acceptance": [
+    {
+      "text": "Actual roadmap loading and refresh functions emitted from strict TypeScript",
+      "met": false
+    },
+    {
+      "text": "Browser-facing tests cover exact response contracts, pagination, stale retry, view switching and refresh isolation",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T18:12:01.071Z",
+  "updatedAt": "2026-12-26T18:12:01.071Z"
+}

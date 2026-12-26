@@ -23,7 +23,7 @@ test('application paths resolve projects, views, tickets and documents', () => {
 
 test('the web UI has a decisions view and its script parses', () => {
   const html = renderAppHtml('token');
-  assert.ok(html.includes("in_planning:'In planning'"));
+  assert.match(html,/in_planning:\s*['"]In planning['"]/);
   assert.ok(html.includes("count(t=>t.status==='in_planning')"));
   assert.ok(html.includes('id="decisions-page"'));
   assert.ok(html.includes('data-view="decisions"'));
