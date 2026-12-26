@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b466-3eff-774e-84a5-081eaa02c000",
+  "number": 194,
+  "title": "Type document listing, navigation and reading",
+  "kind": "task",
+  "description": "Extract actual document pagination, metadata and body/revision validation, document list and Markdown reader/deep links, with project and document generation guards. Preserve related ticket linking and existing draft boundaries; draft mutation editor handled next.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d84a-7486-b467-f5f77ed2f834",
+  "why": "The document surface is the next major browser data flow and must not render stale cross-project records.",
+  "acceptance": [
+    {
+      "text": "Actual document list and reader emitted from strict TypeScript",
+      "met": false
+    },
+    {
+      "text": "Emitted tests verify scoped HTTP, paging, links and stale document selection isolation",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T22:08:49.407Z",
+  "updatedAt": "2026-12-26T22:08:49.407Z"
+}

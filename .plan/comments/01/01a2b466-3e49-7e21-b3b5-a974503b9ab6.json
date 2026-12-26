@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b466-3e49-7e21-b3b5-a974503b9ab6",
+  "ticketId": "01a2b444-e835-7fb7-b179-beb87ea09712",
+  "body": "Reusable checklist and blueprint editor now emitted from strict TypeScript. Coverage and configuration validated, checklist attachment uses explicit tag, actions use project/ticket guards and preserve dirty ticket editor. Blueprint save/reset preflight checks the previous canonical state, bounds stale operations.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T22:08:49.225Z"
+}

@@ -5,7 +5,7 @@
   "title": "Type reusable checklist panel and blueprint editing",
   "kind": "task",
   "description": "Extract actual reusable checklist coverage/rendering and attach/remove/expand/answer/skip actions, plus blueprint configuration editor if small enough; split into sequential leaves where appropriate. Validate canonical DTOs, protect project and detail scopes, preserve dry-run/confirmations and avoid background mutations. Test real scoped commands and emitted DOM actions.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,29 @@
   "acceptance": [
     {
       "text": "Actual reusable checklist and blueprint interaction code emitted from strict TypeScript",
-      "met": false
+      "met": true
     },
     {
       "text": "Emitted tests verify coverage, configuration/mutations, guarded stale responses and error handling",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T21:32:24.501Z",
-  "updatedAt": "2026-12-26T21:32:24.501Z"
+  "updatedAt": "2026-12-26T22:08:49.183Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Reusable checklist and blueprint editor now emitted from strict TypeScript. Coverage and configuration validated, checklist attachment uses explicit tag, actions use project/ticket guards and preserve dirty ticket editor. Blueprint save/reset preflight checks the previous canonical state, bounds stale operations.",
+    "verifiedBy": "73 focused tests, including actual scoped checklist tag/answer/child apply; blueprint save/reset/conflict and stale project guards",
+    "changedFiles": [
+      "src/browser-checklist.ts",
+      "src/browser-blueprint-editor.ts",
+      "src/ui.ts",
+      "test/browser-method-panels.test.js",
+      "test/ui.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T22:08:49.183Z"
 }
