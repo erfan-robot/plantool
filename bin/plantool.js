@@ -4,13 +4,13 @@ import { onboardText } from '../src/onboard.ts';
 import { versionText } from '../src/runtime-metadata.ts';
 import { registerProject, addProjectPath, removeProject, listProjects, pruneProjects, registryHome } from '../src/registry.js';
 const autoRegister=async p=>{if(process.env.PLANTOOL_NO_REGISTER==='1')return;try{await registerProject(p);}catch{}};
-import { createCliOutput, impactText, qualifiedMap, qname } from '../src/cli-output.ts';
-import { qualifiedNames } from '../src/design-model.ts';
-import { parse, json, labels, items, one } from '../src/cli-arguments.ts';
+import { createCliOutput } from '../src/cli-output.ts';
+import { parse, labels, items, one } from '../src/cli-arguments.ts';
 import { ticketCommand, workflowCommand } from '../src/cli-ticket-workflow.ts';
 import { roadmapCommand } from '../src/cli-roadmap.ts';
 import { readCommand } from '../src/cli-read.ts';
 import { recordsCommand } from '../src/cli-records.ts';
+import { designCommand } from '../src/cli-design.ts';
 import { serve } from '../src/server.js';
 import { guide, GUIDE_TOPICS } from '../src/guide.ts';
 
@@ -160,17 +160,7 @@ async function main(argv) {
   if(await roadmapCommand(project,command,sub,rest,out))return;
   if(await recordsCommand(project,command,sub,rest,out))return;
   if(await workflowCommand(project,command,[sub,...rest].filter(Boolean),out))return;
-  if(command==='component'&&sub==='add') {const {opts}=parse(rest);const c=await project.components.create({kind:opts.kind,name:opts.name,parentId:opts.parent,description:opts.description});out(opts.format==='json'?c:`component ${c.id}  ${c.kind} ${await qname(project,c.id)}`,opts.format);return;}
-  if(command==='component'&&sub==='list') {const {opts}=parse(rest);const all=await project.components.list(),q=qualifiedNames(all),ks=new Map((await project.contracts.list()).map(k=>[k.componentId,k]));const rows=all.map(c=>({...c,qualifiedName:q.get(c.id),contractVersion:ks.get(c.id)?.version??null})).sort((a,b)=>a.qualifiedName.localeCompare(b.qualifiedName));if(opts.format==='json'){out(rows,'json');return;}if(!rows.length)console.log('No components.');for(const r of rows)console.log(`${r.id}  ${r.kind.padEnd(12)}  ${r.qualifiedName}${r.contractVersion?`  (contract v${r.contractVersion})`:''}`);return;}
-  if(command==='component'&&sub==='show') {const {opts,positional}=parse(rest);const c=await project.components.resolve(positional[0]);const k=(await project.contracts.list()).find(x=>x.componentId===c.id)??null;out({...c,qualifiedName:await qname(project,c.id),contract:k},'json');return;}
-  if(command==='type'&&sub==='set') {const {opts,positional}=parse(rest);const r=await project.types.set(positional[0],json(opts.schema,'--schema'),{description:opts.description,dryRun:!!opts['dry-run']});if(opts.format==='json')out(r,'json');else impactText(`type ${r.name} v${r.version}`,r.impact,!!opts['dry-run'],await qualifiedMap(project));return;}
-  if(command==='type'&&sub==='list') {const {opts}=parse(rest);const all=await project.types.list();if(opts.format==='json'){out(all,'json');return;}if(!all.length)console.log('No types.');for(const x of all)console.log(`${x.name}  ${JSON.stringify(x.schema)}`);return;}
-  if(command==='contract'&&sub==='set') {const {opts,positional}=parse(rest);const k=await project.contracts.set(positional[0],{input:opts.input===undefined?undefined:json(opts.input,'--input'),output:opts.output===undefined?undefined:json(opts.output,'--output'),description:opts.description});if(opts.format==='json')out(k,'json');else impactText(`contract ${await qname(project,k.componentId)} v${k.version}`,k.impact,!!opts['dry-run'],await qualifiedMap(project));return;}
-  if(command==='contract'&&sub==='history') {const {opts,positional}=parse(rest);const k=await project.contracts.get(positional[0]);const rows=[...(k.history??[]),{version:k.version,input:k.input,output:k.output,updatedAt:k.updatedAt}];if(opts.format==='json'){out(rows,'json');return;}for(const r of rows)console.log(`v${r.version}  ${r.updatedAt}\n  input:  ${JSON.stringify(r.input)}\n  output: ${JSON.stringify(r.output)}`);return;}
-  if(command==='contract'&&sub==='show') {const {positional}=parse(rest);out(await project.contracts.get(positional[0]),'json');return;}
-  if(command==='codeplan'&&sub==='add') {const {opts,positional}=parse(rest);const t=await project.codePlan.add(positional[0],positional[1],positional[2],{requires:labels(opts.requires),provides:labels(opts.provides),stage:one(opts.stage),needs:one(opts.needs)});out(opts.format==='json'?t.codePlan:`codeplan ${t.id} ${positional[1]} ${positional[2]}`,opts.format);return;}
-  if(command==='codeplan'&&sub==='remove') {const {positional}=parse(rest);await project.codePlan.remove(positional[0],positional[1],positional[2]);out(`Removed ${positional[1]} ${positional[2]} from ${positional[0]}`);return;}
-  if(command==='codeplan'&&sub==='show') {const {positional}=parse(rest);out((await project.context(positional[0],{budget:1e9})).codePlan??{},'json');return;}
+  if(await designCommand(project,command,sub,rest,out))return;
   if(command==='new') {const {opts,positional}=parse([sub,...rest].filter(Boolean));const title=positional.join(' ').trim();if(!title)throw new Error('Usage: plantool new "What you want to build" [--why TEXT] [--checklist product]');const t=await project.tickets.create({title,kind:'feature',why:one(opts.why),description:one(opts.description),createdBy:process.env.PLANTOOL_AGENT||undefined});const r=await project.checklists.apply(t.id,one(opts.checklist)??'product');if(opts.format==='json'){out({ticket:t,...r},'json');return;}console.log(`${project.ticketKey(t)??t.id}  ${title}`);for(const c of r.created)console.log(`  ${(c.key??c.id).padEnd(8)} ${c.title}`);if(r.coverage.undecided.length)console.log(`Optional, decide later: ${r.coverage.undecided.join(', ')} (plantool checklist status ${project.ticketKey(t)??t.id})`);console.log(`\nNext: fill in the goal, add options to the decisions, then show the person: plantool decisions\nMethod: plantool guide`);return;}
   if(await readCommand(project,command,sub,rest,out))return;
   if(command==='ask') {const {opts,positional}=parse([sub,...rest].filter(Boolean));const q=[sub,...rest].length?positional.join(' '):'';const r=await project.decisions.ask(q,{parentId:opts.parent,options:items(opts.options)??[],criteria:one(opts.criteria),owner:opts.owner,reversible:opts.reversible?true:opts.irreversible?false:undefined,decideBy:one(opts.decide_by),why:one(opts.why),blocks:labels(opts.blocks)??[],priority:opts.priority,createdBy:process.env.PLANTOOL_AGENT||undefined});if(opts.format==='json'){out(r,'json');return;}console.log(`decision ${project.ticketKey(r.decision)??r.decision.id}  ${r.decision.title}  (decided by ${r.decision.decision.owner})`);for(const o of r.options)console.log(`  option ${project.ticketKey(o)??o.id}  ${o.title}`);return;}
