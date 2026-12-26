@@ -5,7 +5,7 @@
   "title": "Type roadmap rendering and mode controls",
   "kind": "task",
   "description": "Extract actual structure, timeline, dependency table and relation graph rendering plus filter/mode/link handlers from the embedded script. Use canonical roadmap DTOs, escaped values, safe DOM events, typed controls and preserve deep links and keyboard navigation. Test emitted browser functions.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,28 @@
   "acceptance": [
     {
       "text": "Actual roadmap rendering and interactions sourced from strict TypeScript",
-      "met": false
+      "met": true
     },
     {
       "text": "Emitted renderer tests cover hierarchy, accessible keyboard and links, timeline, dependency and graph output, mode/filter navigation",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T19:09:32.546Z",
-  "updatedAt": "2026-12-26T19:09:32.546Z"
+  "updatedAt": "2026-12-26T20:07:54.207Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Roadmap structure/timeline/deps/graph render and mode/filter/link controls now executed from strict TypeScript with safe focus, root state, graph style and mode URL handling.",
+    "verifiedBy": "45 focused tests, including emitted keyboard, collapse, escaping, deep-link and control state tests",
+    "changedFiles": [
+      "src/browser-roadmap-view.ts",
+      "src/ui.ts",
+      "test/browser-roadmap-view.test.js",
+      "test/ui.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T20:07:54.207Z"
 }

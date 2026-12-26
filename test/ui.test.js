@@ -76,12 +76,12 @@ test('the roadmap has structure, timeline and dependency routes and keeps its co
   assert.ok(html.includes('id="roadmap-status"'));
   assert.ok(html.includes('id="roadmap-range"'));
   assert.ok(html.includes("/api/roadmap/"));
-  assert.ok(html.includes('completionSource===\'updatedAt\''));
+  assert.ok(html.includes('completionSource === "updatedAt"'));
   assert.ok(html.includes('STALE_ROADMAP'));
   assert.ok(html.includes('request === state.roadmapRequest'));
   assert.ok(html.includes('state.roadmapRequest++;'));
   assert.ok(html.includes('state.roadmapCollapsed.has(item.id)'));
-  assert.ok(html.includes('item.rollup===\'blocked\'&&!hasBlockers'))
+  assert.ok(html.includes('item.rollup === "blocked" && !hasBlockers'))
   const script = /<script>([\s\S]*?)<\/script>/.exec(html)?.[1];
   assert.ok(script, 'page has an inline script');
   assert.doesNotThrow(() => new Function(script));

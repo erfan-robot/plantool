@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b3f7-8b33-7af6-8746-f94f2428480e",
+  "number": 185,
+  "title": "Type overview Next and board ticket projections",
+  "kind": "task",
+  "description": "Extract overview metrics and canonical Next results with scope-safe response handling, board filtering, cards, and drag/drop/keyboard actions to checked browser functions. Use canonical TreeRow and NextTicket, preserve configured statuses, navigation and mutations, validate wire responses and safely escape labels.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d84a-7486-b467-f5f77ed2f834",
+  "why": "The overview and board share loaded ticket projections; consolidate their actual view logic before the ticket tree and detail migration.",
+  "acceptance": [
+    {
+      "text": "Actual overview and board render/action logic is emitted from strict TypeScript",
+      "met": false
+    },
+    {
+      "text": "Emitted tests verify Next data, scope guard, board filters and status actions",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T20:07:54.419Z",
+  "updatedAt": "2026-12-26T20:07:54.419Z"
+}
