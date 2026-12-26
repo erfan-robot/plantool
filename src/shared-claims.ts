@@ -126,7 +126,10 @@ async function readRegistry(file: string): Promise<ClaimRegistry> {
 }
 async function withRegistry<T>(
   dir: string,
-  fn: (claims: Record<string, SharedClaim>) => Promise<T>,
+  fn: (
+    claims: Record<string, SharedClaim>,
+    save: () => Promise<void>,
+  ) => Promise<T>,
 ): Promise<T> {
   await fs.mkdir(dir, { recursive: true, mode: 0o700 });
   const lock = path.join(dir, "claims.lock"),
@@ -150,17 +153,21 @@ async function withRegistry<T>(
   }
   try {
     const data = await readRegistry(file);
-    const result = await fn(data.claims);
-    const temp = `${file}.${process.pid}.${crypto.randomUUID()}.tmp`;
-    try {
-      await fs.writeFile(temp, JSON.stringify(data, null, 2) + "\n", {
-        flag: "wx",
-        mode: 0o600,
-      });
-      await fs.rename(temp, file);
-    } finally {
-      await fs.rm(temp, { force: true });
-    }
+    let persisted = JSON.stringify(data, null, 2) + "\n";
+    const save = async () => {
+      const text = JSON.stringify(data, null, 2) + "\n";
+      if (text === persisted) return;
+      const temp = `${file}.${process.pid}.${crypto.randomUUID()}.tmp`;
+      try {
+        await fs.writeFile(temp, text, { flag: "wx", mode: 0o600 });
+        await fs.rename(temp, file);
+        persisted = text;
+      } finally {
+        await fs.rm(temp, { force: true });
+      }
+    };
+    const result = await fn(data.claims, save);
+    await save();
     return result;
   } finally {
     await fs.rmdir(lock);
@@ -262,4 +269,108 @@ export async function claimsElsewhere(
     }
   }
   return result;
+}
+
+/** Compare the entire recorded lease, not merely the agent name or checkout. */
+function sameLease(a: Assignee | null | undefined, b: Assignee): boolean {
+  return !!a && a.agent === b.agent && a.claimedAt === b.claimedAt &&
+    a.expiresAt === b.expiresAt;
+}
+async function checkOwner(
+  p: ClaimHost,
+  id: string,
+  current: SharedClaim | undefined,
+  expected: Assignee | null | undefined,
+  now: number,
+  force: boolean,
+) {
+  if (!current || !active(current, now) || force) return;
+  if (!await sameWorktree(current.worktree, p.root)) {
+    throw new ConflictError(
+      `Ticket is claimed by ${current.agent} in another worktree (${current.worktree}) until ${current.expiresAt}`,
+      { id, claim: current },
+    );
+  }
+  if (!sameLease(expected, current)) {
+    throw new ConflictError(
+      "Shared claim no longer matches the checkout lease; refresh or explicitly force",
+      { id },
+    );
+  }
+}
+
+/** Publish a reservation before changing a ticket, and hold the registry lock
+ * through the mutation. Restore the exact previous reservation only when the
+ * caller proves the ticket write did not happen. Otherwise retain the new
+ * lease: an uncertain write must not permit another worker to take the ticket.
+ */
+export async function withSharedClaim<T>(
+  p: ClaimHost,
+  id: string,
+  expected: Assignee | null | undefined,
+  assignee: Assignee,
+  options: SharedClaimOptions,
+  action: () => Promise<T>,
+  unchanged: () => Promise<boolean>,
+): Promise<T> {
+  assertOptions(options);
+  assertId(id);
+  const { force = false, now = Date.now() } = options;
+  assertNow(now);
+  if (!validAssignee(assignee)) {
+    throw new ValidationError("Invalid shared claim lease");
+  }
+  const dir = await registry(p);
+  if (!dir) return action();
+  const worktree = await fs.realpath(p.root);
+  return withRegistry(dir, async (claims, save) => {
+    const previous = claims[id];
+    await checkOwner(p, id, previous, expected, now, force);
+    // Expired entries other than the ticket being changed can be pruned.
+    for (const [tid, c] of Object.entries(claims)) {
+      if (tid !== id && !active(c, now)) delete claims[tid];
+    }
+    claims[id] = { ...assignee, worktree };
+    await save();
+    try {
+      return await action();
+    } catch (error) {
+      // If the write may have happened, preserve the reservation. When we can
+      // prove unchanged, restore the previous record under the very same lock.
+      if (await unchanged().catch(() => false)) {
+        if (previous) claims[id] = previous;
+        else delete claims[id];
+        await save();
+      }
+      throw error;
+    }
+  });
+}
+/** Guard release/finish through the ticket mutation. No implicit force or
+ * clearing an unrelated lease; on an uncertain ticket failure keep the lease.
+ */
+export async function withSharedCompletion<T>(
+  p: ClaimHost,
+  id: string,
+  expected: Assignee | null | undefined,
+  options: SharedClaimOptions,
+  action: () => Promise<T>,
+): Promise<T> {
+  assertOptions(options);
+  assertId(id);
+  const { force = false, now = Date.now() } = options;
+  assertNow(now);
+  const dir = await registry(p);
+  if (!dir) return action();
+  return withRegistry(dir, async (claims) => {
+    const current = claims[id];
+    await checkOwner(p, id, current, expected, now, force);
+    const remove = current &&
+      (force ||
+        (sameLease(expected, current) &&
+          await sameWorktree(current.worktree, p.root)));
+    const result = await action();
+    if (remove) delete claims[id];
+    return result;
+  });
 }

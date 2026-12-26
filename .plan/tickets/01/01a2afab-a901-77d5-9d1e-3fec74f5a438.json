@@ -5,7 +5,7 @@
   "title": "Type workflow mutation contracts and enforce shared lease ownership",
   "kind": "task",
   "description": "Type claim, release and finish input/output and enforce shared ownership under a registry guard, conditional compensation on failures, no implicit force finish across worktrees. Preserve existing CLI/MCP semantics and test stale owners and failure paths. Split further if needed.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,32 @@
   "acceptance": [
     {
       "text": "Strict workflow API and option validation",
-      "met": false
+      "met": true
     },
     {
       "text": "Cross-worktree ownership and rollback tests pass",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T00:06:32.449Z",
-  "updatedAt": "2026-12-26T00:06:32.449Z"
+  "updatedAt": "2026-12-26T01:08:44.034Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Strict workflow-api.ts with typed claim/release/finish and shared registry guard. Publish lease before mutation, restore exact prior lease only on verified unchanged revision, preserve uncertain writes; reject stale foreign active ownership and clear only matching lease after success. No implicit force. Local coordination only.",
+    "verifiedBy": "deno task check: 173 core and 2 Pages tests passed, one opt-in ignored; actual competing Git worktrees with forced takeover, release/finish rejected for stale owners, before/after-write fault injection, malformed options rejected before mutation, CLI/MCP parity",
+    "changedFiles": [
+      "src/workflow-api.ts",
+      "src/shared-claims.ts",
+      "src/workflow.js",
+      "src/index.d.ts",
+      "deno.json",
+      "deno-tests/workflow-api-check.ts",
+      "test/claims.test.js",
+      "test/workflow.test.js",
+      "docs/implementation-decisions.md"
+    ]
+  },
+  "completedAt": "2026-12-26T01:08:44.034Z"
 }

@@ -5,7 +5,7 @@
   "title": "Type shared worktree claims and workflow mutations",
   "kind": "task",
   "description": "Migrate local shared claims, checkout lock, claim/release/finish and input validation, protect stable UUID locking and concurrency across worktrees. Split if needed.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,21 @@
   "acceptance": [
     {
       "text": "Claim and finish public contracts compile strictly",
-      "met": false
+      "met": true
     },
     {
       "text": "Concurrent worktree tests pass",
-      "met": false
+      "met": true
     }
   ],
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T20:50:58.596Z",
-  "updatedAt": "2026-12-25T23:03:31.571Z"
+  "updatedAt": "2026-12-26T01:08:45.475Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "PLAN134 typed registry, PLAN135 typed checkout locking and workflow mutations complete.",
+    "verifiedBy": "strict TypeScript and Deno tests verified actual local worktree coordination; no distributed transaction claim"
+  },
+  "completedAt": "2026-12-26T01:08:45.475Z"
 }

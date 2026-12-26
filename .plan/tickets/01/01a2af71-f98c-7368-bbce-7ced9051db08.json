@@ -5,7 +5,7 @@
   "title": "Type checkout locking and canonical claim, release and finish workflow",
   "kind": "task",
   "description": "Canonical UUID checkout locks for key and UUID, typed workflow API inputs/results, conditional rollback and release using ownership identity, reject stale ownership across worktrees. Never release another worker's current claim; add concurrent and invalid-input regressions. Split further if needed.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,21 @@
   "acceptance": [
     {
       "text": "Strict workflow contracts compile",
-      "met": false
+      "met": true
     },
     {
       "text": "Concurrent same-checkout and worktree ownership tests pass",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T23:03:31.980Z",
-  "updatedAt": "2026-12-26T00:06:31.991Z"
+  "updatedAt": "2026-12-26T01:08:44.767Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "PLAN136 canonical checkout locking and PLAN137 workflow lease ownership completed.",
+    "verifiedBy": "strict Deno typecheck, 175 tests across core and Pages; concurrent key/UUID, age-based lock safety, worktree ownership and fault injection"
+  },
+  "completedAt": "2026-12-26T01:08:44.767Z"
 }

@@ -1,14 +1,12 @@
-import { withTicketLock } from './checkout-lock.ts';
+import { claimTicketFrom, releaseTicketFrom, finishTicketFrom } from './workflow-api.ts';
 export { withLock } from './checkout-lock.ts';
-import { ConflictError, ValidationError } from './index.js';
 import { designModel } from './design.js';
-import { sharedClaim, sharedRelease, claimsElsewhere } from './claims.js';
+import { claimsElsewhere } from './claims.js';
 import { nextTicketsFrom } from './next-ranking.ts';
-import { buildWorkGraph, leaseActive, readinessOf } from './work-graph.ts';
+import { buildWorkGraph } from './work-graph.ts';
 export { isFinished, readinessOf } from './work-graph.ts';
 
 export { TICKET_KINDS, PRIORITY_RANK } from './planning-types.ts';
-const DEFAULT_LEASE_MINUTES = 60;
 
 /** Load canonical project records, then use the pure shared graph. */
 export async function workGraph(p) {
@@ -27,45 +25,9 @@ export async function nextTickets(p, options) {
   }, options);
 }
 
-export async function claimTicket(p, id, { agent, leaseMinutes = DEFAULT_LEASE_MINUTES, force = false, now = Date.now() } = {}) {
-  if (!agent || typeof agent !== 'string' || !agent.trim()) throw new ValidationError('An agent name is required to claim a ticket');
-  if (!Number.isFinite(Number(leaseMinutes)) || Number(leaseMinutes) <= 0) throw new ValidationError('Lease minutes must be a positive number');
-  return withTicketLock(p, id, async id => {
-    const { ticket, revision } = await p.tickets.getVersioned(id);
-    if (ticket.assignee && leaseActive(ticket, now) && ticket.assignee.agent !== agent && !force)
-      throw new ConflictError(`Ticket is claimed by ${ticket.assignee.agent} until ${ticket.assignee.expiresAt}`, { id, assignee: ticket.assignee });
-    const g = await workGraph(p);
-    const r = readinessOf(g, { ...ticket, assignee: null, status: ticket.status === 'in_progress' ? 'todo' : ticket.status }, now);
-    if (!r.ready && !force) throw new ConflictError(`Ticket is not ready: ${r.reasons.join('; ')}`, { id, reasons: r.reasons });
-    const assignee = { agent: agent.trim(), claimedAt: new Date(now).toISOString(), expiresAt: new Date(now + Number(leaseMinutes) * 60_000).toISOString() };
-    await sharedClaim(p, ticket.id, assignee, { force, now });
-    try { return await p.tickets.update(id, { status: 'in_progress', assignee }, { expectedRevision: revision, force: true }); }
-    catch (e) { await sharedRelease(p, ticket.id).catch(() => {}); throw e; }
-  });
+function workflowHost(p) {
+  return {root:p.root,resolveTicket:ref=>p.resolveTicket(ref),tickets:p.tickets,comments:p.comments,graph:()=>workGraph(p),next:options=>nextTickets(p,options)};
 }
-
-export async function releaseTicket(p, id, { agent, force = false } = {}) {
-  return withTicketLock(p, id, async id => {
-    const { ticket, revision } = await p.tickets.getVersioned(id);
-    if (!ticket.assignee) return ticket;
-    if (agent && ticket.assignee.agent !== agent && !force) throw new ConflictError(`Ticket is claimed by ${ticket.assignee.agent}, not ${agent}`, { id, assignee: ticket.assignee });
-    const r = await p.tickets.update(id, { assignee: null, status: ticket.status === 'in_progress' ? 'todo' : ticket.status }, { expectedRevision: revision, force: true });
-    await sharedRelease(p, ticket.id, { force });
-    return r;
-  });
-}
-
-export async function finishTicket(p, id, { note, agent, force = false, outcome } = {}) {
-  const before = new Set((await nextTickets(p, { limit: Infinity })).map(x => x.id));
-  const ticket = await withTicketLock(p, id, async id => {
-    const { ticket, revision } = await p.tickets.getVersioned(id);
-    if (ticket.assignee && leaseActive(ticket, Date.now()) && ticket.assignee.agent !== agent && !force)
-      throw new ConflictError(`Ticket is claimed by ${ticket.assignee.agent}, not ${agent}`, { id, assignee: ticket.assignee });
-    const r = await p.tickets.update(id, { status: 'done', assignee: null, ...(outcome ? { outcome } : {}) }, { expectedRevision: revision, force });
-    await sharedRelease(p, ticket.id, { force: true });
-    return r;
-  });
-  const comment = note?.trim() ? await p.comments.add(ticket.id, { body: note, author: agent ?? 'local' }) : null;
-  const unblocked = (await nextTickets(p, { limit: Infinity })).filter(x => !before.has(x.id));
-  return { ticket, comment, unblocked };
-}
+export const claimTicket = (p,id,options) => claimTicketFrom(workflowHost(p),id,options);
+export const releaseTicket = (p,id,options) => releaseTicketFrom(workflowHost(p),id,options);
+export const finishTicket = (p,id,options) => finishTicketFrom(workflowHost(p),id,options);

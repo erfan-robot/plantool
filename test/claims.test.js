@@ -96,3 +96,42 @@ test('disabled and non-Git registries do not create local coordination state', a
   await sharedRelease(p,id);
   await assert.rejects(fs.access(process.env.PLANTOOL_HOME),{code:'ENOENT'});
 });
+
+test('workflow enforces shared lease ownership and restores only a proven failed reservation', { skip: !hasGit && 'git not installed' }, async t=>{
+  const {claimsElsewhere}=await import('../src/shared-claims.ts');
+  const base=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-claim-owner-'));t.after(()=>fs.rm(base,{recursive:true,force:true}));
+  const home=path.join(base,'home'), previous=process.env.PLANTOOL_HOME;process.env.PLANTOOL_HOME=home;
+  t.after(()=>{if(previous===undefined)delete process.env.PLANTOOL_HOME;else process.env.PLANTOOL_HOME=previous;});
+  const main=path.join(base,'main');await fs.mkdir(main);git(main,'init','-q');
+  await initProject({cwd:main});
+  const p1=await openProject({cwd:main}), ticket=await p1.tickets.create({title:'Owner'}), uncertain=await p1.tickets.create({title:'Uncertain write'});
+  git(main,'add','-A');git(main,'commit','-qm','plan');
+  const wt=path.join(base,'wt');git(main,'worktree','add','-q',wt);
+  const p2=await openProject({cwd:wt});
+  const alice=await p1.claim(ticket.id,{agent:'alice'});
+  await assert.rejects(()=>p2.finish(ticket.id,{agent:'bob'}),{code:'CONFLICT'});
+  await assert.rejects(()=>p2.release(ticket.id,{agent:'bob'}),{code:'CONFLICT'});
+  assert.equal((await p2.tickets.get(ticket.id)).status,'todo');
+  const before=await claimsElsewhere(p2);
+  const update=p2.tickets.update;
+  p2.tickets.update=async()=>{throw new Error('injected before write');};
+  try {await assert.rejects(()=>p2.claim(ticket.id,{agent:'bob',force:true}),/injected before write/);}
+  finally {p2.tickets.update=update;}
+  assert.deepEqual(await claimsElsewhere(p2),before,'failed takeover restores exact prior lease');
+  assert.equal((await p1.tickets.get(ticket.id)).assignee.agent,alice.assignee.agent);
+  const bob=await p2.claim(ticket.id,{agent:'bob',force:true});
+  await assert.rejects(()=>p1.finish(ticket.id,{agent:'alice'}),{code:'CONFLICT'});
+  await assert.rejects(()=>p1.release(ticket.id,{agent:'alice'}),{code:'CONFLICT'});
+  assert.equal((await p1.tickets.get(ticket.id)).status,'in_progress');
+  assert.equal((await claimsElsewhere(p1)).get(ticket.id).expiresAt,bob.assignee.expiresAt);
+  await p2.finish(ticket.id,{agent:'bob'});
+  assert.equal((await claimsElsewhere(p1)).has(ticket.id),false);
+  // An error after a real ticket write must not erase the new reservation.
+  p2.tickets.update=async(...args)=>{await update(...args);throw new Error('injected after write');};
+  try {await assert.rejects(()=>p2.claim(uncertain.id,{agent:'bob'}),/injected after write/);}
+  finally {p2.tickets.update=update;}
+  assert.equal((await claimsElsewhere(p1)).get(uncertain.id).agent,'bob');
+  await assert.rejects(()=>p1.claim(uncertain.id,{agent:'alice'}),{code:'CONFLICT'});
+  assert.equal((await p2.tickets.get(uncertain.id)).assignee.agent,'bob');
+  await p2.release(uncertain.id,{agent:'bob'});
+});
