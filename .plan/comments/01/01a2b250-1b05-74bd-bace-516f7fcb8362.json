@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b250-1b05-74bd-bace-516f7fcb8362",
+  "ticketId": "01a2b24e-4a31-7b9b-9169-79605fa08da6",
+  "body": "Moved document, comment and relationship command handlers into strict TS using canonical APIs. Validates required inputs and relation types, supports removing the exact directed relation by keys, UUID pair or relation id. Batches PLAN-165/166/167 with separate targeted tests and local commits, then one full check.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T12:25:23.973Z"
+}

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b24c-a91b-7345-a44c-68505611c3fb",
+  "ticketId": "01a2b241-a3b0-7317-b161-ee58ce2b6238",
+  "body": "Moved roadmap structure, timeline, relation graph, dependency graph and completion backfill command dispatch to strict TS with validated options and canonical outputs. Preserves pagination, snapshot guards and dependency context.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T12:21:38.204Z"
+}

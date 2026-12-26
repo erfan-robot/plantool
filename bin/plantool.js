@@ -1,13 +1,16 @@
 #!/usr/bin/env node
-import { initProject, openProject, PlanError, NotFoundError } from '../src/index.js';
+import { initProject, openProject, PlanError } from '../src/index.js';
 import { onboardText } from '../src/onboard.ts';
 import { versionText } from '../src/runtime-metadata.ts';
 import { registerProject, addProjectPath, removeProject, listProjects, pruneProjects, registryHome } from '../src/registry.js';
 const autoRegister=async p=>{if(process.env.PLANTOOL_NO_REGISTER==='1')return;try{await registerProject(p);}catch{}};
-import { createCliOutput, contextCutLine, impactText, qualifiedMap, qname } from '../src/cli-output.ts';
+import { createCliOutput, impactText, qualifiedMap, qname } from '../src/cli-output.ts';
 import { qualifiedNames } from '../src/design-model.ts';
 import { parse, json, labels, items, one } from '../src/cli-arguments.ts';
 import { ticketCommand, workflowCommand } from '../src/cli-ticket-workflow.ts';
+import { roadmapCommand } from '../src/cli-roadmap.ts';
+import { readCommand } from '../src/cli-read.ts';
+import { recordsCommand } from '../src/cli-records.ts';
 import { serve } from '../src/server.js';
 import { guide, GUIDE_TOPICS } from '../src/guide.ts';
 
@@ -154,63 +157,8 @@ async function main(argv) {
   if(command==='status'&&sub==='list') {const {opts}=parse(rest);out(project.config.statuses,opts.format);return;}
   if(command==='status'&&sub==='add') {const {opts,positional}=parse(rest),name=positional[0]?.trim();if(!name)throw new Error('Usage: plantool status add NAME');if(project.config.statuses.includes(name)){out(opts.format==='json'?{added:false,statuses:project.config.statuses}:`Status already configured: ${name}`,opts.format);return;}const statuses=[...project.config.statuses];const at=name==='in_planning'?Math.max(0,statuses.indexOf('todo')+1):statuses.length;statuses.splice(at,0,name);await project.saveConfig({...project.config,statuses});out(opts.format==='json'?{added:true,statuses}:`Added status ${name}. Existing tickets were not changed.`,opts.format);return;}
   if(command==='ticket'&&await ticketCommand(project,sub,rest,out))return;
-  if(command==='tree') {
-    const {opts,positional}=parse([sub,...rest].filter(Boolean));
-    const enriched=opts.fields==='plan'||['status','hide','kind','ready','blocked','query','verbose','snapshot'].some(k=>opts[k]!==undefined);
-    const options={maxDepth:opts.max_depth===undefined?Infinity:Number(opts.max_depth),limit:Number(opts.limit??(enriched?50:5000)),offset:Number(opts.offset??0),fields:opts.fields??(enriched?'plan':'full')};
-    if(!enriched){out(await project.tree(positional[0]??null,options),opts.format);return;}
-    const page=await project.roadmap.structure(positional[0]??null,{...options,status:labels(opts.status),hide:labels(opts.hide),kind:labels(opts.kind),ready:!!opts.ready,blocked:!!opts.blocked,query:one(opts.query),snapshot:one(opts.snapshot)});
-    if(opts.format==='json'){out(page,'json');return;}
-    for(const row of page.items){out([{...row,title:row.title+(row.contextOnly?' [context]':'')}]);if(opts.verbose)for(const b of row.blockedBy??[])console.log(`             ← ${b.via==='provider'?'provider':'blocked by'} ${b.key??b.id}  ${b.title}`);}
-    if(!page.items.length)console.log('No matching items.');
-    if(page.nextOffset!==null)console.log(`More: --offset ${page.nextOffset} --snapshot ${page.snapshot}`);
-    return;
-  }
-  if(command==='timeline') {
-    const {opts}=parse([sub,...rest].filter(Boolean));
-    const page=await project.timeline({since:one(opts.since),until:one(opts.until),status:labels(opts.status),kind:labels(opts.kind),order:one(opts.order)??'asc',limit:Number(opts.limit??50),offset:Number(opts.offset??0),snapshot:one(opts.snapshot)});
-    if(opts.format==='json'){out(page,'json');return;}
-    for(const row of page.items)console.log(`${row.completedAt}  ${(row.key??row.id).padEnd(10)}  ${row.title}${row.completionSource==='updatedAt'?' [estimated from updatedAt]':''}`);
-    if(!page.items.length)console.log('No completed tickets in this range.');
-    if(page.nextOffset!==null)console.log(`More: --offset ${page.nextOffset} --snapshot ${page.snapshot}`);
-    return;
-  }
-  if(command==='graph') {
-    const {opts,positional}=parse([sub,...rest].filter(Boolean));
-    if(positional.length||Object.keys(opts).some(k=>!['root','limit','format'].includes(k)))throw new PlanError('Use graph [--root ID] [--limit N] [--format json]','USAGE_ERROR');
-    const result=await project.relationGraph({root:one(opts.root),limit:Number(one(opts.limit)??200)});
-    if(opts.format==='json'){out(result,'json');return;}
-    const nodes=new Map(result.nodes.map(n=>[n.id,n]));
-    const label=id=>{const n=nodes.get(id);return `${n.key??n.id} ${n.title}`;};
-    for(const edge of result.edges)console.log(`${label(edge.sourceId)} [${edge.type}] ${label(edge.targetId)}`);
-    if(!result.edges.length)console.log('No relations to draw.');
-    console.log(`${result.nodes.length}/${result.totalNodes} nodes, ${result.edges.length} edges, ${result.hidden} hidden tickets (no relation), ${result.layers} layers.`);
-    return;
-  }
-  if(command==='deps') {
-    const {opts,positional}=parse([sub,...rest].filter(Boolean));
-    if(positional.length||Object.keys(opts).some(k=>!['root','include-finished','limit','snapshot','format'].includes(k)))throw new PlanError('Use deps [--root ID] [--include-finished] [--limit N] [--snapshot TOKEN] [--format json]','USAGE_ERROR');
-    const result=await project.deps({root:one(opts.root),includeFinished:!!opts['include-finished'],limit:Number(one(opts.limit)??200),snapshot:one(opts.snapshot)});
-    if(opts.format==='json'){out(result,'json');return;}
-    const nodes=new Map(result.nodes.map(n=>[n.id,n]));
-    const label=id=>{const n=nodes.get(id);return `${n.key??n.id} ${n.title}${n.contextOnly?' [context]':''}`;};
-    for(const edge of result.edges)console.log(`${label(edge.targetId)} ← ${label(edge.sourceId)} [${edge.via}${edge.inherited?', inherited':''}]${edge.components?.length?' '+edge.components.map(c=>`${c.name} (${c.stage})`).join(', '):''}`);
-    if(!result.edges.length)console.log(result.truncated?'No edges fit within the node limit.':'No matching dependencies.');
-    console.log(`${result.nodes.length}/${result.totalNodes} nodes, ${result.edges.length}/${result.totalEdges} edges.`);
-    if(result.truncated)console.log(`Omitted ${result.omittedNodes} nodes and ${result.omittedEdges} edges. Narrow with --root ID (maximum 200 nodes and 500 edges).`);
-    return;
-  }
-  if(command==='roadmap'&&sub==='backfill-completion') {const {opts}=parse(rest);out(await project.roadmap.backfillCompletion({dryRun:!!opts['dry-run']}),opts.format);return;}
-  if(['goal','plan','decision'].includes(command)&&sub==='create') {const {opts}=parse(rest);const kind={goal:'goals',plan:'plans',decision:'decisions'}[command];out(await project.documents.create(kind,{title:opts.title,body:opts.body??'',links:opts.links?opts.links.split(',').filter(Boolean):[]}),opts.format);return;}
-  if(['goal','plan','decision'].includes(command)&&['list','show','update'].includes(sub)) {const {opts,positional}=parse(rest);const kind={goal:'goals',plan:'plans',decision:'decisions'}[command];
-    if(sub==='list'){const all=await project.documents.list(kind,{body:false});if(opts.format==='json'){out(all,'json');return;}if(!all.length)console.log('No documents.');for(const d of all)console.log(`${d.id}  ${d.status}  ${d.title}`);return;}
-    if(sub==='show'){const r=await project.documents.getVersioned(kind,positional[0]);if(opts.format==='json'){out({...r.document,revision:r.revision},'json');return;}console.log(`${command} ${r.document.id}  ${r.document.status}  ${r.document.title}\nlinks: ${(r.document.links??[]).join(', ')||'none'}\n\n${r.document.body??''}`);return;}
-    const patch={};for(const k of ['title','status','body'])if(opts[k]!==undefined)patch[k]=opts[k];if(opts.links!==undefined)patch.links=labels(opts.links);const r=await project.documents.update(kind,positional[0],patch);out(opts.format==='json'?{...r.document,revision:r.revision,changed:r.changed}:(r.changed?`Updated ${command} ${r.document.id}`:'No changes.'),opts.format);return;}
-  if(command==='comment'&&sub==='add') {const {opts,positional}=parse(rest);out(await project.comments.add(positional[0],{body:positional.slice(1).join(' '),author:one(opts.author)??process.env.PLANTOOL_AGENT??undefined}),opts.format);return;}
-  if(command==='comment'&&sub==='list') {const {opts,positional}=parse(rest);const all=await project.comments.list((await project.tickets.get(positional[0])).id);if(opts.format==='json'){out(all,'json');return;}console.log(all.length?all.map(c=>`${c.author??'local'} · ${c.createdAt}\n  ${String(c.body).split('\n').join('\n  ')}`).join('\n\n'):'No comments yet.');return;}
-  if(command==='relation'&&sub==='add') {const {positional}=parse(rest);out(await project.relations.add(...positional));return;}
-  if(command==='relation'&&sub==='list') {const {positional,opts}=parse(rest);out(await project.relations.list(positional[0]),opts.format);return;}
-  if(command==='relation'&&sub==='remove') {const {positional}=parse(rest);let id=positional[0];if(positional.length===3){const match=(await project.relations.list(positional[0])).find(r=>r.sourceId===positional[0]&&r.targetId===positional[1]&&r.type===positional[2]);if(!match)throw new NotFoundError('No matching relationship');id=match.id;}await project.relations.remove(id);out(`Removed relationship ${id}`);return;}
+  if(await roadmapCommand(project,command,sub,rest,out))return;
+  if(await recordsCommand(project,command,sub,rest,out))return;
   if(await workflowCommand(project,command,[sub,...rest].filter(Boolean),out))return;
   if(command==='component'&&sub==='add') {const {opts}=parse(rest);const c=await project.components.create({kind:opts.kind,name:opts.name,parentId:opts.parent,description:opts.description});out(opts.format==='json'?c:`component ${c.id}  ${c.kind} ${await qname(project,c.id)}`,opts.format);return;}
   if(command==='component'&&sub==='list') {const {opts}=parse(rest);const all=await project.components.list(),q=qualifiedNames(all),ks=new Map((await project.contracts.list()).map(k=>[k.componentId,k]));const rows=all.map(c=>({...c,qualifiedName:q.get(c.id),contractVersion:ks.get(c.id)?.version??null})).sort((a,b)=>a.qualifiedName.localeCompare(b.qualifiedName));if(opts.format==='json'){out(rows,'json');return;}if(!rows.length)console.log('No components.');for(const r of rows)console.log(`${r.id}  ${r.kind.padEnd(12)}  ${r.qualifiedName}${r.contractVersion?`  (contract v${r.contractVersion})`:''}`);return;}
@@ -224,8 +172,7 @@ async function main(argv) {
   if(command==='codeplan'&&sub==='remove') {const {positional}=parse(rest);await project.codePlan.remove(positional[0],positional[1],positional[2]);out(`Removed ${positional[1]} ${positional[2]} from ${positional[0]}`);return;}
   if(command==='codeplan'&&sub==='show') {const {positional}=parse(rest);out((await project.context(positional[0],{budget:1e9})).codePlan??{},'json');return;}
   if(command==='new') {const {opts,positional}=parse([sub,...rest].filter(Boolean));const title=positional.join(' ').trim();if(!title)throw new Error('Usage: plantool new "What you want to build" [--why TEXT] [--checklist product]');const t=await project.tickets.create({title,kind:'feature',why:one(opts.why),description:one(opts.description),createdBy:process.env.PLANTOOL_AGENT||undefined});const r=await project.checklists.apply(t.id,one(opts.checklist)??'product');if(opts.format==='json'){out({ticket:t,...r},'json');return;}console.log(`${project.ticketKey(t)??t.id}  ${title}`);for(const c of r.created)console.log(`  ${(c.key??c.id).padEnd(8)} ${c.title}`);if(r.coverage.undecided.length)console.log(`Optional, decide later: ${r.coverage.undecided.join(', ')} (plantool checklist status ${project.ticketKey(t)??t.id})`);console.log(`\nNext: fill in the goal, add options to the decisions, then show the person: plantool decisions\nMethod: plantool guide`);return;}
-  if(command==='fields') {const {opts,positional}=parse([sub,...rest].filter(Boolean));const kinds=positional.length?positional:['task','feature','bug','decision','option'];const rows=Object.fromEntries(kinds.map(k=>[k,project.fields(k)]));if(opts.format==='json'){out(rows,'json');return;}for(const k of kinds){console.log(`${k}:`);for(const f of rows[k])console.log(`  ${f.name.padEnd(13)} ${(f.type+(f.values?' ('+f.values.join('|')+')':'')).padEnd(22)} ${f.help??f.label}${f.custom?'  [project]':''}`);}return;}
-  if(command==='which') {const {opts,positional}=parse([sub,...rest].filter(Boolean));const q=positional[0];if(!q)throw new Error('Usage: plantool which PATH');const norm=x=>String(x).replaceAll('\\','/').replace(/^\.\//,'').replace(/\/+$/,'');const target=norm(q);const hit=f=>{const x=norm(f);return x===target||target.startsWith(x+'/')||x.startsWith(target+'/');};const rows=(await project.tickets.list({limit:Infinity})).map(t=>({t,planned:(t.files??[]).filter(hit),changed:(t.outcome?.changedFiles??[]).filter(hit)})).filter(r=>r.planned.length||r.changed.length).map(({t,planned,changed})=>({id:t.id,key:project.ticketKey(t),title:t.title,status:t.status,planned,changed}));if(opts.format==='json'){out(rows,'json');return;}console.log(rows.length?rows.map(r=>`${r.key??r.id}  ${r.status.padEnd(11)} ${r.title}${r.planned.length?'  planned: '+r.planned.join(', '):''}${r.changed.length?'  changed: '+r.changed.join(', '):''}`).join('\n'):`No ticket mentions ${q}.`);return;}
+  if(await readCommand(project,command,sub,rest,out))return;
   if(command==='ask') {const {opts,positional}=parse([sub,...rest].filter(Boolean));const q=[sub,...rest].length?positional.join(' '):'';const r=await project.decisions.ask(q,{parentId:opts.parent,options:items(opts.options)??[],criteria:one(opts.criteria),owner:opts.owner,reversible:opts.reversible?true:opts.irreversible?false:undefined,decideBy:one(opts.decide_by),why:one(opts.why),blocks:labels(opts.blocks)??[],priority:opts.priority,createdBy:process.env.PLANTOOL_AGENT||undefined});if(opts.format==='json'){out(r,'json');return;}console.log(`decision ${project.ticketKey(r.decision)??r.decision.id}  ${r.decision.title}  (decided by ${r.decision.decision.owner})`);for(const o of r.options)console.log(`  option ${project.ticketKey(o)??o.id}  ${o.title}`);return;}
   if(command==='option'&&sub==='add') {const {opts,positional}=parse(rest);const o=await project.decisions.addOption(positional[0],{title:one(opts.title)??positional.slice(1).join(' '),why:one(opts.why),pros:items(opts.pros)??[],cons:items(opts.cons)??[],risks:items(opts.risks),size:one(opts.size),createdBy:process.env.PLANTOOL_AGENT||undefined});out(opts.format==='json'?o:`option ${project.ticketKey(o)??o.id}  ${o.title}`,opts.format);return;}
   if(command==='option'&&sub==='score') {const {opts,positional}=parse(rest);const scores={};for(const s of positional.slice(1)){const i=s.lastIndexOf('=');if(i<1)throw new Error('Use criterion=score, e.g. performance=4');scores[s.slice(0,i)]=s.slice(i+1);}const o=await project.decisions.score(positional[0],scores);out(opts.format==='json'?o:`Scored ${o.title}: ${Object.entries(o.option.scores).map(([k,v])=>k+'='+v).join(', ')}`,opts.format);return;}
@@ -267,16 +214,7 @@ async function main(argv) {
     if(sub==='check'){const w=await project.checklists.check();if(fmt==='json'){out(w,'json');return;}console.log(w.length?w.map(x=>`! ${x.message}`).join('\n'):'All checklist items are covered.');return;}
     if(sub==='init'){const r=await project.checklists.init(positional[0],{from:opts.from});out(fmt==='json'?r:`Wrote ${r.file}; edit it to fit this project.`,fmt);return;}
     throw new Error('Usage: plantool checklist list|show|suggest|apply|status|skip|unskip|check|init');}
-  if(command==='check') {const {opts}=parse([sub,...rest].filter(Boolean));const r=await project.check();if(opts.format==='json')out(r,'json');else{for(const e of r.errors)console.log(`✗ ${e.code}  ${e.message}`);for(const w of r.warnings)console.log(`! ${w.code}  ${w.message}`);console.log(r.valid?`Design is consistent (${r.warnings.length} warning(s)).`:`Design has ${r.errors.length} error(s) and ${r.warnings.length} warning(s).`);}if(!r.valid)process.exitCode=1;return;}
   if(command==='keys'&&['init','renumber'].includes(sub)) {const {opts}=parse(rest);const r=sub==='init'?await project.keys.init({key:opts.key}):await project.keys.renumber();if(opts.format==='json'){out(r,'json');return;}if(sub==='init')console.log(`Project key ${r.key}; numbered ${r.assigned} of ${r.total} tickets.`);else{for(const c of r.changed)console.log(`${c.from} -> ${c.to}  ${c.id}`);console.log(r.changed.length?`Renumbered ${r.changed.length} ticket(s).`:'No duplicate keys.');}return;}
-  if(command==='index') {const {opts}=parse(rest);const action=sub&&!sub.startsWith('--')?sub:'status';if(action==='status'){const s=await project.semantic.status();if(opts.format==='json'){out(s,'json');return;}console.log(s.available?`Semantic index ready (${s.sources} sources, ${s.chunks} chunks, generation ${s.generation}${s.indexing?', updating':''}).`:`Semantic search unavailable: ${s.reason??s.error??s.status}`);return;}
-    if(action==='update'||action==='rebuild'){let last=0;const r=await project.semantic[action==='rebuild'?'rebuild':'update']({onProgress:({done,total})=>{if(process.stderr.isTTY&&Date.now()-last>500){last=Date.now();process.stderr.write(`\rIndexing ${done}/${total} …`);}}});if(process.stderr.isTTY)process.stderr.write('\r');if(opts.format==='json'){out(r,'json');return;}console.log(`Index up to date: ${r.sources} sources, ${r.chunks} chunks (${r.changed} changed, ${r.embedded} texts embedded) with ${r.model}.`);return;}
-    throw new Error(`Unknown index command: ${action}`);}
-  if(command==='similar') {const {opts,positional}=parse([sub,...rest].filter(Boolean));const common={limit:Number(opts.limit??5),minScore:Number(opts.min??0),minStrength:opts.strength!==undefined?Number(opts.strength):-Infinity};const rows=opts.text!==undefined?await project.semantic.similarText(String(opts.text),common):await project.semantic.similar(positional[0],common);if(opts.format==='json'){out(rows,'json');return;}if(!rows.length){console.log('No similar tickets above the threshold.');return;}for(const r of rows)console.log(`${r.score.toFixed(2)}  z ${r.strength.toFixed(1).padStart(4)}  ${(r.key??r.id).padEnd(10)} ${r.title}${r.likelyOverlap?'  ← likely overlap':''}${r.relation?`  [${r.relation}]`:''}`);return;}
-  if(command==='search'&&['semantic','hybrid'].includes(parse([sub,...rest].filter(Boolean)).opts.mode)) {const {opts,positional}=parse([sub,...rest].filter(Boolean));const q=positional.join(' ');const types=labels(opts.type);const r=opts.mode==='semantic'?{mode:'semantic',...(await project.semantic.search(q,{types,limit:Number(opts.limit??20)}))}:await project.semantic.hybrid(q,{types});const hits=r.hits.slice(0,Number(opts.limit??20));if(opts.format==='json'){out({...r,hits},'json');return;}if(r.fallbackReason)console.log(`(keyword only: ${r.fallbackReason})`);if(!hits.length){console.log('No results.');return;}for(const h of hits){const t=h.type==='ticket'?(await project.tickets.get(h.id).then(x=>project.ticketKey(x)).catch(()=>null)):null;console.log(`${(t??h.id.slice(0,8)).padEnd(10)}  ${h.type.padEnd(8)}  ${h.similarity!==undefined?h.similarity.toFixed(2)+' ':''}${h.title}`);}return;}
-  if(command==='search') {const {opts,positional}=parse([sub,...rest].filter(Boolean));const page=await project.searchPage(positional.join(' '),{offset:Number(opts.offset??0),limit:Number(opts.limit??20),types:labels(opts.type)});if(opts.format==='json'){out(page,'json');return;}if(!page.items.length){console.log('No results.');return;}for(const h of page.items)console.log(`${(h.key??h.id).padEnd(10)}  ${h.type.padEnd(8)}  ${h.title}`);console.log(`${page.offset+1}-${page.offset+page.items.length} of ${page.total}${page.nextOffset!==null?`; next: --offset ${page.nextOffset}`:''}`);return;}
-  if(command==='context') {const {opts,positional}=parse([sub,...rest].filter(Boolean));const result=await project.context(positional[0],{budget:Number(opts.budget??24000)});if(result.truncated)console.error(contextCutLine(result));out(result,opts.format);return;}
-  if(command==='validate') {const {opts}=parse([sub,...rest].filter(Boolean));const result=await project.validate();out(result,opts.format);if(!result.valid)process.exitCode=1;return;}
   throw new Error(`Unknown command: ${command}\n\n${usage}`);
 }
 try { await main(process.argv.slice(2)); }

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b24e-4997-714f-8426-69a09cb34c18",
+  "ticketId": "01a2b24c-a9aa-7342-a420-a6169cf2698a",
+  "body": "Moved CLI search, semantic index and similar, context, fields, file lookup and validation/check commands into strict TypeScript using canonical project APIs and shared option helpers. Offline hybrid fallback and JSON/exit contracts preserved; default index --format json now correctly parses the option.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T12:23:24.823Z"
+}

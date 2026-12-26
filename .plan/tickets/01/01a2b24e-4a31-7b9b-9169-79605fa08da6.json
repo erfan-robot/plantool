@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b24e-4a31-7b9b-9169-79605fa08da6",
+  "number": 167,
+  "title": "Type CLI document, comment and relationship commands",
+  "kind": "task",
+  "description": "Move goal/plan/decision documents, comments and relation commands into strict TypeScript using canonical record APIs, validate mutation arguments and preserve text/JSON output. Resolve human-readable ticket keys for relation removal.",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d620-7e8e-be37-9a31057887b9",
+  "why": "The remaining basic CLI data operations need typed boundaries and stable relationship behavior.",
+  "acceptance": [
+    {
+      "text": "Strict document/comment/relation dispatch through the actual CLI",
+      "met": true
+    },
+    {
+      "text": "CRUD and relationship key/UUID regressions pass",
+      "met": true
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T12:23:24.977Z",
+  "updatedAt": "2026-12-26T12:25:23.935Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Moved document, comment and relationship command handlers into strict TS using canonical APIs. Validates required inputs and relation types, supports removing the exact directed relation by keys, UUID pair or relation id. Batches PLAN-165/166/167 with separate targeted tests and local commits, then one full check.",
+    "verifiedBy": "21 focused record/workflow regressions including actual CLI key/UUID relation removal and document CRUD; 34 exact old/new stdout, stderr and exit comparisons for all three command groups; full batch deno task check: 222 core + 2 Pages passed, one opt-in ignored.",
+    "changedFiles": [
+      "bin/plantool.js",
+      "src/cli-records.ts",
+      "deno-tests/cli-records-check.ts",
+      "test/cli-records.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T12:25:23.935Z"
+}
