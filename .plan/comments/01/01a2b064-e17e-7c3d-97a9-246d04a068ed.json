@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b064-e17e-7c3d-97a9-246d04a068ed",
+  "ticketId": "01a2b056-08d3-7d40-b60a-61ccb466abd6",
+  "body": "Strict code-plan-api.ts typed role-specific stage/needs options and valid keys, shared canonical workflow UUID lock with inner ticket revision, preserved component resolution and removes empty plan. Typed design-api.ts attachment and compatibility-only design.js reexports.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T03:28:51.070Z"
+}

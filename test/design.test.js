@@ -397,3 +397,41 @@ test('schema record validation preserves legacy version defaults, rejects corrup
   await assert.rejects(()=>p.types.set('Legacy','string'),{code:'CONFLICT'});
   assert.equal(await fs.readFile(typeFile,'utf8'),before);
 });
+
+test('typed code-plan mutations serialize alias-key writers and reject malformed keys or options',async t=>{
+  const p=await project(t), p2=await openProject({cwd:p.root});
+  const a=await p.components.create({kind:'function',name:'A'}),b=await p.components.create({kind:'function',name:'B'}),ticket=await p.tickets.create({title:'Concurrent plan'});
+  const key=p.ticketKey(ticket);
+  const added=await Promise.all([p.codePlan.add(key,'implements',a.id,{stage:'mock'}),p2.codePlan.add(ticket.id,'consumes',b.id,{needs:'full',requires:['id','id']})]);
+  assert.equal(added.length,2);
+  assert.deepEqual(await p.codePlan.get(key),{implements:[{component:a.id,stage:'mock'}],consumes:[{component:b.id,requires:['id'],needs:'full'}]});
+  const before=await p.tickets.getVersioned(ticket.id);
+  for(const [kind,opts] of [['__proto__',{}],['bad',{}],['implements',{component:b.id}],['implements',{requires:['x']}],['consumes',{stage:'mock'}],['consumes',{needs:'wrong'}],['changes',null]]){
+    await assert.rejects(()=>p.codePlan.add(key,kind,a.id,opts),{code:'VALIDATION'});
+  }
+  await assert.rejects(()=>p.codePlan.remove(key,'__proto__',a.id),{code:'VALIDATION'});
+  assert.equal((await p.tickets.getVersioned(ticket.id)).revision,before.revision);
+  await Promise.all([p.codePlan.remove(key,'implements',a.id),p2.codePlan.add(ticket.id,'changes',a.id)]);
+  assert.deepEqual(await p.codePlan.get(key),{consumes:[{component:b.id,requires:['id'],needs:'full'}],changes:[{component:a.id}]});
+  await p.codePlan.remove(key,'changes',a.id);await p.codePlan.remove(key,'consumes',b.id);
+  assert.equal((await p.tickets.get(key)).codePlan,null);
+});
+test('code-plan CLI preserves stage and needs flags and rejects options on the wrong role',async t=>{
+  const p=await project(t);
+  const component=await p.components.create({kind:'function',name:'Service'});
+  const ticket=await p.tickets.create({title:'CLI actor'});
+  const {spawnSync}=await import('node:child_process');const {fileURLToPath}=await import('node:url');
+  const cli=fileURLToPath(new URL('../bin/plantool.js',import.meta.url));
+  const run=(...args)=>spawnSync(process.execPath,[cli,...args],{cwd:p.root,env:{...process.env,PLANTOOL_NO_REGISTER:'1'},encoding:'utf8'});
+  const key=p.ticketKey(ticket);
+  const add=run('codeplan','add',key,'implements','Service','--stage','mock','--format','json');
+  assert.equal(add.status,0,add.stderr);
+  assert.deepEqual(JSON.parse(add.stdout).implements,[{component:component.id,stage:'mock'}]);
+  const consume=run('codeplan','add',key,'consumes','Service','--needs','mock','--requires','value','--format','json');
+  assert.equal(consume.status,0,consume.stderr);
+  assert.deepEqual(JSON.parse(consume.stdout).consumes,[{component:component.id,requires:['value'],needs:'mock'}]);
+  assert.notEqual(run('codeplan','add',key,'implements','Service','--needs','mock').status,0);
+  assert.notEqual(run('codeplan','remove',key,'__proto__','Service').status,0);
+  assert.equal(run('codeplan','remove',key,'implements','Service').status,0);
+  assert.equal((await p.codePlan.get(key)).implements,undefined);
+});
