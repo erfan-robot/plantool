@@ -5,7 +5,7 @@
   "title": "Type the design consistency diagnostics and context projection",
   "kind": "task",
   "description": "Typed check/project diagnostics and resolved code-plan context. Reuse typed graph and schema impact, preserve existing diagnostics and ordering; align ONLY_MOCK_PROVIDER with component-specific stage resolution and diagnose corrupt graph cycles without hanging.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,28 @@
   "acceptance": [
     {
       "text": "Strict check and context results",
-      "met": false
+      "met": true
     },
     {
       "text": "Diagnostics, provider stages and context parity tests pass",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T02:06:34.671Z",
-  "updatedAt": "2026-12-26T02:06:34.671Z"
+  "updatedAt": "2026-12-26T03:02:45.529Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Strict design-diagnostics.ts typed checks and resolved code-plan projection; reuse component-specific stageOf and canonical dependency-cycle checker, add bounded component cycle diagnostics and preserve own type names. Stable context projection and diagnostic ordering; load relations once.",
+    "verifiedBy": "deno task check: 179 core + 2 Pages tests passed, one opt-in ignored; existing design/CLI/HTTP/context parity plus relevant mock-provider and corrupt component cycle/prototype-safe recursive type regressions",
+    "changedFiles": [
+      "src/design-diagnostics.ts",
+      "src/design.js",
+      "deno.json",
+      "deno-tests/design-diagnostics-check.ts",
+      "test/design.test.js"
+    ]
+  },
+  "completedAt": "2026-12-26T03:02:45.529Z"
 }

@@ -5,7 +5,7 @@
   "title": "Type design model and diagnostics",
   "kind": "task",
   "description": "Migrate design graph, qualified names, provider stage resolution, schema diff and consistency check diagnostics. Split if needed.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,21 @@
   "acceptance": [
     {
       "text": "Design model is typed",
-      "met": false
+      "met": true
     },
     {
       "text": "Provider and contract diagnostics tests pass",
-      "met": false
+      "met": true
     }
   ],
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T20:50:58.851Z",
-  "updatedAt": "2026-12-26T02:06:33.960Z"
+  "updatedAt": "2026-12-26T03:02:46.165Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "PLAN138 typed design model, PLAN139 typed schema change impact, PLAN140 typed diagnostics/context complete.",
+    "verifiedBy": "strict Deno typecheck and 181 passed tests: provider and contract diagnostics, context and public Pages"
+  },
+  "completedAt": "2026-12-26T03:02:46.165Z"
 }

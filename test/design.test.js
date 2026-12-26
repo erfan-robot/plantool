@@ -274,3 +274,42 @@ test('schema enums compare JSON values and nested array contract impact reaches 
   assert.deepEqual(preview.impact.affectedConsumers.map(x=>x.ticketId),[consumer.id]);
   assert.equal((await p.contracts.get(c.id)).version,1,'dry run must not change the stored contract');
 });
+
+test('design diagnostics use relevant component stages even when a mock builds unrelated full work',async t=>{
+  const p=await project(t);
+  const service=await p.components.create({kind:'service',name:'Service'});
+  const method=await p.components.create({kind:'method',name:'get',parentId:service.id});
+  const unrelated=await p.components.create({kind:'function',name:'Unrelated'});
+  await p.contracts.set(method.id,{output:{value:'string'}});
+  const mock=await p.tickets.create({title:'Mock with other work'});
+  const consumer=await p.tickets.create({title:'Needs full service'});
+  await p.codePlan.add(mock.id,'implements',service.id,{stage:'mock'});
+  await p.codePlan.add(mock.id,'implements',unrelated.id);
+  await p.codePlan.add(consumer.id,'consumes',method.id);
+  const warn=async()=> (await p.check()).warnings.some(w=>w.code==='ONLY_MOCK_PROVIDER'&&w.ticketId===consumer.id);
+  assert.equal(await warn(),true);
+  await p.codePlan.add(mock.id,'implements',method.id);
+  assert.equal(await warn(),false,'a relevant full implementation satisfies the requested stage');
+});
+test('design check detects component parent cycles and resolved context preserves own type names',async t=>{
+  const p=await project(t);
+  const a=await p.components.create({kind:'module',name:'A'});
+  const b=await p.components.create({kind:'module',name:'B',parentId:a.id});
+  const independent=await p.components.create({kind:'function',name:'Independent'});
+  await p.types.set('__proto__',{next:'__proto__?'});
+  await p.contracts.set(independent.id,{output:'__proto__'});
+  const consumer=await p.tickets.create({title:'Recursive type consumer'});
+  await p.codePlan.add(consumer.id,'consumes',independent.id);
+  const file=path.join(p.dir,'components',a.id.slice(0,2),a.id+'.json');
+  await fs.writeFile(file,JSON.stringify({...a,parentId:b.id},null,2)+'\n');
+  const fresh=await openProject({cwd:p.root});
+  const result=await fresh.check();
+  const cycle=result.errors.find(e=>e.code==='COMPONENT_PARENT_CYCLE');
+  assert.deepEqual(cycle.components,[a.id,b.id].sort());
+  assert.equal(result.valid,false);
+  const context=await fresh.context(consumer.id,{budget:20000});
+  assert.equal(Object.hasOwn(context.codePlan.types,'__proto__'),true);
+  assert.equal(Object.getPrototypeOf(context.codePlan.types),Object.prototype);
+  assert.equal(context.codePlan.types.__proto__.properties.next.$ref,'__proto__');
+  assert.deepEqual(JSON.parse(JSON.stringify(context.codePlan.types)),context.codePlan.types);
+});
