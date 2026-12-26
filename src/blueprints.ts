@@ -6,7 +6,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
 // @deno-types="./index.d.ts"
-import { NotFoundError, PlanError, ValidationError } from "./index.js";
+import { NotFoundError, PlanError, ValidationError } from "./errors.ts";
 import {
   customFields,
   type FieldConfig,

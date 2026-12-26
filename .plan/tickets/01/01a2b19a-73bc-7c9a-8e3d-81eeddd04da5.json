@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b19a-73bc-7c9a-8e3d-81eeddd04da5",
+  "number": 157,
+  "title": "Type workflow and graph integration adapters",
+  "kind": "task",
+  "description": "Move workflow, graph projection adapters and canonical error imports to strict TypeScript; retain JS compatibility exports.",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b163-1bd9-7813-8f26-d3e9ea909a46",
+  "why": "Typed narrow host boundaries for the project assembly without circular initialization.",
+  "acceptance": [
+    {
+      "text": "Strict typed workflow and graph adapters with no circular error imports",
+      "met": true
+    },
+    {
+      "text": "Real project workflow and projection regression tests pass",
+      "met": true
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T09:06:59.131Z",
+  "updatedAt": "2026-12-26T09:08:17.870Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Canonical workflow and graph integration adapters now use strict TS narrow read/write hosts; compatibility entry points re-export identical functions; canonical errors no longer import project assembly.",
+    "verifiedBy": "deno task check: 202 core + 2 Pages tests passed, 1 opt-in ignored; direct project graph/ranking/claim/release/finish and alias parity, existing CLI/MCP and actual worktree regressions; strict invalid-input compile checks.",
+    "changedFiles": [
+      "src/workflow.ts",
+      "src/workflow.js",
+      "src/relation-graph.js",
+      "src/roadmap-deps.js",
+      "src/design-api.ts",
+      "src/checklists.ts",
+      "src/checklist-model.ts",
+      "src/blueprints.ts",
+      "src/fields.ts",
+      "src/schema.ts",
+      "deno-tests/workflow-adapter-check.ts",
+      "test/workflow.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T09:08:17.870Z"
+}
