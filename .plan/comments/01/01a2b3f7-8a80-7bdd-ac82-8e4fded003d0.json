@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b3f7-8a80-7bdd-ac82-8e4fded003d0",
+  "ticketId": "01a2b3c2-1c02-705b-b9ea-9b79fe742834",
+  "body": "Roadmap structure/timeline/deps/graph render and mode/filter/link controls now executed from strict TypeScript with safe focus, root state, graph style and mode URL handling.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T20:07:54.240Z"
+}

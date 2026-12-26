@@ -24,7 +24,7 @@ test('application paths resolve projects, views, tickets and documents', () => {
 test('the web UI has a decisions view and its script parses', () => {
   const html = renderAppHtml('token');
   assert.match(html,/in_planning:\s*['"]In planning['"]/);
-  assert.ok(html.includes("count(t=>t.status==='in_planning')"));
+  assert.ok(/count\(\(?t\)?\s*=>\s*t.status\s*===\s*["']in_planning["']\)/.test(html));
   assert.ok(html.includes('id="decisions-page"'));
   assert.ok(html.includes('data-view="decisions"'));
   assert.ok(html.includes('id="decision-needs-person"'));
@@ -76,12 +76,12 @@ test('the roadmap has structure, timeline and dependency routes and keeps its co
   assert.ok(html.includes('id="roadmap-status"'));
   assert.ok(html.includes('id="roadmap-range"'));
   assert.ok(html.includes("/api/roadmap/"));
-  assert.ok(html.includes('completionSource===\'updatedAt\''));
+  assert.ok(html.includes('completionSource === "updatedAt"'));
   assert.ok(html.includes('STALE_ROADMAP'));
   assert.ok(html.includes('request === state.roadmapRequest'));
   assert.ok(html.includes('state.roadmapRequest++;'));
   assert.ok(html.includes('state.roadmapCollapsed.has(item.id)'));
-  assert.ok(html.includes('item.rollup===\'blocked\'&&!hasBlockers'))
+  assert.ok(html.includes('item.rollup === "blocked" && !hasBlockers'))
   const script = /<script>([\s\S]*?)<\/script>/.exec(html)?.[1];
   assert.ok(script, 'page has an inline script');
   assert.doesNotThrow(() => new Function(script));

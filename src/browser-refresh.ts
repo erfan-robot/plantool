@@ -84,8 +84,11 @@ export function createBrowserRefresh(
       const notes: string[] = [];
       if (tree) {
         const scroll = get("ticket-nav").scrollTop;
-        await p.loadTree();
+        const loaded = await p.loadTree();
         if (!current()) return false;
+        if (loaded === false) {
+          throw new Error("Ticket list could not be refreshed");
+        }
         get("ticket-nav").scrollTop = scroll;
         notes.push("tickets");
       }

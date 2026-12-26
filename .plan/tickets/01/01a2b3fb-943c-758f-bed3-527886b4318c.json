@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b3fb-943c-758f-bed3-527886b4318c",
+  "number": 187,
+  "title": "Type ticket list rendering and shared UI elements",
+  "kind": "task",
+  "description": "Extract actual hierarchical ticket rows, visible branch/filter limit controls, filter chips and navigation/selection/keyboard handlers, including shared icon/avatar/status markup helpers. Use canonical TreeRow and typed list state, escape custom values, prevent stale focus/invalid controls, retain mobile and deep link behavior. Keep ticket detail editing separate.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d84a-7486-b467-f5f77ed2f834",
+  "why": "The tree loader and index are now strict; the remaining list presentation should use the same types and emitted functions.",
+  "acceptance": [
+    {
+      "text": "Actual list rendering and shared markup/actions emitted from strict TypeScript",
+      "met": false
+    },
+    {
+      "text": "Emitted tests verify hierarchy/filter/branch limits, accessibility, navigation and escaping",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T20:12:18.876Z",
+  "updatedAt": "2026-12-26T20:12:18.876Z"
+}

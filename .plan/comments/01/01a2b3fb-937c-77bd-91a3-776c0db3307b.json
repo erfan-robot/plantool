@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b3fb-937c-77bd-91a3-776c0db3307b",
+  "ticketId": "01a2b3f9-3ca2-7df3-bef7-a047a7c08158",
+  "body": "Canonical tree page validation, bounded pagination, typed index/ancestor helpers, filter/list history and counts are actual browser TypeScript. Late pages and duplicate rows fail safely; failed list refresh stays retryable.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T20:12:18.685Z"
+}

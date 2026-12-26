@@ -95,6 +95,7 @@ export function createWorkspace(
     state.filterLimit = 200;
     state.loadingMore = false;
     state.treeLoaded = false;
+    state.treeError = null;
     state.documents = [];
     state.documentsLoaded = false;
     state.documentCache = new Map();

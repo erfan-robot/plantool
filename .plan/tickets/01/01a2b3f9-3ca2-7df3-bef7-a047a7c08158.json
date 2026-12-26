@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b3f9-3ca2-7df3-bef7-a047a7c08158",
+  "number": 186,
+  "title": "Type ticket tree loading, index and list filter state",
+  "kind": "task",
+  "description": "Extract actual paginated canonical TreeRow loader and unknown response validation, cached hierarchy index and cycle-safe ancestors, filter option controls, list-state history and counts. Keep rendering separate. Guard late pages on project switches and retry errors.",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d84a-7486-b467-f5f77ed2f834",
+  "why": "The tree is shared by overview, board, list and ticket detail; make its actual data source and index checked.",
+  "acceptance": [
+    {
+      "text": "Actual tree loading, list controls and index are emitted from strict TypeScript",
+      "met": true
+    },
+    {
+      "text": "Emitted tests verify canonical DTOs, pagination, project isolation, hierarchy and filter history",
+      "met": true
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T20:09:45.378Z",
+  "updatedAt": "2026-12-26T20:12:18.651Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Canonical tree page validation, bounded pagination, typed index/ancestor helpers, filter/list history and counts are actual browser TypeScript. Late pages and duplicate rows fail safely; failed list refresh stays retryable.",
+    "verifiedBy": "51 focused tests and full deno task check; actual scoped HTTP, paging, corrupt cycles, duplicate pages, late project switch, list filter restoration",
+    "changedFiles": [
+      "src/browser-ticket-tree.ts",
+      "src/browser-foundation.ts",
+      "src/browser-refresh.ts",
+      "src/browser-workspace.ts",
+      "src/ui.ts",
+      "test/browser-ticket-tree.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T20:12:18.651Z"
+}

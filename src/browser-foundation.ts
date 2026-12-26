@@ -1,3 +1,4 @@
+import type { TreeIndex } from "./browser-ticket-tree.ts";
 import type { VersionParts } from "./server-context.ts";
 // Functions in this module execute in the browser, not in the server. They
 // are deliberately self-contained, so Deno can serialize its checked and
@@ -81,7 +82,9 @@ export interface BrowserInitialState extends BrowserNavigationState {
   loadingMore: boolean;
   treeLoaded: boolean;
   treeGeneration: number;
-  index: unknown;
+  index: TreeIndex | null;
+  treeError: string | null;
+  scopeId?: string | null;
   indexSize: number;
   documents: DocumentMetadata[];
   documentsLoaded: boolean;
@@ -130,6 +133,7 @@ export function createBrowserState(): BrowserInitialState {
     treeLoaded: false,
     treeGeneration: 0,
     index: null,
+    treeError: null,
     indexSize: -1,
     documents: [],
     documentsLoaded: false,

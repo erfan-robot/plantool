@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { renderAppHtml,appPath } from '../src/ui.ts';
+import { browserFoundationScript } from '../src/browser-foundation.ts';
+import { browserTicketViewsScript } from '../src/browser-ticket-views.ts';
+import { esc } from '../src/browser-projects.ts';
+import { statusLabel,priorityLabel } from '../src/browser-workspace.ts';
+import { initProject,openProject } from '../src/index.js';
+import { serve } from '../src/server.ts';
+class Element {
+ constructor(fields={}){Object.assign(this,{dataset:{},events:{},queries:new Map(),innerHTML:'',hidden:false,value:'',checked:false,style:{setProperty(){}},classList:{add(){},remove(){}}},fields);}
+ querySelectorAll(s){return this.queries.get(s)||[];}querySelector(s){return this.querySelectorAll(s)[0]??null;}
+ addEventListener(k,f){this.events[k]=f;}focus(){this.focused=true;}
+}
+function fixture(){
+ const source=browserTicketViewsScript(),html=renderAppHtml('test');assert.ok(html.includes(source));assert.ok(html.includes('=createTicketViews(state,boot,document'));
+ const b=vm.createContext({URL,URLSearchParams,Headers,fetch,HTMLInputElement:Element,HTMLSelectElement:Element,CSS:{escape:x=>x}});
+ vm.runInContext(browserFoundationScript()+'\n'+source,b);const state=b.createBrowserState();
+ state.projectId='a1b2c3d4e5f6';state.project={id:state.projectId,name:'<Project>',key:'P',available:true};state.view='overview';
+ const nodes=new Map(),node=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id);},doc={getElementById:node},calls=[];
+ const boot={statuses:['todo','in_planning','in_progress','done']};
+ const make=(api,loadTree=async()=>calls.push('load'))=>b.createTicketViews(state,boot,doc,{api,esc,statusLabel,priorityLabel,typeIcon:esc,priorityIcon:esc,lozenge:esc,avatarHtml:esc,appPath,ticketHref:t=>appPath(state.projectId,'list-ticket',t.id),keyOf:t=>t.key||'',findTicket:id=>state.items.find(t=>t.id===id),ancestorsOf:id=>{const out=[];let t=state.items.find(t=>t.id===id);while(t?.parentId){t=state.items.find(p=>p.id===t.parentId);if(!t)break;out.push(t);}return out;},flash:(...a)=>calls.push(a),loadTree,openTicket:async(id)=>calls.push(['open',id])},b.decodeNextTickets);
+ return {b,state,node,calls,make};
+}
+const row=(id,more={})=>({id,key:'P-'+id,title:'Ticket '+id,kind:'task',status:'todo',priority:'normal',parentId:null,childCount:0,labels:[],updatedAt:new Date().toISOString(),...more});
+
+test('emitted overview and board consume real scoped Next and revision-guarded status API',async t=>{
+ const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-ticket-views-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd});
+ const p=await openProject({cwd});const seed=await p.tickets.create({title:'<Ready>'});const app=await serve({cwd,port:0});t.after(()=>new Promise(r=>{app.server.close(r);app.server.closeAllConnections?.();}));
+ const f=fixture();f.state.projectId=app.defaultProjectId;const raw=await(await fetch(app.url)).text(),csrf=/"csrf":"([a-f0-9]+)"/.exec(raw)[1];
+ const api=f.b.createBrowserApi({csrf},()=>f.state.projectId,(u,o)=>{const headers=new Headers(o.headers);if(o.method&&o.method!=='GET')headers.set('origin',new URL(app.url).origin);return fetch(app.url+u,{...o,headers});});f.state.items=(await api('/api/tree')).items;
+ const views=f.make(api,async()=>{f.state.items=(await api('/api/tree')).items;});await views.renderSummary();
+ assert.match(f.node('summary-grid').innerHTML,/Ready to start/);assert.match(f.node('summary-next').innerHTML,/&lt;Ready&gt;/);assert.match(f.node('summary-next').innerHTML,/next-why/);
+ const n=f.b.decodeNextTickets(await api('/api/next'));assert.equal(n[0].id,seed.id);assert.throws(()=>f.b.decodeNextTickets([{id:'bad'}]),/Invalid Next/);
+ f.state.view='board';views.renderBoard();assert.match(f.node('board').innerHTML,/&lt;Ready&gt;/);assert.equal(await views.moveCard(seed.id,'in_progress'),true,JSON.stringify(f.calls));assert.equal((await p.tickets.get(seed.id)).status,'in_progress');
+ assert.equal(await views.moveCard(seed.id,'not-a-status'),false);assert.equal((await p.tickets.get(seed.id)).status,'in_progress');
+});
+
+test('board filters, configured columns, keyboard move and late project switch prevention',async()=>{
+ const f=fixture();f.state.view='board';f.state.items=[row('a',{childCount:1,title:'<Parent>'}),row('b',{parentId:'a',title:'Child',labels:['<unsafe>']}),row('c',{kind:'bug',status:'in_progress'})];
+ const requests=[];let pending=false,resolve;const views=f.make(async(u,o)=>{requests.push([u,o]);if(pending){await new Promise(r=>{resolve=r;});return {revision:'rev'};}return u.endsWith('/versioned')?{revision:'rev'}:{};});
+ views.installBoard();f.node('board-parent').value='a';f.node('board-leaves').checked=true;assert.deepEqual(Array.from(views.boardItems(),x=>x.id),['b']);
+ f.node('board-search').value='missing';assert.equal(views.boardItems().length,0);f.node('board-search').value='';f.node('board-parent').value='';
+ const card=new Element({dataset:{cardId:'b',status:'todo'}});f.node('board').queries.set('.card',[card]);f.node('board').queries.set('[data-card-id="b"]',[card]);views.renderBoard();assert.match(f.node('board').innerHTML,/&lt;unsafe&gt;/);assert.match(f.node('board').innerHTML,/data-col-status="in_planning"/);
+ card.events.keydown({key:'ArrowRight',altKey:true,preventDefault(){}});await new Promise(r=>setTimeout(r,0));assert.equal(JSON.parse(requests.at(-1)[1].body).status,'in_planning');assert.equal(card.focused,true);
+ requests.length=0;pending=true;const moving=views.moveCard('b','done');f.state.projectGeneration++;f.state.projectId='a1b2c3d4e5f7';resolve();assert.equal(await moving,false);assert.equal(requests.length,1,'no PATCH may cross a project switch');
+});
+
+test('late Next response is ignored after another project or view is selected',async()=>{
+ const f=fixture();f.state.items=[row('a')];let resolve;const views=f.make(()=>new Promise(r=>{resolve=r;}));const pending=views.renderSummary();f.state.projectGeneration++;f.state.projectId='a1b2c3d4e5f7';f.node('summary-next').innerHTML='new project';resolve([{id:'bad'}]);await pending;assert.equal(f.node('summary-next').innerHTML,'new project');
+});
