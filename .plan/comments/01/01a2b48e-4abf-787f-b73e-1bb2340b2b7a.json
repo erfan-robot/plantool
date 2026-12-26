@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b48e-4abf-787f-b73e-1bb2340b2b7a",
+  "ticketId": "01a2b48d-4d65-7247-ae32-de6d53cf53d1",
+  "body": "Typed emitted design, schema, diagnostics, plan and context panels with scoped guards and retained raw JSON.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T22:52:33.856Z"
+}

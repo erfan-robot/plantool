@@ -5,7 +5,7 @@
   "title": "Type design overview, code plan and agent context panels",
   "kind": "task",
   "description": "Extract actual schema/diagnostics renderers and scoped design, plan and context panels, validating wire data and guarding async selection.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,27 @@
   "acceptance": [
     {
       "text": "Actual design, code plan and context emitted from strict TypeScript",
-      "met": false
+      "met": true
     },
     {
       "text": "Real scoped HTTP and emitted rendering tests verify canonical data and stale response guards",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T22:51:28.997Z",
-  "updatedAt": "2026-12-26T22:51:28.997Z"
+  "updatedAt": "2026-12-26T22:52:33.814Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Typed emitted design, schema, diagnostics, plan and context panels with scoped guards and retained raw JSON.",
+    "verifiedBy": "12 focused real scoped HTTP/VM and UI tests",
+    "changedFiles": [
+      "src/browser-design.ts",
+      "src/ui.ts",
+      "test/browser-design.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T22:52:33.814Z"
 }

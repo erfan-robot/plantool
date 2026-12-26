@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b48e-4b68-711a-87d3-25aea54027ea",
+  "number": 198,
+  "title": "Type browser entrypoint and verify full emitted application startup",
+  "kind": "task",
+  "description": "Move actual boot, factory wiring, route and event handlers into strict TypeScript and run the complete emitted app against real scoped HTTP.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d84a-7486-b467-f5f77ed2f834",
+  "why": "The last legacy script is browser initialization, and isolated factory tests alone cannot detect wiring failures.",
+  "acceptance": [
+    {
+      "text": "All executable browser entry code typechecked and emitted without legacy implementation",
+      "met": false
+    },
+    {
+      "text": "Full emitted script starts, navigates project/ticket and view with actual scoped HTTP and fixture DOM",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T22:52:34.024Z",
+  "updatedAt": "2026-12-26T22:52:34.024Z"
+}
