@@ -8,11 +8,7 @@ import { qualifiedNames } from '../src/design.js';
 const qname=async(p,id)=>qualifiedNames(await p.components.list()).get(id);
 const qualifiedMap=async p=>qualifiedNames(await p.components.list());
 function impactText(head,impact,dryRun,names){console.log(`${dryRun?'[dry run] ':''}${head}`);for(const c of impact.changes)console.log(`  ${c.breaking?'✗ breaking':'· compatible'}  ${c.componentId?names.get(c.componentId)+' ':''}${c.side}.${c.path||'(root)'} ${c.change}${c.from?` (${c.from} → ${c.to})`:''}`);if(impact.affectedConsumers.length){console.log('  Affected open consumer tickets:');for(const a of impact.affectedConsumers)console.log(`    ${a.ticketId}  ${a.title}\n      ${a.reasons.join('; ')}`);}}
-const json=(v,flag)=>{if(v===undefined)throw new Error(`Missing ${flag}`);try{return JSON.parse(v);}catch(e){if(/^\s*[{[]/.test(v))throw new Error(`${flag} is not valid JSON: ${e.message}`);return v;}};
-const labels=v=>v===undefined?undefined:[].concat(v).flatMap(x=>String(x).split(',')).map(x=>x.trim()).filter(Boolean);
-// Sentences may contain commas: lists of sentences are separated with ';' or by repeating the flag.
-const items=v=>v===undefined?undefined:[].concat(v).flatMap(x=>String(x).split(';')).map(x=>x.trim()).filter(Boolean);
-const one=v=>Array.isArray(v)?v.at(-1):v;
+import { parse, json, labels, items, one } from '../src/cli-arguments.ts';
 // --blocked-by, --blocks and --relates on ticket create/update. Every listed ticket is resolved before anything is written.
 const linkSpecs=opts=>[
   ...(labels(opts.blocked_by)??[]).map(key=>({key,flag:'--blocked-by',type:'blocks',thisIsTarget:true})),
@@ -171,11 +167,6 @@ Schemas: full JSON Schema subset or shorthand, e.g. '{"userId":"string","nick":"
 
 All commands operate on the nearest project-local .plan/ directory. Ticket IDs can be given as UUIDs or keys such as PM-42.`;
 
-function parse(args) {
-  const opts={}, positional=[];
-  for(let i=0;i<args.length;i++){const a=args[i];if(a.startsWith('--')){const k=a.slice(2);if(['open','force','write','dry-run','optional','evaluation','no-evaluation','files','all','reopen','reversible','irreversible','unmet','undone','required','leaf','clear','ready','blocked','verbose','include-finished'].includes(k)&&(k!=='files'||i+1>=args.length||args[i+1].startsWith('--'))){opts[k]=true;continue;}if(i+1>=args.length)throw new Error(`Missing value for ${a}`);const key=k.replaceAll('-','_'),v=args[++i];opts[key]=opts[key]===undefined?v:[].concat(opts[key],v);}else positional.push(a);}
-  return {opts,positional};
-}
 const withKeys=v=>{const k=globalThis.__planKey;if(!k)return v;const f=x=>x&&typeof x==='object'&&'id'in x&&Number.isInteger(x.number)&&x.key===undefined?{key:`${k}-${x.number}`,...x}:x;return Array.isArray(v)?v.map(f):f(v);};
 // A ticket as a person reads it: the sections of its blueprint in order, then whatever else is filled.
 // One stderr line when a context packet was cut: names what is missing and the budget that returns everything.

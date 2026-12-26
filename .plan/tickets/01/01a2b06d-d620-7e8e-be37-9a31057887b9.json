@@ -5,7 +5,7 @@
   "title": "Type Deno CLI argument handling and command groups",
   "kind": "task",
   "description": "Split bin/plantool.js parser, formatting and bounded command groups into strict TS; preserve CLI help, flags, JSON/text stdout, stderr and exit codes, Deno/Git permissions. Split as needed.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -24,5 +24,5 @@
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T03:38:37.984Z",
-  "updatedAt": "2026-12-26T03:38:37.984Z"
+  "updatedAt": "2026-12-26T10:55:25.582Z"
 }
