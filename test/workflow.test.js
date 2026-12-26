@@ -211,3 +211,33 @@ test('typed workflow rejects malformed options before mutation and normalizes ag
   assert.equal(result.ticket.status,'done');
   assert.equal(result.comment.author,'Alice');
 });
+
+test('typed workflow adapters preserve legacy entry points and actual project behavior', async t => {
+  const typed = await import('../src/workflow.ts');
+  const legacy = await import('../src/workflow.js');
+  const { dependencies } = await import('../src/roadmap-deps.js');
+  const { relationGraph } = await import('../src/relation-graph.js');
+  for (const name of ['workGraph','nextTickets','claimTicket','releaseTicket','finishTicket','withLock','isFinished','readinessOf','TICKET_KINDS','PRIORITY_RANK']) {
+    assert.equal(legacy[name], typed[name], name);
+  }
+  assert.equal(dependencies, typed.dependencies);
+  assert.equal(relationGraph, typed.relationGraph);
+  const p = await project(t);
+  const a = await p.tickets.create({ title: 'API' });
+  const b = await p.tickets.create({ title: 'Consumer' });
+  await p.relations.add(a.id, b.id, 'blocks');
+  const graph = await typed.workGraph(p);
+  assert.deepEqual(graph.openBlockers(b.id).map(t => t.id), [a.id]);
+  const options = { now: Date.now(), includeSharedClaims: false };
+  assert.deepEqual(await typed.nextTickets(p, options), await p.next(options));
+  assert.deepEqual(await typed.dependencies(p), await p.deps());
+  assert.deepEqual(await typed.relationGraph(p), await p.relationGraph());
+  await typed.claimTicket(p, p.ticketKey(a), { agent: 'adapter' });
+  assert.equal((await p.tickets.get(a.id)).assignee.agent, 'adapter');
+  assert.equal((await typed.releaseTicket(p, a.id, { agent: 'adapter' })).status, 'todo');
+  await p.claim(a.id, { agent: 'adapter' });
+  const result = await typed.finishTicket(p, p.ticketKey(a), { agent: 'adapter', note: 'Verified' });
+  assert.equal(result.ticket.status, 'done');
+  assert.deepEqual(result.unblocked.map(t => t.id), [b.id]);
+  assert.equal(result.comment.body, 'Verified');
+});

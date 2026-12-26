@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b19a-74d7-7a76-ab35-e766036e22b6",
+  "number": 158,
+  "title": "Type canonical project API assembly",
+  "kind": "task",
+  "description": "Type openProject and projection hosts with a narrow optional semantic bridge; retain compatible public API and entry points.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b163-1bd9-7813-8f26-d3e9ea909a46",
+  "why": "One strict runtime project API for CLI, MCP, HTTP and Pages.",
+  "acceptance": [
+    {
+      "text": "Strict project assembly validated against public API",
+      "met": false
+    },
+    {
+      "text": "Actual project CLI and MCP regression tests pass",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T09:06:59.415Z",
+  "updatedAt": "2026-12-26T09:06:59.415Z"
+}

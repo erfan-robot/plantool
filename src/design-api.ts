@@ -40,10 +40,12 @@ export interface DesignBase extends ProjectState {
   blueprints?: BlueprintApi;
 }
 export type DesignProject = DesignBase & DesignApi;
-type DesignModelHost = Pick<
-  DesignProject,
-  "components" | "types" | "contracts" | "tickets"
->;
+interface DesignModelHost {
+  components: Pick<ComponentApi, "list">;
+  types: Pick<TypeApi, "list">;
+  contracts: Pick<ContractApi, "list">;
+  tickets: Pick<TicketApi, "list">;
+}
 type DesignCheckHost =
   & DesignModelHost
   & Pick<

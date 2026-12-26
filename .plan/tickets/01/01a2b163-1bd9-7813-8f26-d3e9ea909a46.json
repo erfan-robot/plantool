@@ -5,7 +5,7 @@
   "title": "Type workflow and project API assembly",
   "kind": "task",
   "description": "Typed canonical openProject and workflow loader, typed integration adapters and shared public Project API; isolate optional semantic bridge; remove circular import paths from canonical modules.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -24,5 +24,5 @@
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T08:06:32.153Z",
-  "updatedAt": "2026-12-26T08:06:32.153Z"
+  "updatedAt": "2026-12-26T09:06:58.840Z"
 }
