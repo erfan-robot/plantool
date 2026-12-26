@@ -353,3 +353,26 @@ test('typed HTTP decision inputs reject malformed values and preserve human-owne
   assert.equal((await write(base+'/reopen',{})).status,200);
   assert.equal((await p.decisions.evaluate(decision.id)).chosen,null);
 });
+
+test('typed HTTP method routes reject unsafe option shapes and keep checklist dry-run read-only',async t=>{
+  const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-http-method-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd});
+  const p=await (await import('../src/index.js')).openProject({cwd});const ticket=await p.tickets.create({title:'Product app',kind:'feature'});
+  const app=await serve({cwd,port:0});t.after(()=>new Promise(r=>app.server.close(r)));const host=new URL(app.url).host;
+  const token=/"csrf":"([a-f0-9]+)"/.exec((await send(app.url,'GET',{host})).body)[1];const w={host,origin:app.url,'x-plantool-csrf':token,'content-type':'application/json'};
+  const write=(route,method,input)=>send(app.url+route,method,w,JSON.stringify(input));
+  const baseline=await fs.readFile(path.join(cwd,'.plan','config.json'),'utf8'),ref='/api/tickets/'+ticket.id+'/checklist';
+  for(const [route,method,input] of [
+    ['/api/blueprints/task','PUT',{template:42}],['/api/blueprints/task','PUT',{expects:[{field:'description',optional:'false'}]}],
+    ['/api/blueprints/task/expect','POST',{field:'new-invalid',type:'text',optional:'false'}],
+    ['/api/blueprints/task/expect','POST',{field:'new-invalid',type:'text',before:'nonexistent'}],
+    [ref,'POST',{name:'product',only:'goal'}],[ref,'POST',{name:'product',only:[1]}],[ref,'POST',{name:'product',dryRun:'false'}],[ref,'POST',{name:'product',includeOptional:'false'}]
+  ]){const r=await write(route,method,input);assert.equal(r.status,400,r.body);assert.equal(JSON.parse(r.body).code,'VALIDATION');}
+  assert.equal(await fs.readFile(path.join(cwd,'.plan','config.json'),'utf8'),baseline);
+  assert.equal((await p.tickets.list({limit:Infinity})).length,1);assert.equal((await p.tickets.get(ticket.id)).checklist,undefined);
+  const preview=await write(ref,'POST',{name:'product',only:['goal'],dryRun:true});assert.equal(preview.status,200,preview.body);assert.equal(JSON.parse(preview.body).create.length,1);assert.equal((await p.tickets.list({limit:Infinity})).length,1);
+  const applied=await write(ref,'POST',{name:'product',only:['goal'],dryRun:false});assert.equal(applied.status,201,applied.body);assert.equal((await p.tickets.list({limit:Infinity})).length,2);
+  assert.equal((await write(ref+'/answer','POST',{item:'platform',note:'Answered'})).status,200);
+  assert.equal((await write(ref+'/answer','POST',{item:'platform',note:null})).status,200);
+  assert.equal((await write(ref+'/skip','POST',{item:'platform',reason:'Not needed'})).status,200);
+  assert.equal((await write(ref+'/skip','POST',{item:'platform',reason:null})).status,200);
+});

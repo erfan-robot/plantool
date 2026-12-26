@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b355-9e1e-7258-bdd8-c81cc8b405fc",
+  "ticketId": "01a2b353-b874-72f1-bced-f48dc40248b9",
+  "body": "Typed blueprint and checklist route group rejects malformed booleans, selected-item lists, custom field payloads, notes. Canonical blueprint placement validated before persisting a custom field. Dry-run stays read-only and null skip/answer removal unchanged.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T17:11:02.430Z"
+}

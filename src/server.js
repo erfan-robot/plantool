@@ -5,6 +5,7 @@ import { dispatchReadRoute } from './http-read-routes.ts';
 import { dispatchSearchRoute } from './http-search-routes.ts';
 import { dispatchRecordRoute } from './http-record-routes.ts';
 import { dispatchDecisionRoute } from './http-decision-routes.ts';
+import { dispatchMethodRoute } from './http-method-routes.ts';
 import { parseAppRoute, renderAppHtml } from './ui.js';
 import { body, csrfToken, errorResponse, guardRequest, listenLoopback, send, sendHtml, validatePort } from './http-transport.ts';
 
@@ -34,23 +35,8 @@ export async function serve({ cwd = process.cwd(), port = 4000, open = false, re
       if(await dispatchSearchRoute({method:req.method,pathname,url,context:ctx,res}))return;
       if(await dispatchDecisionRoute({method:req.method,pathname,url,context:ctx,res,req}))return;
       if(await dispatchRecordRoute({method:req.method,pathname,url,context:ctx,res,req}))return;
-      let m=/^\/api\/tickets\/([A-Za-z0-9-]+)\/blueprint$/.exec(pathname);
-      if(m&&req.method==='GET')return send(res,200,await project.blueprints.expected(m[1]));
-      if(pathname==='/api/blueprints'&&req.method==='GET')return send(res,200,await project.blueprints.list());
-      m=/^\/api\/blueprints\/([a-z]+)(\/expect)?$/.exec(pathname);
-      if(m&&!m[2]&&req.method==='GET')return send(res,200,await project.blueprints.describe(m[1]));
-      if(m&&!m[2]&&req.method==='PUT'){const input=await body(req);return send(res,200,await project.blueprints.save(m[1],{expects:input.expects,template:input.template}));}
-      if(m&&!m[2]&&req.method==='DELETE')return send(res,200,await project.blueprints.reset(m[1]));
-      if(m&&m[2]&&req.method==='POST'){const input=await body(req);return send(res,200,await project.blueprints.expect(m[1],input.field,{hint:input.hint,optional:input.optional,leaf:input.leaf,before:input.before,type:input.type,values:input.values,label:input.label}));}
-      if(pathname==='/api/checklists'&&req.method==='GET')return send(res,200,await project.checklists.list());
-      m=/^\/api\/tickets\/([A-Za-z0-9-]+)\/checklist(\/skip)?$/.exec(pathname);
-      if(m&&!m[2]&&req.method==='GET'){const coverage=await project.checklists.coverage(m[1]);return send(res,200,{coverage,suggestions:coverage.checklist?[]:await project.checklists.suggest(m[1]),checklists:coverage.checklist?[]:await project.checklists.list()});}
-      if(m&&!m[2]&&req.method==='POST'){const input=await body(req);const r=await project.checklists.apply(m[1],input.name,{only:Array.isArray(input.only)?input.only:undefined,includeOptional:!!input.includeOptional,dryRun:!!input.dryRun});return send(res,input.dryRun?200:201,r);}
-      if(m&&!m[2]&&req.method==='DELETE'){await project.checklists.detach(m[1]);return send(res,200,{detached:true});}
-      if(m&&m[2]&&req.method==='POST'){const input=await body(req);return send(res,200,await project.checklists.skip(m[1],input.item,input.reason===undefined?'':input.reason));}
-      m=/^\/api\/tickets\/([A-Za-z0-9-]+)\/checklist\/answer$/.exec(pathname);
-      if(m&&req.method==='POST'){const input=await body(req);return send(res,200,await project.checklists.answer(m[1],input.item,input.note===undefined?'':input.note));}
-      m=/^\/api\/tickets\/([A-Za-z0-9-]+)\/plan$/.exec(pathname);
+      if(await dispatchMethodRoute({method:req.method,pathname,url,context:ctx,res,req}))return;
+      let m=/^\/api\/tickets\/([A-Za-z0-9-]+)\/plan$/.exec(pathname);
       if(m&&req.method==='GET'){const ctx=await project.context(m[1],{budget:1e9});const check=await project.check();const mine=x=>x.ticketId===m[1]||(x.tickets??[]).includes(m[1])||(x.consumers??[]).includes(m[1]);return send(res,200,{readiness:ctx.readiness,codePlan:ctx.codePlan,errors:check.errors.filter(mine),warnings:check.warnings.filter(mine)});}
       if(pathname==='/api/design'&&req.method==='GET'){const [components,types,contracts,check]=await Promise.all([project.components.list(),project.types.list(),project.contracts.list(),project.check()]);const {qualifiedNames}=await import('./design.js');const names=qualifiedNames(components);const tickets=await project.tickets.list({limit:Infinity});const usage=new Map();for(const t of tickets)for(const [key,list] of Object.entries(t.codePlan??{}))for(const e of list??[]){if(!usage.has(e.component))usage.set(e.component,[]);usage.get(e.component).push({ticketId:t.id,title:t.title,status:t.status,relation:key,requires:e.requires});}
         return send(res,200,{components:components.map(c=>({...c,qualifiedName:names.get(c.id),contract:contracts.find(k=>k.componentId===c.id)?{version:contracts.find(k=>k.componentId===c.id).version,input:contracts.find(k=>k.componentId===c.id).input,output:contracts.find(k=>k.componentId===c.id).output}:null,tickets:usage.get(c.id)??[]})).sort((a,b)=>a.qualifiedName.localeCompare(b.qualifiedName)),types:types.map(x=>({name:x.name,version:x.version??1,schema:x.schema,description:x.description})),check});}
