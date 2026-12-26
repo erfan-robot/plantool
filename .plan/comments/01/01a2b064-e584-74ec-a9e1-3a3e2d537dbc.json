@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b064-e584-74ec-a9e1-3a3e2d537dbc",
+  "ticketId": "01a2ad4e-d66e-75bd-9e15-d6f0a847758d",
+  "body": "Canonical work graph, Next ranking, graph projections, shared claims and workflow mutations, design model/impact/diagnostics and design storage/code-plan APIs all migrated. Legacy design.js is a reexport adapter.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T03:28:52.100Z"
+}

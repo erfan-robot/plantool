@@ -5,7 +5,7 @@
   "title": "Type canonical design storage and code-plan APIs",
   "kind": "task",
   "description": "Migrate components, types, contracts, code plan mutations and public interface contracts, preserving history, revisions and validation. Split if needed.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,21 @@
   "acceptance": [
     {
       "text": "Design storage and code-plan APIs compile strictly",
-      "met": false
+      "met": true
     },
     {
       "text": "Existing API and contract history tests pass",
-      "met": false
+      "met": true
     }
   ],
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T20:50:59.109Z",
-  "updatedAt": "2026-12-26T03:12:37.380Z"
+  "updatedAt": "2026-12-26T03:28:51.740Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "PLAN141 component lifecycle, PLAN142 versioned type/contract records and PLAN143 code plans and typed attachment complete.",
+    "verifiedBy": "strict Deno typecheck, 187 tests passed; version/history, validation, local concurrency, CLI/MCP context and Pages"
+  },
+  "completedAt": "2026-12-26T03:28:51.740Z"
 }

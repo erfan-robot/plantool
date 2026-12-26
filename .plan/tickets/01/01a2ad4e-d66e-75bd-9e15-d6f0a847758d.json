@@ -5,7 +5,7 @@
   "title": "Type dependency graph, workflow, claims and design contracts",
   "kind": "task",
   "description": "Split graph, workflow and design APIs into independent typed leaves; keep current graph/readiness and Git worktree claim semantics.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -20,5 +20,11 @@
   "size": "l",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T13:05:54.798Z",
-  "updatedAt": "2026-12-25T20:50:57.820Z"
+  "updatedAt": "2026-12-26T03:28:52.041Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Canonical work graph, Next ranking, graph projections, shared claims and workflow mutations, design model/impact/diagnostics and design storage/code-plan APIs all migrated. Legacy design.js is a reexport adapter.",
+    "verifiedBy": "deno task check 187 tests passed; graph, claim concurrency, validation, design, CLI/MCP and Pages parity"
+  },
+  "completedAt": "2026-12-26T03:28:52.041Z"
 }

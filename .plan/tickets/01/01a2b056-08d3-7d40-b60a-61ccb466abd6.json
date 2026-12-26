@@ -5,7 +5,7 @@
   "title": "Type code-plan mutations and design API attachment",
   "kind": "task",
   "description": "Strict code-plan add/remove/get and public stage/needs options, validate mutation envelopes and keys, preserve canonical component resolution and optimistic ticket revisions. Replace remaining JS API implementation with narrow adapter, test CLI and MCP contracts.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,30 @@
   "acceptance": [
     {
       "text": "Strict code-plan public API",
-      "met": false
+      "met": true
     },
     {
       "text": "Canonical code-plan and API tests pass",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T03:12:38.099Z",
-  "updatedAt": "2026-12-26T03:12:38.099Z"
+  "updatedAt": "2026-12-26T03:28:51.024Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Strict code-plan-api.ts typed role-specific stage/needs options and valid keys, shared canonical workflow UUID lock with inner ticket revision, preserved component resolution and removes empty plan. Typed design-api.ts attachment and compatibility-only design.js reexports.",
+    "verifiedBy": "deno task check: 185 core + 2 Pages tests passed, one opt-in ignored; parallel key/UUID code-plan writes, invalid role/key and CLI regression, existing MCP/HTTP/context parity",
+    "changedFiles": [
+      "src/code-plan-api.ts",
+      "src/design-api.ts",
+      "src/design.js",
+      "src/index.d.ts",
+      "deno.json",
+      "deno-tests/code-plan-api-check.ts",
+      "test/design.test.js"
+    ]
+  },
+  "completedAt": "2026-12-26T03:28:51.024Z"
 }
