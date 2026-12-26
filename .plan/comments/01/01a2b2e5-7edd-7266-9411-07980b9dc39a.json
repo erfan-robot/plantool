@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b2e5-7edd-7266-9411-07980b9dc39a",
+  "ticketId": "01a2b2af-0f79-7736-aff3-14af292f3fe3",
+  "body": "Strict local HTTP transport extracted and exercised by existing server; byte-bounded JSON object decoding, UTF-8 across chunks, constant-time byte-safe CSRF, validated request targets and port, cache/security headers and mapped scoped errors. Next PLAN-173 handles registry/project lifecycle.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T15:08:34.397Z"
+}

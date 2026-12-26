@@ -5,7 +5,7 @@
   "title": "Type HTTP request security and transport primitives",
   "kind": "task",
   "description": "Extract and strictly type Host/Origin/CSRF checks, loopback listener/port validation, JSON body limits, response/error mapping and URL query decoding. Preserve API status codes, security headers and loopback-only constraints; add targeted malformed/oversize/request guard tests.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,27 @@
   "acceptance": [
     {
       "text": "Strict typed security/transport primitives actually used by local server",
-      "met": false
+      "met": true
     },
     {
       "text": "Real HTTP regression tests cover unauthorized and malformed requests, port errors and existing safe responses",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T14:09:06.937Z",
-  "updatedAt": "2026-12-26T14:09:06.937Z"
+  "updatedAt": "2026-12-26T15:08:34.362Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Strict local HTTP transport extracted and exercised by existing server; byte-bounded JSON object decoding, UTF-8 across chunks, constant-time byte-safe CSRF, validated request targets and port, cache/security headers and mapped scoped errors. Next PLAN-173 handles registry/project lifecycle.",
+    "verifiedBy": "19 focused HTTP tests; full Deno typecheck, 229 core and 2 Pages tests passed, one opt-in ignored; authentic unauthorized, malformed, oversized, split UTF-8 and occupied-port regressions.",
+    "changedFiles": [
+      "src/http-transport.ts",
+      "src/server.js",
+      "test/server.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T15:08:34.362Z"
 }

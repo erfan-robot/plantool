@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b2e4-82f2-710f-82d7-187fcb7e3134",
+  "number": 173,
+  "title": "Type local project registry and server lifecycle",
+  "kind": "task",
+  "description": "Extract canonical typed server context, registry lookup and project lifecycle, fingerprint and optional semantic timer. Preserve default project and scoped routing, cleanup timers on removal, close and bind failure. Add real HTTP registry and lifecycle regressions.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d738-775d-b629-f0f78d87f91e",
+  "why": "The HTTP routing layer needs a strict, reusable project context before request handlers are migrated.",
+  "acceptance": [
+    {
+      "text": "Strict project contexts and registry lifecycle used by the local server",
+      "met": false
+    },
+    {
+      "text": "Real HTTP and lifecycle regressions verify default project, scoping, removal and cleanup",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T15:07:29.906Z",
+  "updatedAt": "2026-12-26T15:07:29.906Z"
+}
