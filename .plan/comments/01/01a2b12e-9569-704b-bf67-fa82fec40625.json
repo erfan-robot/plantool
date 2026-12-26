@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b12e-9569-704b-bf67-fa82fec40625",
+  "ticketId": "01a2b06d-d3f0-7785-bbcf-d53e29b2c0ac",
+  "body": "All four sequential children PLAN-150–153 complete: strict tree/roadmap, timeline/backfill, ranked search/paging and bounded context. Public typed contracts and legacy adapter preserve API/CLI/HTTP behavior with intentional explicit errors for impossible context budgets.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T07:09:09.865Z"
+}

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b12e-922d-7624-bfe2-8bde693aa704",
+  "ticketId": "01a2b087-7c0d-7614-a5ca-1def1f39899a",
+  "body": "Canonical strict agent context packet and narrow typed reader, deterministic UTF-8 omission accounting, Unicode-safe binary truncation, cycle guard, and explicit validation if fixed metadata cannot fit. Preserves normal packet structure, source links and historic trimming order; removes prior unbounded final loop.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T07:09:09.037Z"
+}

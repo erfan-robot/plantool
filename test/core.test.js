@@ -110,3 +110,29 @@ test('keyword search retains stable tie ordering and skips unselected document r
   assert.deepEqual(hits.map(x=>x.id),[a.id,b.id].sort());
   assert.equal(hits[0].rank,0);
 });
+
+test('context uses exact UTF-8 size, retains Unicode scalars, and fails impossible budgets promptly',async t=>{
+  const p=await project(t), description='🚀漢字 café "\\ \n'.repeat(500);
+  const a=await p.tickets.create({title:'Unicode',description});
+  for(const budget of [1400,1500,2048,3200,9999]){
+    const ctx=await p.context(a.id,{budget});
+    assert.ok(Buffer.byteLength(JSON.stringify(ctx,null,2))<=budget);
+    const prefix=ctx.omitted.descriptionBytes?ctx.ticket.description.replace(/…$/,''):ctx.ticket.description;
+    assert.ok(description.startsWith(prefix));
+    assert.equal(ctx.omitted.descriptionBytes,Buffer.byteLength(description.slice(prefix.length)));
+    assert.doesNotMatch(prefix,/[\uD800-\uDFFF](?![\uDC00-\uDFFF])/u);
+  }
+  await assert.rejects(()=>p.context(a.id,{budget:512}),{code:'VALIDATION'});
+  const huge=await p.tickets.create({title:'Fixed metadata',description:'x',why:'x'.repeat(10000)});
+  await assert.rejects(()=>p.context(huge.id,{budget:1400}),e=>e.code==='VALIDATION'&&e.details.minimumBytes>1400);
+  for(const budget of [null,NaN,512.5,'1000',Infinity])await assert.rejects(()=>p.context(a.id,{budget}),{code:'VALIDATION'});
+  const full=await p.context(a.id,{budget:100000});
+  assert.equal(full.fullBytes,Buffer.byteLength(JSON.stringify(full,null,2)));
+});
+
+test('context rejects corrupt parent cycles before projecting ancestors',async t=>{
+  const p=await project(t), a=await p.tickets.create({title:'First'}), b=await p.tickets.create({title:'Second',parentId:a.id});
+  const file=path.join(p.dir,'tickets',a.id.slice(0,2),a.id+'.json');
+  await fs.writeFile(file,JSON.stringify({...a,parentId:b.id}));
+  await assert.rejects(()=>p.context(a.id),{code:'CYCLE'});
+});

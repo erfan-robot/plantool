@@ -181,7 +181,7 @@ const withKeys=v=>{const k=globalThis.__planKey;if(!k)return v;const f=x=>x&&typ
 const contextCutLine=r=>{const o=r.omitted??{},key=r.ticket?.key??r.ticket?.id,parts=[];const labels={comments:['comment','comments'],relationships:['relationship','relationships'],documents:['document','documents'],ancestors:['ancestor','ancestors']};
   for(const k of ['comments','relationships','documents','ancestors']){const n=o[k]??0;if(n>0)parts.push(`${n} ${n===1?labels[k][0]:labels[k][1]}`);}
   const hard=r.descendants?.length===20&&(o.descendants??0)>0;const cutChildren=hard?0:(o.descendants??0);if(cutChildren>0)parts.push(`${cutChildren} ${cutChildren===1?'child ticket':'child tickets'}`);
-  if((o.descriptionBytes??0)>0)parts.push('the end of the description');if((o.codePlanTypes??0)>0)parts.push('the types of the code plan');if(o.codePlan===true)parts.push('the code plan');
+  if((o.descriptionBytes??0)>0)parts.push('the end of the description');if((o.titleBytes??0)>0)parts.push('the end of the title');if((o.codePlanTypes??0)>0)parts.push('the types of the code plan');if(o.codePlan===true)parts.push('the code plan');
   if(!parts.length)return `Context for ${key} lists only the first 20 child tickets.`;
   return `Context for ${key} was cut to fit ${r.budget} bytes: left out ${parts.join(', ')}. Use --budget ${Math.ceil((r.fullBytes??0)/1000)*1000} to get all of it${hard?'; child tickets beyond the first 20 stay left out':''}.`;};
 const ticketText=async(project,t)=>{
