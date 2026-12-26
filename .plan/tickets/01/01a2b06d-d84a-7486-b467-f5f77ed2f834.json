@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b06d-d84a-7486-b467-f5f77ed2f834",
+  "number": 149,
+  "title": "Type browser UI and finish Deno platform entrypoint checks",
+  "kind": "task",
+  "description": "Type browser state/render/action contracts and Deno platform entrypoint adapters; preserve runtime-generated browser script and UI behavior. No npm dependencies or blanket type suppressions. Split as needed; test actual browser-facing output.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad4e-d723-79ee-95dd-906b46873518",
+  "why": "Finish a typed end-to-end stack.",
+  "acceptance": [
+    {
+      "text": "Strict UI/platform code",
+      "met": false
+    },
+    {
+      "text": "Browser script and end-to-end Deno entrypoint tests pass",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T03:38:38.538Z",
+  "updatedAt": "2026-12-26T03:38:38.538Z"
+}

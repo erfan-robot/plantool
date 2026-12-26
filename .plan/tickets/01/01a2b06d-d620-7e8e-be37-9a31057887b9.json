@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b06d-d620-7e8e-be37-9a31057887b9",
+  "number": 147,
+  "title": "Type Deno CLI argument handling and command groups",
+  "kind": "task",
+  "description": "Split bin/plantool.js parser, formatting and bounded command groups into strict TS; preserve CLI help, flags, JSON/text stdout, stderr and exit codes, Deno/Git permissions. Split as needed.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad4e-d723-79ee-95dd-906b46873518",
+  "why": "Stable human and agent command line contracts.",
+  "acceptance": [
+    {
+      "text": "Strict CLI graph",
+      "met": false
+    },
+    {
+      "text": "Existing CLI and end-to-end command tests pass",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T03:38:37.984Z",
+  "updatedAt": "2026-12-26T03:38:37.984Z"
+}

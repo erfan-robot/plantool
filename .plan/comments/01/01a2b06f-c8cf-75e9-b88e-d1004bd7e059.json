@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b06f-c8cf-75e9-b88e-d1004bd7e059",
+  "ticketId": "01a2b06d-d2e8-7c37-acfa-dd8e8c55760c",
+  "body": "Strict mcp.ts typed tool schemas infer arguments and validate them, typed JSON-RPC envelope/response and newline stdio, reject spoofed identity/invalid args and ignore mutation notifications. Use configured statuses, canonical Next keys and versioned todo updates; typed guide and narrow semantic read port.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T03:40:45.647Z"
+}

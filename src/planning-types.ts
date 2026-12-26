@@ -146,6 +146,8 @@ export interface Ticket {
   title: string;
   kind?: TicketKind;
   assignee?: Assignee | null;
+  acceptance?: Array<{ text: string; met?: boolean }> | null;
+  todos?: Array<{ text: string; met?: boolean }> | null;
   codePlan?: CodePlan | null;
   checklist?: TicketChecklist | null;
   origin?: TicketOrigin | null;

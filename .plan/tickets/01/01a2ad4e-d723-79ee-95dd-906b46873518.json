@@ -5,7 +5,7 @@
   "title": "Type CLI, MCP, local HTTP/UI and Deno platform adapters",
   "kind": "task",
   "description": "Split actual entrypoints and native filesystem/HTTP/subprocess adapters into small leaves; preserve CLI flags, MCP tools, CSRF/Host validation and UI behavior.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -20,5 +20,5 @@
   "size": "l",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T13:05:54.978Z",
-  "updatedAt": "2026-12-25T13:05:54.978Z"
+  "updatedAt": "2026-12-26T03:38:36.876Z"
 }

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b06d-d2e8-7c37-acfa-dd8e8c55760c",
+  "number": 144,
+  "title": "Type MCP tool contracts and JSON-RPC stdio boundary",
+  "kind": "task",
+  "description": "Canonical strict MCP tool schema-to-arguments validation, typed handlers using current APIs, typed JSON-RPC request and response, robust invalid requests and notifications, stable stdio transport. Keep agent identity fixed and preserve valid tool output. Type guide lookup.",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad4e-d723-79ee-95dd-906b46873518",
+  "why": "Give agents trustworthy tool inputs and safe protocol behavior.",
+  "acceptance": [
+    {
+      "text": "Strict MCP contracts compile",
+      "met": true
+    },
+    {
+      "text": "MCP handshake, identity, malformed request and stdio tests pass",
+      "met": true
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T03:38:37.160Z",
+  "updatedAt": "2026-12-26T03:40:45.595Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Strict mcp.ts typed tool schemas infer arguments and validate them, typed JSON-RPC envelope/response and newline stdio, reject spoofed identity/invalid args and ignore mutation notifications. Use configured statuses, canonical Next keys and versioned todo updates; typed guide and narrow semantic read port.",
+    "verifiedBy": "deno task check: 187 core + 2 Pages tests passed, one opt-in ignored; MCP identity guard, malformed protocol/args and actual stdio CLI smoke, existing tools and workflow parity",
+    "changedFiles": [
+      "src/mcp.ts",
+      "src/mcp.js",
+      "src/guide.ts",
+      "src/guide.js",
+      "src/semantic-read-types.ts",
+      "src/planning-types.ts",
+      "src/index.d.ts",
+      "deno.json",
+      "deno-tests/mcp-check.ts",
+      "test/mcp.test.js"
+    ]
+  },
+  "completedAt": "2026-12-26T03:40:45.595Z"
+}
