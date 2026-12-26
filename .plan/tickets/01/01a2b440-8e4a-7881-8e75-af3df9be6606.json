@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b440-8e4a-7881-8e75-af3df9be6606",
+  "number": 191,
+  "title": "Type create ticket dialog and idempotent drafts",
+  "kind": "task",
+  "description": "Extract actual create dialog, fields and template preview, session draft and idempotency request key, submit and retry. Validate payload and template projection, separate project/parent drafts, protect late template and create responses across navigation. Preserve root and child creation.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d84a-7486-b467-f5f77ed2f834",
+  "why": "The create workflow must retain a retryable draft and never create tickets under the wrong project or parent.",
+  "acceptance": [
+    {
+      "text": "Actual dialog and idempotency workflow emitted from strict TypeScript",
+      "met": false
+    },
+    {
+      "text": "Emitted tests verify real scoped creation, retry identity, parent isolation and stale responses",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T21:27:39.338Z",
+  "updatedAt": "2026-12-26T21:27:39.338Z"
+}

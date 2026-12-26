@@ -5,7 +5,7 @@
   "title": "Type ticket detail loading and inline editing",
   "kind": "task",
   "description": "Extract actual openTicket orchestration, versioned ticket/parent reads and inline editor markup/change submission from embedded script. Validate canonical ticket version and edit patches, retain conflict-aware per-field revisions, checklist attachment, dirty state, comment deep links, mobile focus and stale project/id guards. Keep create-dialog and field/checklist sub-panels separate if needed.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,29 @@
   "acceptance": [
     {
       "text": "Actual detail entry/loading/rendering and revision-guarded inline edit handlers emitted from strict TypeScript",
-      "met": false
+      "met": true
     },
     {
       "text": "Emitted tests verify real scoped read/update, conflicts, focus and stale selection guards",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T21:13:20.864Z",
-  "updatedAt": "2026-12-26T21:13:20.864Z"
+  "updatedAt": "2026-12-26T21:27:39.123Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Actual detail navigation, validated ticket version/parent DTOs, editor markup and typed save orchestration. Revision/field merge preserves unrelated changes, checks explicit property keys, and guards every awaited mutation against stale scope. Conflict and failed-read inputs retained.",
+    "verifiedBy": "63 focused tests including real scoped detail and PATCH, per-field conflicts and merged unrelated properties, form submission and scope guards",
+    "changedFiles": [
+      "src/browser-ticket-detail.ts",
+      "src/ui.ts",
+      "test/browser-ticket-detail.test.js",
+      "test/browser-ticket-panels.test.js",
+      "test/ui.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T21:27:39.123Z"
 }

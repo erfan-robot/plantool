@@ -15,7 +15,7 @@ import { initProject,openProject } from '../src/index.js';
 import { serve } from '../src/server.ts';
 class Element{constructor(fields={}){Object.assign(this,{dataset:{},attrs:{},events:{},queries:new Map(),innerHTML:'',hidden:false,value:'',disabled:false,scrollTop:0},fields);}querySelectorAll(s){return this.queries.get(s)||[];}querySelector(s){return this.querySelectorAll(s)[0]??null;}addEventListener(k,f){this.events[k]=f;}setAttribute(k,v){this.attrs[k]=v;}focus(){this.focused=true;}remove(){this.removed=true;}insertAdjacentHTML(where,html){this.innerHTML=where==='afterbegin'?html+this.innerHTML:this.innerHTML+html;}}
 function fixture(){
- const source=browserTicketPanelsScript(),html=renderAppHtml('test');assert.ok(html.includes(source));assert.ok(html.includes('=createTicketPanels(state,document'));assert.ok(html.includes('wireCommentForm(id,sequence)'));
+ const source=browserTicketPanelsScript(),html=renderAppHtml('test');assert.ok(html.includes(source));assert.ok(html.includes('=createTicketPanels(state,document'));assert.ok(/wireCommentForm\(id,\s*sequence\)/.test(html));
  const b=vm.createContext({URL,URLSearchParams,Headers,fetch,HTMLInputElement:Element,HTMLSelectElement:Element,HTMLButtonElement:Element,HTMLTextAreaElement:Element,setTimeout,clearTimeout});
  vm.runInContext(browserFoundationScript()+'\n'+browserSharedUiScript()+'\n'+browserSearchScript()+'\n'+source,b);const state=b.createBrowserState();state.projectId='a1b2c3d4e5f6';state.activeId='a';state.detailRequest=1;
  const nodes=new Map(),node=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id);},doc={getElementById:node},calls=[],ui=b.createSharedUi(state,doc,{esc,avatarColor,statusLabel,priorityLabel,appPath});
