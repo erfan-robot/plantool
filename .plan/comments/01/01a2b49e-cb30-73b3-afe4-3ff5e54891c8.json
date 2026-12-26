@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b49e-cb30-73b3-afe4-3ff5e54891c8",
+  "ticketId": "01a2b49c-783b-754b-8296-cd64a9c36a46",
+  "body": "Typed canonical source chunks, incremental transactional index and status; validate vectors and SQLite read values, generation advances per committed change to prevent stale matrices even across interrupted runs, fresh keyword read does not create cache, hybrid falls back after failure.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T23:10:35.312Z"
+}
