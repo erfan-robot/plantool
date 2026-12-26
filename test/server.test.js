@@ -329,3 +329,27 @@ test('typed HTTP record routes validate raw mutations and preserve optimistic ti
   const stale=await write('/api/tickets/'+seed.id,'PATCH',{title:'Stale',expectedRevision:old.revision});assert.equal(stale.status,409,stale.body);assert.equal(JSON.parse(stale.body).code,'CONFLICT');
   assert.equal((await p.tickets.get(seed.id)).title,'Revised');
 });
+
+test('typed HTTP decision inputs reject malformed values and preserve human-owner guards',async t=>{
+  const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-http-decision-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd});
+  const p=await (await import('../src/index.js')).openProject({cwd});
+  const app=await serve({cwd,port:0});t.after(()=>new Promise(r=>app.server.close(r)));const host=new URL(app.url).host;
+  const token=/"csrf":"([a-f0-9]+)"/.exec((await send(app.url,'GET',{host})).body)[1];const w={host,origin:app.url,'x-plantool-csrf':token,'content-type':'application/json'};
+  const write=(route,input)=>send(app.url+route,'POST',w,JSON.stringify(input));
+  for(const payload of [{question:42},{question:'Bad',owner:'robot'},{question:'Bad',reversible:1},{question:'Bad',options:[{title:'Valid'},{title:4}]},{question:'Bad',blocks:[2]},{question:'Bad',criteria:{x:1}}]){
+    const r=await write('/api/decisions',payload);assert.equal(r.status,400,r.body);
+  }
+  assert.equal((await p.tickets.list({limit:Infinity})).length,0);
+  const created=await write('/api/decisions',{question:'Human choice?',owner:'human',criteria:'Speed:3',options:['A','B']});assert.equal(created.status,201,created.body);
+  const {decision,options}=JSON.parse(created.body),base='/api/decisions/'+decision.id;
+  for(const [route,payload] of [[base+'/options',{title:'Bad',size:[]}],[base+'/criteria',{criteria:[{id:'bad',name:'Bad',weight:0}]}],['/api/options/'+options[0].id+'/score',{scores:{speed:false}}],[base+'/decide',{option:options[0].id,why:'Test',by:{name:'human'}}]]){
+    const r=await write(route,payload);assert.equal(r.status,400,r.body);
+  }
+  assert.equal((await write(base+'/decide',{option:options[0].id,why:'No',by:'agent'})).status,409);
+  assert.equal((await p.decisions.evaluate(decision.id)).chosen,null);
+  const done=await write(base+'/decide',{option:options[0].id,why:'Approved'});assert.equal(done.status,200,done.body);assert.equal(JSON.parse(done.body).decidedBy,'human');
+  assert.equal((await write(base+'/reopen',{by:'agent'})).status,409);
+  assert.equal((await p.decisions.evaluate(decision.id)).chosen,options[0].id);
+  assert.equal((await write(base+'/reopen',{})).status,200);
+  assert.equal((await p.decisions.evaluate(decision.id)).chosen,null);
+});

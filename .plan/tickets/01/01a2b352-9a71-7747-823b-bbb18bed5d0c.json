@@ -5,7 +5,7 @@
   "title": "Type HTTP decision routes and human action boundaries",
   "kind": "task",
   "description": "Move decision list, ask, option, criteria, score, recommend, decide and reopen routes into a strict typed dispatcher. Decode and validate untrusted JSON without coercing malformed owners/options; preserve default human actor and exact canonical decision guards and statuses.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,27 @@
   "acceptance": [
     {
       "text": "Strict decision HTTP route dispatcher used by local server",
-      "met": false
+      "met": true
     },
     {
       "text": "HTTP regressions verify invalid shape, human guard and existing decision behavior",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T17:07:44.881Z",
-  "updatedAt": "2026-12-26T17:07:44.881Z"
+  "updatedAt": "2026-12-26T17:08:58.711Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Typed decision routes decode question, choices, criteria, scores, actor, and option inputs, default human browser action preserved and canonical owner guards unchanged.",
+    "verifiedBy": "33 focused HTTP and decision tests green; malformed payloads rejected before records created; agent cannot decide/reopen human-owned decision.",
+    "changedFiles": [
+      "src/http-decision-routes.ts",
+      "src/server.js",
+      "test/server.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T17:08:58.711Z"
 }

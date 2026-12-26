@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b353-b874-72f1-bced-f48dc40248b9",
+  "number": 178,
+  "title": "Type HTTP blueprint and checklist workflow routes",
+  "kind": "task",
+  "description": "Move blueprint expected/list/describe/save/reset/expect and checklist list/coverage/suggest/apply/detach/skip/answer into strict typed routing. Preserve option semantics, especially do not silently coerce malformed dry-run or selected-items inputs into writes.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d738-775d-b629-f0f78d87f91e",
+  "why": "Completes mutable local web API routes with strict runtime boundaries.",
+  "acceptance": [
+    {
+      "text": "Strict typed blueprint and checklist dispatch used by local server",
+      "met": false
+    },
+    {
+      "text": "HTTP regressions prove safe dry-run, malformed write rejection and existing workflow behavior",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T17:08:58.100Z",
+  "updatedAt": "2026-12-26T17:08:58.100Z"
+}

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b353-bafe-752f-8cde-00205efeee30",
+  "ticketId": "01a2b352-9a71-7747-823b-bbb18bed5d0c",
+  "body": "Typed decision routes decode question, choices, criteria, scores, actor, and option inputs, default human browser action preserved and canonical owner guards unchanged.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T17:08:58.750Z"
+}

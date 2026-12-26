@@ -4,8 +4,9 @@ import { ServerProjects } from './server-context.ts';
 import { dispatchReadRoute } from './http-read-routes.ts';
 import { dispatchSearchRoute } from './http-search-routes.ts';
 import { dispatchRecordRoute } from './http-record-routes.ts';
+import { dispatchDecisionRoute } from './http-decision-routes.ts';
 import { parseAppRoute, renderAppHtml } from './ui.js';
-import { body, csrfToken, decodeSegment, errorResponse, guardRequest, listenLoopback, send, sendHtml, validatePort } from './http-transport.ts';
+import { body, csrfToken, errorResponse, guardRequest, listenLoopback, send, sendHtml, validatePort } from './http-transport.ts';
 
 export async function serve({ cwd = process.cwd(), port = 4000, open = false, register = false } = {}) {
   validatePort(port);
@@ -31,21 +32,7 @@ export async function serve({ cwd = process.cwd(), port = 4000, open = false, re
 
       if(await dispatchReadRoute({method:req.method,pathname,url,context:ctx,res}))return;
       if(await dispatchSearchRoute({method:req.method,pathname,url,context:ctx,res}))return;
-      // Decisions. Requests from the web view act for the person, so `by` defaults to human.
-      if (pathname==='/api/decisions'&&req.method==='GET') return send(res,200,await project.decisions.list({all:url.searchParams.get('all')==='1'}));
-      if (pathname==='/api/decisions'&&req.method==='POST'){const i=await body(req);return send(res,201,await project.decisions.ask(String(i.question??''),{parentId:i.parentId,options:i.options??[],criteria:i.criteria??[],owner:i.owner,reversible:i.reversible,why:i.why,blocks:i.blocks??[],createdBy:'web'}));}
-      const dm=/^\/api\/decisions\/([^/]+)(\/[a-z]+)?$/.exec(pathname);
-      if (dm) {
-        const ref=decodeSegment(dm[1]), action=dm[2]??'';
-        if (req.method==='GET'&&action==='') return send(res,200,await project.decisions.evaluate(ref));
-        if (req.method==='POST'&&action==='/options'){const i=await body(req);return send(res,201,await project.decisions.addOption(ref,i));}
-        if (req.method==='POST'&&action==='/criteria'){const i=await body(req);return send(res,200,await project.decisions.setCriteria(ref,i.criteria??''));}
-        if (req.method==='POST'&&action==='/recommend'){const i=await body(req);return send(res,200,await project.decisions.recommend(ref,i.option,{why:i.why,by:i.by??'human'}));}
-        if (req.method==='POST'&&action==='/decide'){const i=await body(req);return send(res,200,await project.decisions.decide(ref,i.option,{why:i.why,by:i.by??'human'}));}
-        if (req.method==='POST'&&action==='/reopen'){const i=await body(req);return send(res,200,await project.decisions.reopen(ref,{by:i.by??'human'}));}
-      }
-      const sm=/^\/api\/options\/([^/]+)\/score$/.exec(pathname);
-      if (sm&&req.method==='POST'){const i=await body(req);return send(res,200,await project.decisions.score(decodeSegment(sm[1]),i.scores??{}));}
+      if(await dispatchDecisionRoute({method:req.method,pathname,url,context:ctx,res,req}))return;
       if(await dispatchRecordRoute({method:req.method,pathname,url,context:ctx,res,req}))return;
       let m=/^\/api\/tickets\/([A-Za-z0-9-]+)\/blueprint$/.exec(pathname);
       if(m&&req.method==='GET')return send(res,200,await project.blueprints.expected(m[1]));
