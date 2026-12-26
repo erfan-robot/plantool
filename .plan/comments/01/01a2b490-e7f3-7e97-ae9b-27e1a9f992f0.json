@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b490-e7f3-7e97-ae9b-27e1a9f992f0",
+  "ticketId": "01a2b06d-d84a-7486-b467-f5f77ed2f834",
+  "body": "All browser implementations and wiring now checked TS, emitted by Deno, no external bundler; real HTTP/DOM fixture smoke and prior surface tests. Graphical browser not available.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T22:55:25.171Z"
+}

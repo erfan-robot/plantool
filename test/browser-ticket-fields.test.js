@@ -13,7 +13,7 @@ import { initProject,openProject } from '../src/index.js';
 import { serve } from '../src/server.ts';
 class Element{constructor(fields={}){Object.assign(this,{dataset:{},events:{},queries:new Map(),innerHTML:'',value:'',checked:false,disabled:false},fields);}querySelectorAll(s){return this.queries.get(s)||[];}addEventListener(k,f){this.events[k]=f;}}
 function fixture(){
- const source=browserTicketFieldsScript(),html=renderAppHtml('test');assert.ok(html.includes(source));assert.ok(html.includes('=createTicketFields(state,document'));
+ const source=browserTicketFieldsScript(),html=renderAppHtml('test');assert.ok(html.includes(source));assert.ok(html.replace(/\s/g,'').includes('=createTicketFields(state,document'));
  const b=vm.createContext({URL,URLSearchParams,Headers,fetch,HTMLInputElement:Element,HTMLSelectElement:Element,HTMLTextAreaElement:Element});
  vm.runInContext(browserFoundationScript()+'\n'+source,b);const state=b.createBrowserState();state.projectId='a1b2c3d4e5f6';state.activeId='a';state.detailRequest=1;
  const nodes=new Map(),node=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id);},doc={getElementById:node},calls=[];let dirty=false;

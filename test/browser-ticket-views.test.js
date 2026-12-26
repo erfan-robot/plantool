@@ -17,7 +17,7 @@ class Element {
  addEventListener(k,f){this.events[k]=f;}focus(){this.focused=true;}
 }
 function fixture(){
- const source=browserTicketViewsScript(),html=renderAppHtml('test');assert.ok(html.includes(source));assert.ok(html.includes('=createTicketViews(state,boot,document'));
+ const source=browserTicketViewsScript(),html=renderAppHtml('test');assert.ok(html.includes(source));assert.ok(html.replace(/\s/g,'').includes('=createTicketViews(state,boot,document'));
  const b=vm.createContext({URL,URLSearchParams,Headers,fetch,HTMLInputElement:Element,HTMLSelectElement:Element,CSS:{escape:x=>x}});
  vm.runInContext(browserFoundationScript()+'\n'+source,b);const state=b.createBrowserState();
  state.projectId='a1b2c3d4e5f6';state.project={id:state.projectId,name:'<Project>',key:'P',available:true};state.view='overview';

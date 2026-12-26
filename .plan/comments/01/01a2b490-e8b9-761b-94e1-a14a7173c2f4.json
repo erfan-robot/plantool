@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b490-e8b9-761b-94e1-a14a7173c2f4",
+  "ticketId": "01a2ad4e-d723-79ee-95dd-906b46873518",
+  "body": "Canonical CLI, MCP, server transport, local UI and platform adapters strict TS; existing compatibility launchers retained.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T22:55:25.369Z"
+}

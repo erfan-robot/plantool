@@ -5,7 +5,7 @@
   "title": "Type browser UI and finish Deno platform entrypoint checks",
   "kind": "task",
   "description": "Type browser state/render/action contracts and Deno platform entrypoint adapters; preserve runtime-generated browser script and UI behavior. No npm dependencies or blanket type suppressions. Split as needed; test actual browser-facing output.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -24,5 +24,11 @@
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T03:38:38.538Z",
-  "updatedAt": "2026-12-26T03:38:38.538Z"
+  "updatedAt": "2026-12-26T22:55:25.133Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "All browser implementations and wiring now checked TS, emitted by Deno, no external bundler; real HTTP/DOM fixture smoke and prior surface tests. Graphical browser not available.",
+    "verifiedBy": "Strict deno task check, actual emitted script startup and scoped API interactions"
+  },
+  "completedAt": "2026-12-26T22:55:25.133Z"
 }

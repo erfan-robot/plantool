@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b48e-4b68-711a-87d3-25aea54027ea",
+  "number": 198,
+  "title": "Type browser entrypoint and verify full emitted application startup",
+  "kind": "task",
+  "description": "Move actual boot, factory wiring, route and event handlers into strict TypeScript and run the complete emitted app against real scoped HTTP.",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d84a-7486-b467-f5f77ed2f834",
+  "why": "The last legacy script is browser initialization, and isolated factory tests alone cannot detect wiring failures.",
+  "acceptance": [
+    {
+      "text": "All executable browser entry code typechecked and emitted without legacy implementation",
+      "met": true
+    },
+    {
+      "text": "Full emitted script starts, navigates project/ticket and view with actual scoped HTTP and fixture DOM",
+      "met": true
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T22:52:34.024Z",
+  "updatedAt": "2026-12-26T22:55:24.901Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Entire actual browser entry typed; emitted script startup deep link, real HTTP ticket/detail/plan and decision navigation, project registry. DOM fixture; no graphical browser claim.",
+    "verifiedBy": "deno task check and complete emitted startup VM with real scoped server",
+    "changedFiles": [
+      "src/browser-entry.ts",
+      "src/ui.ts",
+      "test/browser-entry.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T22:55:24.901Z"
+}

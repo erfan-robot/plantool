@@ -23,7 +23,7 @@ class Element {
  closest(s){return this.matches?.includes(s)?this:null;}
 }
 function fixture(){
- const source=browserRoadmapViewScript(),html=renderAppHtml('test');assert.ok(html.includes(source));assert.ok(html.includes('=createRoadmapView(state,boot,document'));assert.ok(html.includes('installRoadmapControls(state,document'));
+ const source=browserRoadmapViewScript(),html=renderAppHtml('test');assert.ok(html.includes(source));assert.ok(html.replace(/\s/g,'').includes('=createRoadmapView(state,boot,document'));assert.ok(html.replace(/\s/g,'').includes('installRoadmapControls(state,document'));
  const b=vm.createContext({URL,URLSearchParams,Element,MouseEvent:Mouse,HTMLInputElement:Element,HTMLSelectElement:Element,CSS:{escape:x=>x}});
  vm.runInContext(browserFoundationScript()+'\n'+source,b);
  const state=b.createBrowserState();state.projectId='a1b2c3d4e5f6';state.view='roadmap';

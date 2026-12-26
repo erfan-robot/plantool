@@ -13,7 +13,7 @@ import { initProject,openProject } from '../src/index.js';
 import { serve } from '../src/server.ts';
 class Element{constructor(){Object.assign(this,{value:'',hidden:false,scrollTop:0,innerHTML:'',attrs:{}});}setAttribute(k,v){this.attrs[k]=v;}}
 function fixture(){
- const source=browserTicketTreeScript(),html=renderAppHtml('test');assert.ok(html.includes(source));assert.ok(html.includes('=createTicketTree(state,boot,document'));
+ const source=browserTicketTreeScript(),html=renderAppHtml('test');assert.ok(html.includes(source));assert.ok(html.replace(/\s/g,'').includes('=createTicketTree(state,boot,document'));
  const b=vm.createContext({URL,URLSearchParams,Headers,fetch,HTMLInputElement:Element,HTMLSelectElement:Element});
  vm.runInContext(browserFoundationScript()+'\n'+source,b);const state=b.createBrowserState();state.projectId='a1b2c3d4e5f6';state.project={key:'P',name:'P'};
  const nodes=new Map(),node=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id);},doc={getElementById:node},calls=[];

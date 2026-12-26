@@ -16,7 +16,7 @@ class Element{
 }
 const evt=(fields={})=>({button:0,prevented:false,preventDefault(){this.prevented=true;},...fields});
 function fixture(){
- const source=[browserFoundationScript(),browserSharedUiScript(),browserTicketTreeScript(),browserTicketListScript()].join('\n'),html=renderAppHtml('test');assert.ok(html.includes(browserTicketListScript()));assert.ok(html.includes(browserSharedUiScript()));assert.ok(html.includes('=createTicketList(state,document'));
+ const source=[browserFoundationScript(),browserSharedUiScript(),browserTicketTreeScript(),browserTicketListScript()].join('\n'),html=renderAppHtml('test');assert.ok(html.includes(browserTicketListScript()));assert.ok(html.includes(browserSharedUiScript()));assert.ok(html.replace(/\s/g,'').includes('=createTicketList(state,document'));
  const b=vm.createContext({URL,URLSearchParams,Element,HTMLInputElement:Element,HTMLSelectElement:Element,CSS:{escape:x=>x},setTimeout:f=>{f();return 0;},clearTimeout:()=>{}});
  vm.runInContext(source,b);const state=b.createBrowserState();state.projectId='a1b2c3d4e5f6';state.project={key:'P',name:'P'};
  const nodes=new Map(),node=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id);},doc={getElementById:node,activeElement:null},calls=[];

@@ -11,7 +11,7 @@ import { serve } from '../src/server.ts';
 
 function emittedBrowser(){
   const source=browserFoundationScript(),html=renderAppHtml('test');
-  assert.ok(html.includes(source));assert.ok(html.includes('const api=createBrowserApi(boot,()=>state.projectId)'));
+  assert.ok(html.includes(source));assert.ok(html.replace(/\s/g,'').includes('constapi=createBrowserApi(boot,()=>state.projectId)'));
   const browser=vm.createContext({URL,URLSearchParams,Headers,fetch});
   vm.runInContext(source,browser);
   return browser;

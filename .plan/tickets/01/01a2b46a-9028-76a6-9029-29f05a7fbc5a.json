@@ -5,7 +5,7 @@
   "title": "Type decision list, detail and human decision actions",
   "kind": "task",
   "description": "Extract actual decision list and chosen/score/reason rendering plus decide/reopen actions from embedded script. Validate canonical decision records, guard project/view/selection after awaits and before writes; keep owner constraints and rationale requirements.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,27 @@
   "acceptance": [
     {
       "text": "Actual decision list/detail/actions emitted from strict TypeScript",
-      "met": false
+      "met": true
     },
     {
       "text": "Emitted tests verify real scoped human decision and reopen, filters, rationale and stale scope guards",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T22:13:32.328Z",
-  "updatedAt": "2026-12-26T22:13:32.328Z"
+  "updatedAt": "2026-12-26T22:51:28.801Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Typed emitted decision list/detail and explicit human choice/reopen, stale scope checks, reason validation.",
+    "verifiedBy": "9 focused emitted VM/local HTTP and UI tests",
+    "changedFiles": [
+      "src/browser-decisions.ts",
+      "src/ui.ts",
+      "test/browser-decisions.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T22:51:28.801Z"
 }

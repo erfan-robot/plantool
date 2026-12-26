@@ -49,7 +49,7 @@ test('ticket details save inline and checklist choices come from tags', () => {
 
 test('sidebar List navigation updates the URL to the list route', () => {
   const html = renderAppHtml('token');
-  assert.ok(html.includes("if(view==='tickets'){showTicketList({forceList:true});}"));
+  assert.match(html,/if\s*\(view\s*===\s*["']tickets["']\)\s*\{?\s*showTicketList\(\{\s*forceList:\s*true\s*,?\s*\}\)/);
   assert.ok(html.includes('updateTicketUrl(null, null, "push", {'));
 });
 
