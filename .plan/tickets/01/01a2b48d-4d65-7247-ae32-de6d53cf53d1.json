@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b48d-4d65-7247-ae32-de6d53cf53d1",
+  "number": 197,
+  "title": "Type design overview, code plan and agent context panels",
+  "kind": "task",
+  "description": "Extract actual schema/diagnostics renderers and scoped design, plan and context panels, validating wire data and guarding async selection.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d84a-7486-b467-f5f77ed2f834",
+  "why": "Remaining browser design and context routines are embedded untyped JavaScript.",
+  "acceptance": [
+    {
+      "text": "Actual design, code plan and context emitted from strict TypeScript",
+      "met": false
+    },
+    {
+      "text": "Real scoped HTTP and emitted rendering tests verify canonical data and stale response guards",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T22:51:28.997Z",
+  "updatedAt": "2026-12-26T22:51:28.997Z"
+}
