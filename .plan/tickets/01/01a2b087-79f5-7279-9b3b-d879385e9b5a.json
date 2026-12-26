@@ -5,7 +5,7 @@
   "title": "Type completion timeline and backfill",
   "kind": "task",
   "description": "Typed timeline pages, bounds and outcome projection; versioned backfill with legacy date semantics.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,29 @@
   "acceptance": [
     {
       "text": "Strict timeline and backfill contracts",
-      "met": false
+      "met": true
     },
     {
       "text": "Timeline and backfill regression tests pass",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T04:06:38.325Z",
-  "updatedAt": "2026-12-26T04:06:38.325Z"
+  "updatedAt": "2026-12-26T05:07:41.439Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Canonical strict completion timeline and versioned backfill with typed options, results and narrow lock/write host. Preserves legacy completion estimates, tie ordering, bounded outcomes and snapshot tokens; rejects malformed options and skips reopened candidates under lock.",
+    "verifiedBy": "191 core and 2 Pages tests passed, one opt-in ignored; 19 exact old/new timeline and backfill outputs on identical records including paginated snapshots; existing CLI/HTTP and concurrent edit tests plus new legacy outcome and reopened-candidate regressions.",
+    "changedFiles": [
+      "src/roadmap-timeline.ts",
+      "src/index.d.ts",
+      "src/index.js",
+      "deno.json",
+      "deno-tests/roadmap-timeline-check.ts",
+      "test/roadmap.test.js"
+    ]
+  },
+  "completedAt": "2026-12-26T05:07:41.439Z"
 }

@@ -172,3 +172,34 @@ test('scoped corrupt hierarchy fails promptly rather than looping in roadmap or 
   await assert.rejects(()=>p.tree(a.id),{code:'CYCLE'});
   await assert.rejects(()=>p.roadmap.structure(a.id),{code:'CYCLE'});
 });
+
+test('timeline tie ordering, bounded legacy outcome and invalid options are stable', async t => {
+  const p=await project(t), a=await p.tickets.create({title:'One',status:'done'}), b=await p.tickets.create({title:'Two',status:'done'});
+  const timestamp='2026-01-02T03:04:05.000Z';
+  for(const ticket of [a,b]) {
+    const file=path.join(p.dir,'tickets',ticket.id.slice(0,2),ticket.id+'.json');
+    await fs.writeFile(file,JSON.stringify({...ticket,completedAt:timestamp,outcome:'legacy summary '.repeat(40)}));
+  }
+  const asc=await p.timeline({since:'2026-01-02',until:'2026-01-02'}), desc=await p.timeline({order:'desc'});
+  assert.deepEqual(asc.items.map(x=>x.id),[a.id,b.id].sort());
+  assert.deepEqual(desc.items.map(x=>x.id),[a.id,b.id].sort().reverse());
+  assert.equal(asc.items[0].outcome.summary.length,240);
+  assert.equal(asc.items[0].parentKey,null);
+  for(const options of [null,[],{order:'newest'},{since:'2026-02-31'},{snapshot:7}]) await assert.rejects(()=>p.timeline(options),{code:'VALIDATION'});
+  for(const options of [null,[],{dryRun:'true'}]) await assert.rejects(()=>p.roadmap.backfillCompletion(options),{code:'VALIDATION'});
+});
+
+test('backfill rechecks candidate under ticket lock and never restores reopened completion', async () => {
+  const {backfillCompletionFrom}=await import('../src/roadmap-timeline.ts');
+  const snapshot={id:'legacy',status:'done',updatedAt:'2026-01-02T03:04:05.000Z'};
+  const locks=[];
+  let writes=0;
+  const report=await backfillCompletionFrom({
+    tickets:async()=>[snapshot], ticketKey:()=>null,
+    lock:async(name,fn)=>{locks.push(name);return fn();},
+    getVersioned:async()=>({ticket:{...snapshot,status:'todo'},revision:'new revision'}),
+    writeTicket:async()=>{writes++;},
+  });
+  assert.deepEqual(locks,['roadmap-completion-backfill','ticket-write-legacy']);
+  assert.equal(writes,0); assert.equal(report.candidates,1); assert.equal(report.changed,0);
+});
