@@ -309,3 +309,23 @@ test('typed HTTP search enrichment returns ticket ancestry and comment owner wit
   const ticket=items.find(x=>x.type==='ticket'),comment=items.find(x=>x.type==='comment');assert.equal(ticket.id,b.id);assert.equal(ticket.parent.id,a.id);assert.equal(comment.ticket.id,b.id);
   for(const item of items)assert.ok(!('path' in item)&&!('rank' in item));assert.ok(!r.body.includes(cwd));
 });
+
+test('typed HTTP record routes validate raw mutations and preserve optimistic ticket revisions',async t=>{
+  const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-http-records-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd});
+  const p=await (await import('../src/index.js')).openProject({cwd});const seed=await p.tickets.create({title:'Foundation'}),other=await p.tickets.create({title:'Other'});
+  const app=await serve({cwd,port:0});t.after(()=>new Promise(r=>app.server.close(r)));const host=new URL(app.url).host;
+  const token=/"csrf":"([a-f0-9]+)"/.exec((await send(app.url,'GET',{host})).body)[1];const w={host,origin:app.url,'x-plantool-csrf':token,'content-type':'application/json'};
+  const write=(route,method,input)=>send(app.url+route,method,w,JSON.stringify(input));
+  for(const [route,method,value] of [
+    ['/api/tickets','POST',{title:5}],['/api/tickets','POST',{title:'Bad',id:seed.id}],['/api/tickets','POST',{title:'Bad',labels:[7]}],
+    ['/api/tickets/'+seed.id,'PATCH',{parentId:7}],['/api/tickets/'+seed.id,'PATCH',{title:'Bad',expectedRevision:7}],
+    ['/api/tickets/'+seed.id+'/comments','POST',{body:7}],['/api/tickets/'+seed.id+'/comments','POST',{body:'Bad',author:7}],
+    ['/api/documents/goals','POST',{title:'Bad',body:7}],['/api/documents/goals','POST',{title:'Bad',status:7}],
+    ['/api/relations','POST',{sourceId:7,targetId:other.id,type:'blocks'}],['/api/relations','POST',{sourceId:seed.id,targetId:other.id,type:'invalid'}],
+  ]){const r=await write(route,method,value);assert.equal(r.status,400,r.body);assert.equal(JSON.parse(r.body).code,'VALIDATION');}
+  assert.equal((await p.tickets.list({limit:Infinity})).length,2);assert.equal((await p.tickets.get(seed.id)).title,'Foundation');assert.equal((await p.comments.list(seed.id)).length,0);assert.equal((await p.documents.list('goals')).length,0);assert.equal((await p.relations.list()).length,0);
+  const old=JSON.parse((await send(app.url+'/api/tickets/'+seed.id+'/versioned','GET',{host})).body);
+  const ok=await write('/api/tickets/'+seed.id,'PATCH',{title:'Revised',expectedRevision:old.revision});assert.equal(ok.status,200,ok.body);
+  const stale=await write('/api/tickets/'+seed.id,'PATCH',{title:'Stale',expectedRevision:old.revision});assert.equal(stale.status,409,stale.body);assert.equal(JSON.parse(stale.body).code,'CONFLICT');
+  assert.equal((await p.tickets.get(seed.id)).title,'Revised');
+});

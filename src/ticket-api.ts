@@ -57,6 +57,13 @@ export interface TicketReadiness {
 }
 export interface TicketApi {
   create(input: TicketCreateInput): Promise<Ticket>;
+  /** Explicit untrusted-input adapter; uses the same canonical mutation and validation. */
+  createFromInput(input: unknown): Promise<Ticket>;
+  updateFromInput(
+    id: string,
+    patch: unknown,
+    options?: unknown,
+  ): Promise<Ticket>;
   get(id: string): Promise<Ticket>;
   getVersioned(id: string): Promise<TicketVersion>;
   list(options?: TicketListOptions): Promise<Ticket[]>;
@@ -280,11 +287,11 @@ export function ticketApi(p: ProjectState, hooks: TicketApiHooks): TicketApi {
     return { ticket: ticketRecord(current.value), revision: current.revision };
   };
   const get: TicketApi["get"] = async (ref) => (await getVersioned(ref)).ticket;
-  const update: TicketApi["update"] = async (
-    ref,
-    rawPatch,
-    rawOptions = {},
-  ) => {
+  const update = async (
+    ref: string,
+    rawPatch: unknown,
+    rawOptions: unknown = {},
+  ): Promise<Ticket> => {
     assertTicketMutation(rawPatch, "update");
     const { expectedRevision, force } = validateUpdateOptions(rawOptions);
     const id = await normalizeReference(p, ref);
@@ -369,98 +376,99 @@ export function ticketApi(p: ProjectState, hooks: TicketApiHooks): TicketApi {
       return written;
     });
   };
-  return {
-    async create(rawInput) {
-      assertTicketMutation(rawInput, "create");
-      const normalized = await normalizeParent(p, rawInput);
-      validate(normalized);
-      // The shared validation establishes the writable shape. Domain
-      // validators preserve legacy optional fields and reject malformed input.
-      let input = normalized as unknown as TicketCreateInput;
-      const requestHash = input.requestKey
-        ? hash(
-          stableJson(Object.fromEntries(
-            Object.entries(input).filter(([key]) => key !== "requestKey"),
-          ))!,
-        )
-        : undefined;
-      if (!input.description && !input.origin) {
-        const template = await hooks.template(input.kind ?? "task");
-        if (template) input = { ...input, description: template };
-      }
-      return hooks.lock("ticket-number", async () => {
-        const create = async () => {
-          const tickets = await allTickets();
-          if (input.requestKey) {
-            const existing = tickets.find((t) =>
-              t.requestKey === input.requestKey
-            );
-            if (existing) {
-              if (existing.requestHash !== requestHash) {
-                throw new ConflictError(
-                  "This requestKey was already used with a different ticket payload",
-                  { id: existing.id },
-                );
-              }
-              return existing;
-            }
-          }
-          // Read the parent through the same safe file boundary as get/update.
-          const parent = input.parentId ? await get(input.parentId) : null;
-          if (input.kind === "option" && parent?.kind !== "decision") {
-            throw new ValidationError(
-              "An option must be a child of a decision",
-            );
-          }
-          const number = tickets.reduce((max, t) =>
-            Math.max(max, t.number ?? 0), 0) + 1;
-          const date = nowIso(), kind = input.kind ?? "task";
-          const statuses = p.config.statuses;
-          const status = input.status ??
-            (kind === "feature" && statuses.includes("in_planning")
-              ? "in_planning"
-              : statuses[0]);
-          const metadata = Object.fromEntries(
-            creationMetadata
-              .filter((key) =>
-                input[key] !== undefined && input[key] !== null &&
-                input[key] !== "" &&
-                !(Array.isArray(input[key]) && !input[key]?.length)
-              )
-              .map((key) => [key, input[key]]),
+  const create = async (rawInput: unknown): Promise<Ticket> => {
+    assertTicketMutation(rawInput, "create");
+    const normalized = await normalizeParent(p, rawInput);
+    validate(normalized);
+    // The shared validation establishes the writable shape. Domain
+    // validators preserve legacy optional fields and reject malformed input.
+    let input = normalized as unknown as TicketCreateInput;
+    const requestHash = input.requestKey
+      ? hash(
+        stableJson(Object.fromEntries(
+          Object.entries(input).filter(([key]) => key !== "requestKey"),
+        ))!,
+      )
+      : undefined;
+    if (!input.description && !input.origin) {
+      const template = await hooks.template(input.kind ?? "task");
+      if (template) input = { ...input, description: template };
+    }
+    return hooks.lock("ticket-number", async () => {
+      const create = async () => {
+        const tickets = await allTickets();
+        if (input.requestKey) {
+          const existing = tickets.find((t) =>
+            t.requestKey === input.requestKey
           );
-          const record: Ticket = {
-            schemaVersion: 1,
-            id: uuidv7(),
-            number,
-            title: input.title.trim(),
-            kind,
-            description: input.description ?? "",
-            status,
-            priority: input.priority ?? "normal",
-            labels: input.labels ?? [],
-            properties: input.properties ?? {},
-            parentId: input.parentId ?? null,
-            ...(input.requestKey
-              ? { requestKey: input.requestKey, requestHash }
-              : {}),
-            ...(input.codePlan ? { codePlan: input.codePlan } : {}),
-            ...(input.checklist ? { checklist: input.checklist } : {}),
-            ...(input.origin ? { origin: input.origin } : {}),
-            ...metadata,
-            ...(status === "done" ? { completedAt: date } : {}),
-            createdAt: date,
-            updatedAt: date,
-          };
-          return writeJson(p, "tickets", ticketRecord(record), {
-            create: true,
-          });
+          if (existing) {
+            if (existing.requestHash !== requestHash) {
+              throw new ConflictError(
+                "This requestKey was already used with a different ticket payload",
+                { id: existing.id },
+              );
+            }
+            return existing;
+          }
+        }
+        // Read the parent through the same safe file boundary as get/update.
+        const parent = input.parentId ? await get(input.parentId) : null;
+        if (input.kind === "option" && parent?.kind !== "decision") {
+          throw new ValidationError(
+            "An option must be a child of a decision",
+          );
+        }
+        const number = tickets.reduce((max, t) =>
+          Math.max(max, t.number ?? 0), 0) + 1;
+        const date = nowIso(), kind = input.kind ?? "task";
+        const statuses = p.config.statuses;
+        const status = input.status ??
+          (kind === "feature" && statuses.includes("in_planning")
+            ? "in_planning"
+            : statuses[0]);
+        const metadata = Object.fromEntries(
+          creationMetadata
+            .filter((key) =>
+              input[key] !== undefined && input[key] !== null &&
+              input[key] !== "" &&
+              !(Array.isArray(input[key]) && !input[key]?.length)
+            )
+            .map((key) => [key, input[key]]),
+        );
+        const record: Ticket = {
+          schemaVersion: 1,
+          id: uuidv7(),
+          number,
+          title: input.title.trim(),
+          kind,
+          description: input.description ?? "",
+          status,
+          priority: input.priority ?? "normal",
+          labels: input.labels ?? [],
+          properties: input.properties ?? {},
+          parentId: input.parentId ?? null,
+          ...(input.requestKey
+            ? { requestKey: input.requestKey, requestHash }
+            : {}),
+          ...(input.codePlan ? { codePlan: input.codePlan } : {}),
+          ...(input.checklist ? { checklist: input.checklist } : {}),
+          ...(input.origin ? { origin: input.origin } : {}),
+          ...metadata,
+          ...(status === "done" ? { completedAt: date } : {}),
+          createdAt: date,
+          updatedAt: date,
         };
-        return input.parentId
-          ? hooks.lock("ticket-hierarchy", create)
-          : create();
-      });
-    },
+        return writeJson(p, "tickets", ticketRecord(record), {
+          create: true,
+        });
+      };
+      return input.parentId ? hooks.lock("ticket-hierarchy", create) : create();
+    });
+  };
+  return {
+    create,
+    createFromInput: create,
+    updateFromInput: update,
     get,
     getVersioned,
     async list(raw = {}) {

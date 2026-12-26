@@ -59,9 +59,26 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 const isRelationType = (type: unknown): type is RelationType =>
   RELATION_TYPES.some((candidate) => candidate === type);
-function checkReference(value: unknown): asserts value is string {
+export function checkReference(value: unknown): asserts value is string {
   if (typeof value !== "string" || !value.trim()) {
     throw new ValidationError("Ticket reference must be text");
+  }
+}
+export function checkCommentInput(
+  input: unknown,
+): asserts input is CommentInput {
+  if (
+    !isRecord(input) || typeof input.body !== "string" || !input.body.trim()
+  ) {
+    throw new ValidationError("Comment body is required");
+  }
+  if (input.author !== undefined && typeof input.author !== "string") {
+    throw new ValidationError("Comment author must be text");
+  }
+}
+export function checkRelationType(type: unknown): asserts type is RelationType {
+  if (!isRelationType(type)) {
+    throw new ValidationError(`Unknown relationship type: ${type}`);
   }
 }
 export function decodeComment(record: CanonicalRecord): CommentRecord {
@@ -101,14 +118,7 @@ export function commentApi(
   return {
     async add(ref, input) {
       checkReference(ref);
-      if (
-        !isRecord(input) || typeof input.body !== "string" || !input.body.trim()
-      ) {
-        throw new ValidationError("Comment body is required");
-      }
-      if (input.author !== undefined && typeof input.author !== "string") {
-        throw new ValidationError("Comment author must be text");
-      }
+      checkCommentInput(input);
       const ticketId = await ticketRef(p, ref);
       await getTicket(ticketId);
       const record: CommentRecord = {
@@ -206,9 +216,7 @@ export function relationApi(
     async add(source, target, type) {
       checkReference(source);
       checkReference(target);
-      if (!isRelationType(type)) {
-        throw new ValidationError(`Unknown relationship type: ${type}`);
-      }
+      checkRelationType(type);
       const sourceId = await ticketRef(p, source),
         targetId = await ticketRef(p, target);
       if (sourceId === targetId) {

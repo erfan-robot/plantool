@@ -1,11 +1,11 @@
 import http from 'node:http';
 import { openBrowser } from './browser-platform.ts';
-import { ValidationError } from './index.js';
 import { ServerProjects } from './server-context.ts';
 import { dispatchReadRoute } from './http-read-routes.ts';
 import { dispatchSearchRoute } from './http-search-routes.ts';
+import { dispatchRecordRoute } from './http-record-routes.ts';
 import { parseAppRoute, renderAppHtml } from './ui.js';
-import { body, csrfToken, decodeSegment, errorResponse, guardRequest, intParam, listenLoopback, send, sendHtml, validatePort } from './http-transport.ts';
+import { body, csrfToken, decodeSegment, errorResponse, guardRequest, listenLoopback, send, sendHtml, validatePort } from './http-transport.ts';
 
 export async function serve({ cwd = process.cwd(), port = 4000, open = false, register = false } = {}) {
   validatePort(port);
@@ -46,25 +46,8 @@ export async function serve({ cwd = process.cwd(), port = 4000, open = false, re
       }
       const sm=/^\/api\/options\/([^/]+)\/score$/.exec(pathname);
       if (sm&&req.method==='POST'){const i=await body(req);return send(res,200,await project.decisions.score(decodeSegment(sm[1]),i.scores??{}));}
-      let m=/^\/api\/tickets\/([A-Za-z0-9-]+)$/.exec(pathname);
-      if(m&&req.method==='GET')return send(res,200,await project.tickets.get(m[1]));
-      m=/^\/api\/tickets\/([A-Za-z0-9-]+)\/versioned$/.exec(pathname);
-      if(m&&req.method==='GET')return send(res,200,await project.tickets.getVersioned(m[1]));
-      m=/^\/api\/tickets\/([A-Za-z0-9-]+)$/.exec(pathname);
-      if(m&&req.method==='PATCH'){const input=await body(req);const {expectedRevision,...patch}=input;return send(res,200,await project.tickets.update(m[1],patch,{expectedRevision}));}
-      if(pathname==='/api/tickets'&&req.method==='POST')return send(res,201,await project.tickets.create(await body(req)));
-      m=/^\/api\/tickets\/([A-Za-z0-9-]+)\/comments$/.exec(pathname);
-      if(m&&req.method==='GET'){await project.tickets.get(m[1]);const all=await project.comments.list(m[1]),limit=intParam(url,'limit',20,1,200),around=url.searchParams.get('around');let offset;let found=null;if(around){const i=all.findIndex(c=>c.id===around);found=i>=0;offset=i>=0?Math.max(0,Math.min(i-Math.floor(limit/2),all.length-limit)):Math.max(0,all.length-limit);}else offset=url.searchParams.has('offset')?intParam(url,'offset',0,0):Math.max(0,all.length-limit);return send(res,200,{items:all.slice(offset,offset+limit),total:all.length,offset,limit,...(around?{found}:{})});}
-      if(m&&req.method==='POST')return send(res,201,await project.comments.add(m[1],await body(req)));
-      if(pathname==='/api/documents'&&req.method==='GET'){const kind=url.searchParams.get('kind'),offset=intParam(url,'offset',0,0),limit=intParam(url,'limit',200,1,1000);const all=await project.documents.list(kind,{body:false});return send(res,200,{items:all.slice(offset,offset+limit),total:all.length,offset,limit});}
-      m=/^\/api\/documents\/([a-z]+)\/([A-Za-z0-9-]+)$/.exec(pathname);
-      if(m&&req.method==='GET'){const r=await project.documents.getVersioned(m[1],m[2]);return send(res,200,{...r.document,revision:r.revision});}
-      if(m&&req.method==='PATCH'){const {expectedRevision,...patch}=await body(req);if(!expectedRevision)throw new ValidationError('expectedRevision is required');const r=await project.documents.update(m[1],m[2],patch,{expectedRevision});return send(res,200,{...r.document,revision:r.revision,changed:r.changed});}
-      m=/^\/api\/documents\/([a-z]+)$/.exec(pathname);
-      if(m&&req.method==='POST'){const input=await body(req);const d=await project.documents.create(m[1],{title:input.title,body:input.body,status:input.status,links:input.links});const r=await project.documents.getVersioned(m[1],d.id);return send(res,201,{...r.document,kind:m[1],revision:r.revision});}
-      m=/^\/api\/tickets\/([A-Za-z0-9-]+)\/relations$/.exec(pathname);
-      if(m&&req.method==='GET'){await project.tickets.get(m[1]);const tid=await project.resolveTicket(m[1]);const rels=await project.relations.list(tid);const tickets=new Map((await project.tickets.list({limit:Infinity})).map(x=>[x.id,x]));return send(res,200,rels.map(r=>{const outgoing=r.sourceId===tid,other=tickets.get(outgoing?r.targetId:r.sourceId);return {id:r.id,type:r.type,direction:outgoing?'outgoing':'incoming',ticket:other?{id:other.id,key:project.ticketKey(other),title:other.title,status:other.status}:{id:outgoing?r.targetId:r.sourceId,missing:true}};}));}
-      m=/^\/api\/tickets\/([A-Za-z0-9-]+)\/blueprint$/.exec(pathname);
+      if(await dispatchRecordRoute({method:req.method,pathname,url,context:ctx,res,req}))return;
+      let m=/^\/api\/tickets\/([A-Za-z0-9-]+)\/blueprint$/.exec(pathname);
       if(m&&req.method==='GET')return send(res,200,await project.blueprints.expected(m[1]));
       if(pathname==='/api/blueprints'&&req.method==='GET')return send(res,200,await project.blueprints.list());
       m=/^\/api\/blueprints\/([a-z]+)(\/expect)?$/.exec(pathname);
@@ -80,9 +63,6 @@ export async function serve({ cwd = process.cwd(), port = 4000, open = false, re
       if(m&&m[2]&&req.method==='POST'){const input=await body(req);return send(res,200,await project.checklists.skip(m[1],input.item,input.reason===undefined?'':input.reason));}
       m=/^\/api\/tickets\/([A-Za-z0-9-]+)\/checklist\/answer$/.exec(pathname);
       if(m&&req.method==='POST'){const input=await body(req);return send(res,200,await project.checklists.answer(m[1],input.item,input.note===undefined?'':input.note));}
-      m=/^\/api\/relations\/([0-9a-f-]{36})$/.exec(pathname);
-      if(m&&req.method==='DELETE'){await project.relations.remove(m[1]);return send(res,200,{removed:m[1]});}
-      if(pathname==='/api/relations'&&req.method==='POST'){const input=await body(req);return send(res,201,await project.relations.add(input.sourceId,input.targetId,input.type));}
       m=/^\/api\/tickets\/([A-Za-z0-9-]+)\/plan$/.exec(pathname);
       if(m&&req.method==='GET'){const ctx=await project.context(m[1],{budget:1e9});const check=await project.check();const mine=x=>x.ticketId===m[1]||(x.tickets??[]).includes(m[1])||(x.consumers??[]).includes(m[1]);return send(res,200,{readiness:ctx.readiness,codePlan:ctx.codePlan,errors:check.errors.filter(mine),warnings:check.warnings.filter(mine)});}
       if(pathname==='/api/design'&&req.method==='GET'){const [components,types,contracts,check]=await Promise.all([project.components.list(),project.types.list(),project.contracts.list(),project.check()]);const {qualifiedNames}=await import('./design.js');const names=qualifiedNames(components);const tickets=await project.tickets.list({limit:Infinity});const usage=new Map();for(const t of tickets)for(const [key,list] of Object.entries(t.codePlan??{}))for(const e of list??[]){if(!usage.has(e.component))usage.set(e.component,[]);usage.get(e.component).push({ticketId:t.id,title:t.title,status:t.status,relation:key,requires:e.requires});}

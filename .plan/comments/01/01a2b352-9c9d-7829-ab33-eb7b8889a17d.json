@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b352-9c9d-7829-ab33-eb7b8889a17d",
+  "ticketId": "01a2b31d-b4d4-7544-877c-0781667752bd",
+  "body": "Canonical typed HTTP ticket/comment/document/relation dispatcher, shared document/comment/relation validators and explicit untrusted ticket input adapters bound to canonical mutation; malformed fields rejected before writes and revision conflicts tested.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T17:07:45.437Z"
+}

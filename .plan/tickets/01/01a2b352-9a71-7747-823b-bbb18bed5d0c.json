@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b352-9a71-7747-823b-bbb18bed5d0c",
+  "number": 177,
+  "title": "Type HTTP decision routes and human action boundaries",
+  "kind": "task",
+  "description": "Move decision list, ask, option, criteria, score, recommend, decide and reopen routes into a strict typed dispatcher. Decode and validate untrusted JSON without coercing malformed owners/options; preserve default human actor and exact canonical decision guards and statuses.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d738-775d-b629-f0f78d87f91e",
+  "why": "The HTTP decision endpoints must retain explicit human ownership and validated writes.",
+  "acceptance": [
+    {
+      "text": "Strict decision HTTP route dispatcher used by local server",
+      "met": false
+    },
+    {
+      "text": "HTTP regressions verify invalid shape, human guard and existing decision behavior",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T17:07:44.881Z",
+  "updatedAt": "2026-12-26T17:07:44.881Z"
+}
