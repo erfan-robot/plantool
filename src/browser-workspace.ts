@@ -6,7 +6,6 @@ import type { avatarColor } from "./browser-projects.ts";
 interface WorkspaceState extends BrowserInitialState {
   recentId?: string | null;
   scopeId?: string | null;
-  semantic?: unknown;
 }
 interface WorkspacePorts {
   avatarColor: typeof avatarColor;
@@ -88,6 +87,8 @@ export function createWorkspace(
     state.offset = 0;
     state.activeId = null;
     state.recentId = null;
+    state.treeFocusId = null;
+    state.matchCount = 0;
     state.index = null;
     state.indexSize = -1;
     state.expanded = new Set();

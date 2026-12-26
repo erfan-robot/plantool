@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b433-74e1-7d3a-888a-c5097cef3518",
+  "number": 190,
+  "title": "Type ticket detail loading and inline editing",
+  "kind": "task",
+  "description": "Extract actual openTicket orchestration, versioned ticket/parent reads and inline editor markup/change submission from embedded script. Validate canonical ticket version and edit patches, retain conflict-aware per-field revisions, checklist attachment, dirty state, comment deep links, mobile focus and stale project/id guards. Keep create-dialog and field/checklist sub-panels separate if needed.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d84a-7486-b467-f5f77ed2f834",
+  "why": "The central ticket editor is the next critical mutation surface; avoid stale asynchronous writes or lost drafts.",
+  "acceptance": [
+    {
+      "text": "Actual detail entry/loading/rendering and revision-guarded inline edit handlers emitted from strict TypeScript",
+      "met": false
+    },
+    {
+      "text": "Emitted tests verify real scoped read/update, conflicts, focus and stale selection guards",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T21:13:20.864Z",
+  "updatedAt": "2026-12-26T21:13:20.864Z"
+}

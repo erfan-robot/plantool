@@ -5,7 +5,7 @@
   "title": "Type ticket list rendering and shared UI elements",
   "kind": "task",
   "description": "Extract actual hierarchical ticket rows, visible branch/filter limit controls, filter chips and navigation/selection/keyboard handlers, including shared icon/avatar/status markup helpers. Use canonical TreeRow and typed list state, escape custom values, prevent stale focus/invalid controls, retain mobile and deep link behavior. Keep ticket detail editing separate.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,31 @@
   "acceptance": [
     {
       "text": "Actual list rendering and shared markup/actions emitted from strict TypeScript",
-      "met": false
+      "met": true
     },
     {
       "text": "Emitted tests verify hierarchy/filter/branch limits, accessibility, navigation and escaping",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T20:12:18.876Z",
-  "updatedAt": "2026-12-26T20:12:18.876Z"
+  "updatedAt": "2026-12-26T21:08:30.588Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Actual ticket list and shared markup now emitted from strict TypeScript. Hierarchy and bounded branch/filter rendering, roving keyboard focus, chips, navigation and mobile back restored; unknown icon keys/classes are safe.",
+    "verifiedBy": "54 focused tests, including emitted tree/list actions, key/id filters, branch limits, stale clicks and escaping",
+    "changedFiles": [
+      "src/browser-shared-ui.ts",
+      "src/browser-ticket-list.ts",
+      "src/browser-foundation.ts",
+      "src/browser-workspace.ts",
+      "src/ui.ts",
+      "test/browser-ticket-list.test.js",
+      "test/ui.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T21:08:30.588Z"
 }

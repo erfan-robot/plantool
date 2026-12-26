@@ -1,3 +1,5 @@
+import type { BrowserSearchState } from "./browser-search.ts";
+import type { SemanticStatus } from "./semantic-api-types.ts";
 import type { TreeIndex } from "./browser-ticket-tree.ts";
 import type { VersionParts } from "./server-context.ts";
 // Functions in this module execute in the browser, not in the server. They
@@ -85,6 +87,9 @@ export interface BrowserInitialState extends BrowserNavigationState {
   index: TreeIndex | null;
   treeError: string | null;
   scopeId?: string | null;
+  recentId?: string | null;
+  treeFocusId?: string | null;
+  matchCount?: number;
   indexSize: number;
   documents: DocumentMetadata[];
   documentsLoaded: boolean;
@@ -97,7 +102,8 @@ export interface BrowserInitialState extends BrowserNavigationState {
   project: BrowserProject | null;
   defaultProjectId: string | null;
   flagTimer: number;
-  search: unknown;
+  search: BrowserSearchState | null;
+  semantic: SemanticStatus | null;
   refreshing: boolean;
   refreshTimer: number;
   projectGeneration: number;
@@ -149,6 +155,7 @@ export function createBrowserState(): BrowserInitialState {
     defaultProjectId: null,
     flagTimer: 0,
     search: null,
+    semantic: null,
     refreshing: false,
     refreshTimer: 0,
     projectGeneration: 0,
