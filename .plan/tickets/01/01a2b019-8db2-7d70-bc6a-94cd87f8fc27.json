@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b019-8db2-7d70-bc6a-94cd87f8fc27",
+  "number": 139,
+  "title": "Type schema change and consumer impact classification",
+  "kind": "task",
+  "description": "Migrate schema diff, input/output variance and consumer impact into strict canonical typed functions. Preserve versioned type/contract change results and deterministic path ordering; guard recursive reference traversal.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2aef8-9ea4-7cc4-9fb1-a08062a4cb24",
+  "why": "Prevent interface changes from unexpectedly breaking consumers.",
+  "acceptance": [
+    {
+      "text": "Strict typed changes and impact results",
+      "met": false
+    },
+    {
+      "text": "Existing versioning and breaking-change tests pass",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T02:06:34.418Z",
+  "updatedAt": "2026-12-26T02:06:34.418Z"
+}

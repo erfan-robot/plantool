@@ -198,3 +198,44 @@ test('typed schema boundary preserves own JSON property names and rejects inheri
   const recursive={type:"array",items:{$ref:"Loop"}};
   assert.equal(canonical.schemaAt(recursive,["value"],new Map([["Loop",{schema:recursive}]])),null);
 });
+
+test('canonical design graph selects relevant stages in stable order, including inherited providers', async t=>{
+  const {buildDesignModel}=await import('../src/design-model.ts');
+  const p=await project(t);
+  const parent=await p.components.create({kind:'service',name:'Service'});
+  const child=await p.components.create({kind:'method',name:'child',parentId:parent.id});
+  const other=await p.components.create({kind:'function',name:'Other'});
+  const mock=await p.tickets.create({title:'Mock parent'});
+  await p.codePlan.add(mock.id,'implements',parent.id,{stage:'mock'});
+  await p.codePlan.add(mock.id,'implements',other.id,{stage:'full'});
+  const full=await p.tickets.create({title:'Full child'});
+  await p.codePlan.add(full.id,'implements',child.id);
+  const consumer=await p.tickets.create({title:'Mock consumer'});
+  await p.codePlan.add(consumer.id,'consumes',child.id,{needs:'mock',requires:[' x ','x','y']});
+  const requested=await p.tickets.create({title:'Full consumer'});
+  await p.codePlan.add(requested.id,'consumes',child.id);
+  const tickets=await p.tickets.list({limit:Infinity}), comps=await p.components.list();
+  const model=buildDesignModel(comps,[],[],tickets);
+  assert.deepEqual(model.providersOf(child.id).map(t=>t.id),[full.id,mock.id]);
+  assert.equal(model.stageOf(await p.tickets.get(mock.id),child.id),'mock','unrelated full stage must not change mock stage');
+  assert.deepEqual(model.providerEdges.filter(e=>e.targetId===consumer.id).map(e=>[e.sourceId,e.stage]),[[mock.id,'mock']]);
+  assert.deepEqual(model.providerEdges.filter(e=>e.targetId===requested.id).map(e=>[e.sourceId,e.stage]),[[full.id,'full']]);
+  assert.deepEqual((await p.codePlan.get(consumer.id)).consumes[0].requires,['x','y']);
+  assert.deepEqual(buildDesignModel(comps,[],[],tickets.filter(t=>t.id!==mock.id)).providerEdges.filter(e=>e.targetId===consumer.id).map(e=>[e.sourceId,e.stage]),[[full.id,'full']]);
+  assert.deepEqual(model.providersOf('missing'),[]);
+});
+test('design shape rejects malformed direct code-plan fields and ambiguous component identities',async t=>{
+  const {qualifiedNames,resolveComponentFrom,validateCodePlanShape}=await import('../src/design-model.ts');
+  const p=await project(t), a=await p.components.create({kind:'function',name:'a'}), b=await p.components.create({kind:'function',name:'b'}), ticket=await p.tickets.create({title:'Shape'});
+  const before=await p.tickets.getVersioned(ticket.id);
+  for(const entry of [{component:a.id,requires:'bad'},{component:a.id,provides:[null]},{component:a.id,stage:'mock'},{component:a.id,requires:[' ']}]){
+    await assert.rejects(()=>p.tickets.update(ticket.id,{codePlan:{consumes:[entry]}}),{code:'VALIDATION'});
+  }
+  assert.equal((await p.tickets.getVersioned(ticket.id)).revision,before.revision);
+  assert.throws(()=>validateCodePlanShape({implements:[null]}),{code:'VALIDATION'});
+  assert.throws(()=>resolveComponentFrom([a,{...b,name:a.name}],a.name),/ambiguous/);
+  const cycle=[{...a,parentId:b.id},{...b,parentId:a.id}];
+  const names=qualifiedNames(cycle);
+  assert.equal(names.get(a.id),'b.a');assert.equal(names.get(b.id),'a.b');
+  assert.equal(qualifiedNames([{...a,parentId:b.id}]).get(a.id),'a');
+});

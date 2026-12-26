@@ -1,12 +1,9 @@
 import { ValidationError, NotFoundError, ConflictError, uuidv7, _store } from './index.js';
 
-export const DEFAULT_COMPONENT_KINDS = Object.freeze(['module', 'service', 'class', 'method', 'function', 'ui-component']);
-export const CODE_PLAN_KEYS = Object.freeze(['implements', 'consumes', 'changes']);
-/** implements.stage: 'mock' is a stand-in with the contract's shape; 'full' is the real implementation (default). consumes.needs says which one a consumer waits for. */
-export const CODE_STAGES = Object.freeze(['mock', 'full']);
+import { DEFAULT_COMPONENT_KINDS, CODE_PLAN_KEYS, normalizeEntry, qualifiedNames, resolveComponentFrom, designModelFrom } from './design-model.ts';
+export { DEFAULT_COMPONENT_KINDS, CODE_PLAN_KEYS, CODE_STAGES, qualifiedNames, validateCodePlanShape } from './design-model.ts';
 import {PRIMITIVES,NAME_RE,normalizeSchema,refs,deref,schemaAt,compatible,describe} from "./schema.ts";
 export {normalizeSchema,schemaAt} from "./schema.ts";
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const kindsOf = p => p.config.componentKinds ?? DEFAULT_COMPONENT_KINDS;
 
 // ---------- change classification ----------
@@ -105,24 +102,10 @@ function componentApi(p) {
     },
     /** Accepts a UUID, a qualified name (UserService.getUser) or a unique short name. */
     async resolve(ref, all) {
-      all ??= await api.list();
-      if (UUID_RE.test(ref)) { const c = all.find(x => x.id === ref); if (!c) throw new NotFoundError(`Component not found: ${ref}`); return c; }
-      const q = qualifiedNames(all);
-      const exact = all.filter(c => q.get(c.id) === ref);
-      if (exact.length === 1) return exact[0];
-      const short = all.filter(c => c.name === ref);
-      if (short.length === 1) return short[0];
-      if (short.length > 1) throw new ValidationError(`Component name ${ref} is ambiguous: ${short.map(c => q.get(c.id)).join(', ')}`);
-      throw new NotFoundError(`Component not found: ${ref}`);
+      return resolveComponentFrom(all ?? await api.list(), ref);
     },
   };
   return api;
-}
-
-export function qualifiedNames(components) {
-  const byId = new Map(components.map(c => [c.id, c])), out = new Map();
-  for (const c of components) { const parts = []; const seen = new Set(); for (let cur = c; cur && !seen.has(cur.id); cur = byId.get(cur.parentId)) { seen.add(cur.id); parts.unshift(cur.name); } out.set(c.id, parts.join('.')); }
-  return out;
 }
 
 function typeApi(p) {
@@ -171,29 +154,6 @@ function contractApi(p) {
 
 // ---------- ticket code plans ----------
 
-function normalizeEntry(key, entry) {
-  const stage = entry.stage, needs = entry.needs;
-  if (stage !== undefined && (key !== 'implements' || !CODE_STAGES.includes(stage))) throw new ValidationError(`stage applies to implements only and must be one of: ${CODE_STAGES.join(', ')}`);
-  if (needs !== undefined && (key !== 'consumes' || !CODE_STAGES.includes(needs))) throw new ValidationError(`needs applies to consumes only and must be one of: ${CODE_STAGES.join(', ')}`);
-  if (key !== 'consumes') return { component: entry.component, ...(stage !== undefined ? { stage } : {}) };
-  const list = (v, what) => { if (v === undefined) return undefined; if (!Array.isArray(v) || v.some(x => typeof x !== 'string' || !x.trim())) throw new ValidationError(`consumes.${what} must be a list of field paths`); return [...new Set(v.map(x => x.trim()))]; };
-  const out = { component: entry.component, requires: list(entry.requires ?? [], 'requires') };
-  const provides = list(entry.provides, 'provides'); if (provides) out.provides = provides;
-  if (needs !== undefined) out.needs = needs;
-  return out;
-}
-
-export function validateCodePlanShape(plan) {
-  if (plan == null) return;
-  if (typeof plan !== 'object' || Array.isArray(plan)) throw new ValidationError('Ticket codePlan must be an object');
-  for (const key of Object.keys(plan)) {
-    if (!CODE_PLAN_KEYS.includes(key)) throw new ValidationError(`Unknown codePlan key: ${key}`);
-    if (!Array.isArray(plan[key])) throw new ValidationError(`codePlan.${key} must be a list`);
-    for (const e of plan[key]) if (!e || typeof e.component !== 'string' || !UUID_RE.test(e.component)) throw new ValidationError(`codePlan.${key} entries need a component id`);
-    for (const e of plan[key]) { if (e.stage !== undefined && (key !== 'implements' || !CODE_STAGES.includes(e.stage))) throw new ValidationError(`codePlan.${key} stage must be mock or full (implements only)`); if (e.needs !== undefined && (key !== 'consumes' || !CODE_STAGES.includes(e.needs))) throw new ValidationError(`codePlan.${key} needs must be mock or full (consumes only)`); }
-  }
-}
-
 function codePlanApi(p) {
   return {
     async get(ticketId) { return (await p.tickets.get(ticketId)).codePlan ?? {}; },
@@ -219,29 +179,8 @@ function codePlanApi(p) {
 
 // ---------- design model shared by check, readiness and context ----------
 
-export async function designModel(p, tickets) {
-  const [components, types, contracts] = await Promise.all([p.components.list(), p.types.list(), p.contracts.list()]);
-  tickets ??= await p.tickets.list({ limit: Infinity });
-  const byId = new Map(components.map(c => [c.id, c]));
-  const typeMap = new Map(types.map(t => [t.name, t]));
-  const contractOf = new Map(contracts.map(c => [c.componentId, c]));
-  const names = qualifiedNames(components);
-  const selfAndAncestors = id => { const out = []; const seen = new Set(); for (let cur = byId.get(id); cur && !seen.has(cur.id); cur = byId.get(cur.parentId)) { seen.add(cur.id); out.push(cur.id); } return out; };
-  const implementers = new Map();
-  for (const t of tickets) for (const e of t.codePlan?.implements ?? []) { if (!implementers.has(e.component)) implementers.set(e.component, []); implementers.get(e.component).push(t); }
-  /** Tickets that build the component or one of its ancestors. */
-  const providersOf = componentId => [...new Set(selfAndAncestors(componentId).flatMap(id => implementers.get(id) ?? []))];
-  /** Implicit dependency edges provider ticket -> consumer ticket. */
-  const providerEdges = [];
-  const stageOf = (ticket, componentId) => { const ids = selfAndAncestors(componentId); const own = (ticket.codePlan?.implements ?? []).filter(x => ids.includes(x.component)); return own.length && own.every(x => x.stage === 'mock') ? 'mock' : 'full'; };
-  for (const t of tickets) for (const e of t.codePlan?.consumes ?? []) {
-    const provs = providersOf(e.component).filter(prov => prov.id !== t.id);
-    const wanted = e.needs ?? 'full';
-    let chosen = provs.filter(prov => stageOf(prov, e.component) === wanted);
-    if (!chosen.length && wanted === 'mock') chosen = provs.filter(prov => stageOf(prov, e.component) === 'full');
-    for (const prov of chosen) providerEdges.push({ sourceId: prov.id, targetId: t.id, component: e.component, stage: stageOf(prov, e.component) });
-  }
-  return { components, types, contracts, byId, typeMap, contractOf, names, providersOf, providerEdges, tickets };
+export function designModel(p, tickets) {
+  return designModelFrom({components:()=>p.components.list(),types:()=>p.types.list(),contracts:()=>p.contracts.list(),tickets:()=>p.tickets.list({limit:Infinity})}, tickets);
 }
 
 export async function checkProject(p) {

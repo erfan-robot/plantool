@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b019-8eaf-7602-b4ae-9021cff940d2",
+  "number": 140,
+  "title": "Type the design consistency diagnostics and context projection",
+  "kind": "task",
+  "description": "Typed check/project diagnostics and resolved code-plan context. Reuse typed graph and schema impact, preserve existing diagnostics and ordering; align ONLY_MOCK_PROVIDER with component-specific stage resolution and diagnose corrupt graph cycles without hanging.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2aef8-9ea4-7cc4-9fb1-a08062a4cb24",
+  "why": "Use one reliable design graph for agents, CLI and web.",
+  "acceptance": [
+    {
+      "text": "Strict check and context results",
+      "met": false
+    },
+    {
+      "text": "Diagnostics, provider stages and context parity tests pass",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T02:06:34.671Z",
+  "updatedAt": "2026-12-26T02:06:34.671Z"
+}
