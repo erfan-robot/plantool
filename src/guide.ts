@@ -31,11 +31,29 @@ Plan the work before building: put every part, open question and dependency on t
 - Link a new ticket when you create it (--blocked-by, --blocks, --relates); no link is a deliberate choice.
 - Write down what you assumed without asking (--assume "a;b"); the person confirms or corrects it.
 - Plan where the code will go (--files) and record what really changed when done (plantool done --files).
-- New features start in in_planning. Move them to todo when their behavior, scope and acceptance criteria are ready to implement; plantool next only offers todo work. In older projects, run plantool status add in_planning once.
+- New features start in in_planning. Move them to todo when their behavior, scope and acceptance criteria are ready to implement; plantool next only offers ready todo work or eligible expired leases. In older projects, run plantool status add in_planning once.
 - Prefer asking one clear question with options over guessing; prefer a small first release.
 - Keep titles short and concrete ("Burger menu on mobile", not "Mobile stuff").
 
-Topics: plantool guide decisions | blueprints | checklists | metadata | workflow | contracts`,
+Topics: plantool guide setup | decisions | blueprints | checklists | metadata | workflow | contracts`,
+
+  setup: `# Deno setup and access
+
+Install Deno and Git, then clone the erfan-robot/plantool repository. The offline core requires no Node.js installation or package downloads.
+
+Inside the tool checkout:
+- deno task plan --version
+- deno task plan next
+- deno task serve
+
+In another project's working directory, either use the Deno-backed plantool wrapper described in the README or run the absolute entry point directly:
+deno run --no-config --no-lock --no-npm --no-remote --allow-read --allow-write --allow-env --allow-sys --allow-run=git --allow-net=127.0.0.1,localhost "/absolute/path/to/plantool/bin/plantool.js" next
+
+The working directory selects the project, not the location of the tool. Replace next with any CLI command. Examples elsewhere in this guide use plantool as shorthand for that Deno invocation.
+
+For MCP stdio, configure the agent host with command deno and the same run arguments, replacing next with mcp --agent NAME. Use an absolute tool path and the target project as cwd. The host must configure MCP; it is not automatically installed, and the CLI remains the fallback.
+
+Import openProject from the cloned tool's src/project.ts for TypeScript scripts; src/index.js remains a compatibility entry point. The local web interface edits the same Git-tracked JSON; public Pages is read-only. Semantic embeddings are optional and are not needed for the planning workflow.`,
 
   decisions: `# Decisions
 
@@ -118,13 +136,19 @@ plantool next → plantool claim ID --agent NAME → plantool context ID → wor
 - done takes the name you claimed with (--agent NAME); without it, a claim held by someone else refuses the finish.
 - New feature tickets start in in_planning. Keep them there while behavior, scope, dependencies and acceptance criteria are still being worked out.
 - Move a feature to todo when its plan is ready to implement: plantool ticket update KEY --status todo. Move it back to in_planning if the plan needs more work.
-- next only offers todo work with no open children, no open blockers and decisions made. It never offers in_planning tickets. Use plantool ticket list --status in_planning to review planned features.
+- next offers ready todo work or eligible expired leases with no open children, no open blockers and decisions made. It never offers in_planning tickets. Use plantool ticket list --status in_planning to review planned features.
 - For a project created before in_planning was introduced, add it once with plantool status add in_planning. This does not change existing tickets; move unfinished feature plans explicitly.
 - Claims are leases (60 min) and are shared between git worktrees.
 - A parent is done only after its children; plantool check warns about missing checklist items and
   inconsistent contracts; plantool validate checks the files.`,
 });
+export type GuideTopic = keyof typeof GUIDE;
+export const GUIDE_TOPICS: readonly GuideTopic[] = Object.freeze(
+  Object.keys(GUIDE).filter((name): name is GuideTopic =>
+    Object.hasOwn(GUIDE, name)
+  ),
+);
 export function guide(topic?: string): string | null {
   const name = topic ?? "overview";
-  return Object.hasOwn(GUIDE, name) ? GUIDE[name as keyof typeof GUIDE] : null;
+  return Object.hasOwn(GUIDE, name) ? GUIDE[name as GuideTopic] : null;
 }

@@ -2,7 +2,7 @@ import http from 'node:http';
 import { randomBytes, timingSafeEqual, createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { openBrowser } from './browser-platform.ts';
 import { openProject, findProject, ValidationError, NotFoundError } from './index.js';
 import { listProjects, registerProject, addProjectPath, removeProject, entryId } from './registry.js';
 import { parseAppRoute, renderAppHtml } from './ui.js';
@@ -166,7 +166,3 @@ async function fingerprint(dir,h){let entries;try{entries=await fs.readdir(dir,{
 function safeToken(a,b){if(typeof a!=='string'||a.length!==b.length)return false;return timingSafeEqual(Buffer.from(a),Buffer.from(b));}
 async function body(req){let data='';for await(const c of req){data+=c;if(data.length>1_000_000)throw new ValidationError('Request body is too large');}try{return JSON.parse(data||'{}')}catch{throw new ValidationError('Request body must be JSON');}}
 function send(res,status,value){res.writeHead(status,{'content-type':'application/json; charset=utf-8','x-content-type-options':'nosniff','cache-control':'no-store'});res.end(JSON.stringify(value));}
-function openBrowser(url){
-  const [file,args]=process.platform==='darwin'?['open',[url]]:process.platform==='win32'?['cmd',['/c','start','',url]]:['xdg-open',[url]];
-  const child=spawn(file,args,{detached:true,stdio:'ignore',windowsHide:true});child.on('error',()=>{});child.unref();
-}

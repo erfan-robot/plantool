@@ -109,7 +109,7 @@ From this repository checkout, using Deno, the equivalent shortcut is `deno task
 
 In the ticket view, search by title, ticket key or UUID to find parents and child tickets. Ticket fields save when you change a selection or leave an edited field. Add a reusable checklist as a `checklist:<name>` label; its checks appear on the ticket, where each can be ticked directly. Add ticket-specific checks under **Individual checks**.
 
-For all available commands, run `plantool --help`. For an introduction to the planning workflow, run `plantool agent onboard`.
+For all available commands, run `plantool --help`. For an introduction to the planning workflow, run `plantool agent onboard` (read-only, even before creating a project). For Deno command and MCP configuration examples, use `plantool guide setup` or MCP `plantool_guide` with topic `setup`.
 
 ### Bounded agent context
 
