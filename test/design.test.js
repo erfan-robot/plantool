@@ -313,3 +313,45 @@ test('design check detects component parent cycles and resolved context preserve
   assert.equal(context.codePlan.types.__proto__.properties.next.$ref,'__proto__');
   assert.deepEqual(JSON.parse(JSON.stringify(context.codePlan.types)),context.codePlan.types);
 });
+
+test('typed component mutations serialize duplicate siblings and opposite parent moves between handles',async t=>{
+  const p=await project(t), p2=await openProject({cwd:p.root});
+  const race=await Promise.allSettled([p.components.create({kind:'module',name:'Root'}),p2.components.create({kind:'module',name:'Root'})]);
+  assert.equal(race.filter(r=>r.status==='fulfilled').length,1);
+  assert.equal(race.find(r=>r.status==='rejected').reason.code,'CONFLICT');
+  const a=await p.components.create({kind:'module',name:'A'}),b=await p.components.create({kind:'module',name:'B'});
+  const moves=await Promise.allSettled([p.components.update('A',{parentId:'B'}),p2.components.update(b.id,{parentId:a.id})]);
+  assert.equal(moves.filter(x=>x.status==='fulfilled').length,1);
+  assert.equal(moves.find(x=>x.status==='rejected').reason.code,'VALIDATION');
+  const aa=await p.components.get(a.id),bb=await p.components.get(b.id);
+  assert.ok(!(aa.parentId===b.id&&bb.parentId===a.id));
+  const edits=await Promise.all([p.components.update(a.id,{description:'First'}),p2.components.update(a.id,{name:'Renamed'})]);
+  assert.equal(edits.length,2);
+  assert.equal((await p.components.get(a.id)).description,'First');
+  assert.equal((await p.components.get(a.id)).name,'Renamed');
+});
+test('typed component API rejects managed or malformed patches, retains extensions and refuses corrupt parent chains',async t=>{
+  const p=await project(t);
+  const a=await p.components.create({kind:'module',name:'A'});
+  const b=await p.components.create({kind:'module',name:'B',parentId:a.id});
+  const c=await p.components.create({kind:'module',name:'C'});
+  const file=path.join(p.dir,'components',a.id.slice(0,2),a.id+'.json');
+  await fs.writeFile(file,JSON.stringify({...a,legacy:{flag:true},parentId:b.id},null,2)+'\n');
+  const before=await fs.readFile(file,'utf8');
+  for(const patch of [null,[],{id:b.id},{schemaVersion:2},{name:42},{description:42},{parentId:''},{extra:true}]){
+    await assert.rejects(()=>p.components.update(a.id,patch),{code:'VALIDATION'});
+  }
+  assert.equal(await fs.readFile(file,'utf8'),before);
+  await assert.rejects(()=>p.components.update(c.id,{parentId:a.id}),/cycle/);
+  const repaired=await p.components.update(a.id,{parentId:null,description:'Repaired'});
+  assert.deepEqual(repaired.legacy,{flag:true});
+  assert.equal(repaired.createdAt,a.createdAt);
+  await p.components.update(c.id,{parentId:'A'});
+  assert.equal((await p.components.get(c.id)).parentId,a.id);
+  const corrupted={...repaired,description:42};
+  await fs.writeFile(file,JSON.stringify(corrupted,null,2)+'\n');
+  await assert.rejects(()=>p.components.get(a.id),{code:'VALIDATION'});
+  await assert.rejects(()=>p.components.list(),{code:'VALIDATION'});
+  assert.ok((await p.validate()).errors.some(x=>x.includes('Invalid persisted component')));
+  assert.equal(await fs.readFile(file,'utf8'),JSON.stringify(corrupted,null,2)+'\n');
+});

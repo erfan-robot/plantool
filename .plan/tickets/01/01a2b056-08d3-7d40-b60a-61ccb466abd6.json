@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b056-08d3-7d40-b60a-61ccb466abd6",
+  "number": 143,
+  "title": "Type code-plan mutations and design API attachment",
+  "kind": "task",
+  "description": "Strict code-plan add/remove/get and public stage/needs options, validate mutation envelopes and keys, preserve canonical component resolution and optimistic ticket revisions. Replace remaining JS API implementation with narrow adapter, test CLI and MCP contracts.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2aef8-9fa5-7efc-9f52-a9dbb3682f75",
+  "why": "Finish typed design storage and planning API.",
+  "acceptance": [
+    {
+      "text": "Strict code-plan public API",
+      "met": false
+    },
+    {
+      "text": "Canonical code-plan and API tests pass",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T03:12:38.099Z",
+  "updatedAt": "2026-12-26T03:12:38.099Z"
+}

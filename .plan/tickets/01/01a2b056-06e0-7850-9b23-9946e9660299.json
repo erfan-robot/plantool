@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b056-06e0-7850-9b23-9946e9660299",
+  "number": 141,
+  "title": "Type component records and hierarchy mutation API",
+  "kind": "task",
+  "description": "Canonical strict component create/get/list/resolve/update, read and patch validation, preserve legacy extensions, canonical parent resolution and optimistic revision. Serialize same-checkout duplicate names and parent moves; detect existing cycles without hanging.",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2aef8-9fa5-7efc-9f52-a9dbb3682f75",
+  "why": "Component identity and hierarchy underpin all design contracts.",
+  "acceptance": [
+    {
+      "text": "Strict component API compiles",
+      "met": true
+    },
+    {
+      "text": "Concurrent duplicate and opposite parent moves plus malformed record tests pass",
+      "met": true
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T03:12:37.600Z",
+  "updatedAt": "2026-12-26T03:14:38.946Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Strict component-api.ts typed create/list/get/resolve/update and domain record/patch validation, preserved legacy extensions. Serialize component namespace and hierarchy operations, use optimistic record revision, reject cyclic or missing-parent ancestry, report malformed records through project validation. Custom component kinds typed and validated.",
+    "verifiedBy": "deno task check: 181 core + 2 Pages tests passed, one opt-in ignored; separate handle concurrent duplicate names, opposite moves, disjoint edits, malformed patches and stored records, repair of corrupt hierarchy",
+    "changedFiles": [
+      "src/component-api.ts",
+      "src/design.js",
+      "src/index.d.ts",
+      "src/project-config.ts",
+      "src/project-validation.ts",
+      "deno.json",
+      "deno-tests/component-api-check.ts",
+      "test/design.test.js"
+    ]
+  },
+  "completedAt": "2026-12-26T03:14:38.946Z"
+}

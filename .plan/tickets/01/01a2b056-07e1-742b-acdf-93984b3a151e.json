@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b056-07e1-742b-acdf-93984b3a151e",
+  "number": 142,
+  "title": "Type versioned type and contract record APIs",
+  "kind": "task",
+  "description": "Strict TypeRecord and Contract version/history, set inputs/options, impact and dry-run results. Preserve version increment/history bytes and legacy fields. Serialize same-checkout versioned writes and optimistic revisions; no duplicate named types or component contracts.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2aef8-9fa5-7efc-9f52-a9dbb3682f75",
+  "why": "Keep central interface contracts reliable under parallel changes.",
+  "acceptance": [
+    {
+      "text": "Strict public contracts compile",
+      "met": false
+    },
+    {
+      "text": "Existing versioning/impact/dry-run and concurrent write tests pass",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T03:12:37.857Z",
+  "updatedAt": "2026-12-26T03:12:37.857Z"
+}

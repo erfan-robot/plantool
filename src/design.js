@@ -1,6 +1,7 @@
-import { ValidationError, NotFoundError, ConflictError, uuidv7, _store } from './index.js';
+import { componentApi } from './component-api.ts';
+import { ValidationError, NotFoundError, uuidv7, _store } from './index.js';
 
-import { DEFAULT_COMPONENT_KINDS, CODE_PLAN_KEYS, normalizeEntry, qualifiedNames, resolveComponentFrom, designModelFrom } from './design-model.ts';
+import { DEFAULT_COMPONENT_KINDS, CODE_PLAN_KEYS, normalizeEntry, qualifiedNames, designModelFrom } from './design-model.ts';
 export { DEFAULT_COMPONENT_KINDS, CODE_PLAN_KEYS, CODE_STAGES, qualifiedNames, validateCodePlanShape } from './design-model.ts';
 import {PRIMITIVES,NAME_RE,normalizeSchema} from "./schema.ts";
 export {normalizeSchema,schemaAt} from "./schema.ts";
@@ -11,40 +12,6 @@ import { diffSchemas, affectedConsumers, summarise } from './schema-impact.ts';
 export { diffSchemas } from './schema-impact.ts';
 
 // ---------- records ----------
-
-function componentApi(p) {
-  const api = {
-    async list() { return _store.list(p, 'components'); },
-    async get(id) { return _store.get(p, 'components', id); },
-    async create(input) {
-      const kinds = kindsOf(p);
-      if (!kinds.includes(input?.kind)) throw new ValidationError(`Component kind must be one of: ${kinds.join(', ')}`);
-      if (!NAME_RE.test(input.name ?? '')) throw new ValidationError(`Invalid component name "${input.name}" (letters, digits, _ and -; no dots)`);
-      const all = await api.list();
-      const parentId = input.parentId ? (await api.resolve(input.parentId, all)).id : null;
-      if (all.some(c => c.parentId === parentId && c.name === input.name)) throw new ConflictError(`A component named ${input.name} already exists here`);
-      const now = new Date().toISOString();
-      return _store.create(p, 'components', { schemaVersion: 1, id: uuidv7(), kind: input.kind, name: input.name, description: input.description ?? '', parentId, createdAt: now, updatedAt: now });
-    },
-    async update(ref, patch) {
-      const all = await api.list(), c = await api.resolve(ref, all);
-      const next = { ...c, ...patch, id: c.id, schemaVersion: 1, createdAt: c.createdAt, updatedAt: new Date().toISOString() };
-      if (!kindsOf(p).includes(next.kind)) throw new ValidationError(`Unknown component kind: ${next.kind}`);
-      if (!NAME_RE.test(next.name)) throw new ValidationError(`Invalid component name "${next.name}"`);
-      if (next.parentId && next.parentId !== c.parentId) {
-        next.parentId = (await api.resolve(next.parentId, all)).id;
-        const byId = new Map(all.map(x => [x.id, x])); for (let cur = next.parentId; cur; cur = byId.get(cur)?.parentId) if (cur === c.id) throw new ValidationError('Component parent would create a cycle');
-      }
-      if (all.some(x => x.id !== c.id && x.parentId === next.parentId && x.name === next.name)) throw new ConflictError(`A component named ${next.name} already exists here`);
-      return _store.write(p, 'components', next);
-    },
-    /** Accepts a UUID, a qualified name (UserService.getUser) or a unique short name. */
-    async resolve(ref, all) {
-      return resolveComponentFrom(all ?? await api.list(), ref);
-    },
-  };
-  return api;
-}
 
 function typeApi(p) {
   const api = {

@@ -41,6 +41,7 @@ export interface ProjectConfig extends Record<string, unknown> {
   name?: string;
   createdAt?: string;
   properties?: Record<string, unknown>;
+  componentKinds?: string[] | null;
 }
 export interface InitProjectOptions {
   cwd?: string;
@@ -117,6 +118,17 @@ export function validateProjectConfig(value: unknown): ProjectConfig {
   }
   if (value.properties !== undefined && !isRecord(value.properties)) {
     throw new ValidationError("Project properties must be an object");
+  }
+  if (
+    value.componentKinds != null &&
+    (!Array.isArray(value.componentKinds) ||
+      Array.from(value.componentKinds).some((x) =>
+        typeof x !== "string" || !x.trim()
+      ))
+  ) {
+    throw new ValidationError(
+      "Project componentKinds must be a list of nonempty strings",
+    );
   }
   // Unknown extension fields are preserved, not re-serialized into a new schema.
   return value as ProjectConfig;

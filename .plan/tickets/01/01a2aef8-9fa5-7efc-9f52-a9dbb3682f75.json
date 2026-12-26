@@ -5,7 +5,7 @@
   "title": "Type canonical design storage and code-plan APIs",
   "kind": "task",
   "description": "Migrate components, types, contracts, code plan mutations and public interface contracts, preserving history, revisions and validation. Split if needed.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -24,5 +24,5 @@
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T20:50:59.109Z",
-  "updatedAt": "2026-12-25T20:50:59.109Z"
+  "updatedAt": "2026-12-26T03:12:37.380Z"
 }
