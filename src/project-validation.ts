@@ -16,6 +16,7 @@ import {
   decodeRelationship,
   type RelationshipRecord,
 } from "./comment-relation-api.ts";
+import { decodeComponent } from "./component-api.ts";
 import { fieldWarnings } from "./fields.ts";
 import type { ticketInputValidator } from "./ticket-model.ts";
 import { ValidationError } from "./errors.ts";
@@ -176,6 +177,7 @@ export async function validateProjectRecords(
   ) register(r.id);
   const componentIds = new Set(components.map((c) => c.id));
   for (const c of components) {
+    check(`Component ${c.id}`, () => decodeComponent(c));
     if (c.parentId != null) {
       check(`Component ${c.id} parent`, () => checkId(c.parentId));
       if (

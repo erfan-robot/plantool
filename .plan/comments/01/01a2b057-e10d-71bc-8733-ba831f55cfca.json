@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b057-e10d-71bc-8733-ba831f55cfca",
+  "ticketId": "01a2b056-06e0-7850-9b23-9946e9660299",
+  "body": "Strict component-api.ts typed create/list/get/resolve/update and domain record/patch validation, preserved legacy extensions. Serialize component namespace and hierarchy operations, use optimistic record revision, reject cyclic or missing-parent ancestry, report malformed records through project validation. Custom component kinds typed and validated.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T03:14:38.989Z"
+}
