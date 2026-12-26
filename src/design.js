@@ -6,71 +6,8 @@ import {PRIMITIVES,NAME_RE,normalizeSchema,refs,deref,schemaAt,compatible,descri
 export {normalizeSchema,schemaAt} from "./schema.ts";
 const kindsOf = p => p.config.componentKinds ?? DEFAULT_COMPONENT_KINDS;
 
-// ---------- change classification ----------
-
-const assignable = (from, to) => to === 'any' || from === to || (from === 'integer' && to === 'number');
-
-/**
- * Compares two versions of a schema. side 'output': consumers read the value, so removing,
- * making optional or widening is breaking. side 'input': consumers supply the value, so new
- * required fields or narrowing is breaking.
- */
-export function diffSchemas(before, after, { side, typesBefore, typesAfter }) {
-  const changes = [], visited = new Set();
-  const walk = (o, n, path) => {
-    const key = `${path}|${o?.$ref ?? ''}|${n?.$ref ?? ''}`; if (visited.has(key) || path.split('.').length > 32) return; visited.add(key);
-    o = deref(o, typesBefore); n = deref(n, typesAfter); if (!o || !n) return;
-    const add = (change, breaking, extra = {}) => changes.push({ side, path, change, breaking, ...extra });
-    if (o.type !== n.type) {
-      const ok = side === 'output' ? assignable(n.type, o.type) : assignable(o.type, n.type);
-      add('type', !ok, { from: describe(o), to: describe(n) }); return;
-    }
-    if (o.enum || n.enum) {
-      const ov = o.enum ?? null, nv = n.enum ?? null;
-      const added = nv && ov ? nv.filter(x => !ov.includes(x)) : [], removed = ov && nv ? ov.filter(x => !nv.includes(x)) : [];
-      if (!ov && nv) add('enum-restricted', side === 'input'); else if (ov && !nv) add('enum-removed', side === 'output');
-      if (added.length) add('enum-values-added', side === 'output', { values: added });
-      if (removed.length) add('enum-values-removed', side === 'input', { values: removed });
-    }
-    if (o.type === 'array') { walk(o.items, n.items, path); return; }
-    if (o.type !== 'object') return;
-    const op = o.properties ?? {}, np = n.properties ?? {}, or = new Set(o.required ?? []), nr = new Set(n.required ?? []);
-    const at = k => (path ? `${path}.${k}` : k);
-    for (const k of Object.keys(op)) {
-      if (!(k in np)) { changes.push({ side, path: at(k), change: 'removed', breaking: side === 'output' }); continue; }
-      if (or.has(k) && !nr.has(k)) changes.push({ side, path: at(k), change: 'now-optional', breaking: side === 'output' });
-      if (!or.has(k) && nr.has(k)) changes.push({ side, path: at(k), change: 'now-required', breaking: side === 'input' });
-      walk(op[k], np[k], at(k));
-    }
-    for (const k of Object.keys(np)) if (!(k in op)) changes.push({ side, path: at(k), change: nr.has(k) ? 'added-required' : 'added', breaking: side === 'input' && nr.has(k) });
-  };
-  walk(before, after, '');
-  return changes;
-}
-
-/** Open consumer tickets that a set of breaking changes to one component may break. */
-function affectedConsumers(tickets, componentId, changes) {
-  const breaking = changes.filter(c => c.breaking); if (!breaking.length) return [];
-  const out = [];
-  for (const t of tickets) {
-    if (t.status === 'done' || t.status === 'cancelled') continue;
-    for (const e of t.codePlan?.consumes ?? []) {
-      if (e.component !== componentId) continue;
-      const reasons = [];
-      for (const c of breaking) {
-        if (c.side === 'output') {
-          const hit = (e.requires ?? []).map(r => r.split(':')[0].trim()).filter(r => !c.path || r === c.path || r.startsWith(`${c.path}.`) || c.path.startsWith(`${r}.`));
-          if (hit.length) reasons.push(`output.${c.path || '(root)'} ${c.change} (requires ${hit.join(', ')})`);
-        } else if (!e.provides) reasons.push(`input.${c.path || '(root)'} ${c.change} (ticket does not declare provides)`);
-        else if (c.change === 'added-required' || c.change === 'now-required' ? !e.provides.includes(c.path) : e.provides.some(f => !c.path || f === c.path || f.startsWith(`${c.path}.`))) reasons.push(`input.${c.path || '(root)'} ${c.change}`);
-      }
-      if (reasons.length) out.push({ ticketId: t.id, title: t.title, reasons });
-    }
-  }
-  return out;
-}
-
-function summarise(changes, consumers) { return { breaking: changes.some(c => c.breaking), changes, affectedConsumers: consumers }; }
+import { diffSchemas, affectedConsumers, summarise } from './schema-impact.ts';
+export { diffSchemas } from './schema-impact.ts';
 
 // ---------- records ----------
 

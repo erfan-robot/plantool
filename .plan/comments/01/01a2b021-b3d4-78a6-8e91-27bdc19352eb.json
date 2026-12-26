@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b021-b3d4-78a6-8e91-27bdc19352eb",
+  "ticketId": "01a2b019-8db2-7d70-bc6a-94cd87f8fc27",
+  "body": "Strict schema-impact.ts typed schema change and consumer impact. Preserve input/output variance and ordering, fix previously skipped nested inline array changes, recursive same-path pairs, own-property checks and JSON enum value equality. Public type/contract set impact and dryRun types match actual API.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T02:15:28.468Z"
+}
