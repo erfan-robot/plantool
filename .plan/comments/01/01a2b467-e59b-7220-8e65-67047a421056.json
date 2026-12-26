@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b467-e59b-7220-8e65-67047a421056",
+  "ticketId": "01a2b466-3eff-774e-84a5-081eaa02c000",
+  "body": "Document metadata/body/revision DTOs validated; actual paginated list and Markdown reader/deep links are checked TypeScript, same-scope reads coalesced, stale project/page/selection response and duplicate page guards.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T22:10:37.595Z"
+}
