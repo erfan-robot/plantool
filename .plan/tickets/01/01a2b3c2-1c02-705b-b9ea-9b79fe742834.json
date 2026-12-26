@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b3c2-1c02-705b-b9ea-9b79fe742834",
+  "number": 184,
+  "title": "Type roadmap rendering and mode controls",
+  "kind": "task",
+  "description": "Extract actual structure, timeline, dependency table and relation graph rendering plus filter/mode/link handlers from the embedded script. Use canonical roadmap DTOs, escaped values, safe DOM events, typed controls and preserve deep links and keyboard navigation. Test emitted browser functions.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d84a-7486-b467-f5f77ed2f834",
+  "why": "The data loaders are typed; the rendering and action layer must also be checked without duplicating client source.",
+  "acceptance": [
+    {
+      "text": "Actual roadmap rendering and interactions sourced from strict TypeScript",
+      "met": false
+    },
+    {
+      "text": "Emitted renderer tests cover hierarchy, accessible keyboard and links, timeline, dependency and graph output, mode/filter navigation",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T19:09:32.546Z",
+  "updatedAt": "2026-12-26T19:09:32.546Z"
+}
