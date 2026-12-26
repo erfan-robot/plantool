@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b38c-2ca6-78c1-b939-f426ff678964",
+  "number": 182,
+  "title": "Type browser workspace switching, route view state and shared DOM controls",
+  "kind": "task",
+  "description": "Extract actual setView, resetProjectState, selectProject, showProjects and project chrome navigation into strict DOM-aware TypeScript. Preserve view aliases, draft protection, history, sidebar visibility and status labels. Invalidate stale in-flight view requests across project switches.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d84a-7486-b467-f5f77ed2f834",
+  "why": "The current project and view transitions control all remaining browser groups.",
+  "acceptance": [
+    {
+      "text": "Actual browser workspace switching and view state emitted from strict TS",
+      "met": false
+    },
+    {
+      "text": "Tests execute serialized view callbacks, verify scoped reset and old-request invalidation, existing navigation behavior",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T18:10:37.862Z",
+  "updatedAt": "2026-12-26T18:10:37.862Z"
+}

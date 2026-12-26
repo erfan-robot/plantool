@@ -24,6 +24,10 @@ export interface BrowserProject {
   root: string;
   available: boolean;
   statuses?: string[];
+  tickets?: number;
+  open?: number;
+  inProgress?: number;
+  updatedAt?: string | null;
 }
 export type RoadmapMode = "structure" | "timeline" | "deps" | "graph";
 export interface ListState {
