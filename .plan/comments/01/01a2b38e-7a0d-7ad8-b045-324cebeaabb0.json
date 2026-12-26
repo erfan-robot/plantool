@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b38e-7a0d-7ad8-b045-324cebeaabb0",
+  "ticketId": "01a2b38c-2ca6-78c1-b939-f426ff678964",
+  "body": "Typed emitted browser workspace factory handles project switching, reset, chrome, view routing, draft guard and status/priority labels. Invalidate in-flight view counters for tree/detail/roadmap/document/search/design on leaving/switching; stale select does not start a later project poll. Remaining view-specific data and rendering are pending PLAN-183 onward.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T18:13:08.749Z"
+}

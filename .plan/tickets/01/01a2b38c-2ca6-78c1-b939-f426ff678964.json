@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b38c-2ca6-78c1-b939-f426ff678964",
+  "number": 182,
+  "title": "Type browser workspace switching, route view state and shared DOM controls",
+  "kind": "task",
+  "description": "Extract actual setView, resetProjectState, selectProject, showProjects and project chrome navigation into strict DOM-aware TypeScript. Preserve view aliases, draft protection, history, sidebar visibility and status labels. Invalidate stale in-flight view requests across project switches.",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d84a-7486-b467-f5f77ed2f834",
+  "why": "The current project and view transitions control all remaining browser groups.",
+  "acceptance": [
+    {
+      "text": "Actual browser workspace switching and view state emitted from strict TS",
+      "met": true
+    },
+    {
+      "text": "Tests execute serialized view callbacks, verify scoped reset and old-request invalidation, existing navigation behavior",
+      "met": true
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T18:10:37.862Z",
+  "updatedAt": "2026-12-26T18:13:08.709Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Typed emitted browser workspace factory handles project switching, reset, chrome, view routing, draft guard and status/priority labels. Invalidate in-flight view counters for tree/detail/roadmap/document/search/design on leaving/switching; stale select does not start a later project poll. Remaining view-specific data and rendering are pending PLAN-183 onward.",
+    "verifiedBy": "37 focused emitted browser/HTTP/UI tests, including two overlapping project selections and draft-protected overview; full Deno typecheck, 243 core and 2 Pages tests passed, one opt-in ignored.",
+    "changedFiles": [
+      "src/browser-workspace.ts",
+      "src/ui.ts",
+      "test/browser-workspace.test.js",
+      "test/ui.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T18:13:08.709Z"
+}

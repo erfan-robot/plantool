@@ -5,7 +5,7 @@
   "title": "Establish strict browser TypeScript build and extract bootstrap/navigation",
   "kind": "task",
   "description": "Preserve the local UI server shell and establish a reproducible offline Deno browser TypeScript build or typed standalone-function serialization. Extract actual browser bootstrap/navigation and API transport into checked source, verify emitted JS executes in the existing UI, retain remaining legacy script only as an explicit temporary boundary. Avoid npm/Node, duplicate sources and runtime network installs; split remaining browser workflow groups.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,28 @@
   "acceptance": [
     {
       "text": "Actual browser bootstrap/navigation/transport strictly checked and emitted by Deno without external dependencies",
-      "met": false
+      "met": true
     },
     {
       "text": "Existing browser route, API, CSRF, rendering and compatibility regressions preserved",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T17:22:36.904Z",
-  "updatedAt": "2026-12-26T17:22:36.904Z"
+  "updatedAt": "2026-12-26T18:08:41.692Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Established offline Deno checked self-contained browser function serialization (no bundler, dependency, generated duplicate or runtime compiler). Typed browser initial state, CSRF-scoped transport, deep link navigation and history; legacy remaining view handlers call typed source in actual rendered script. Malformed comment fragment ignored safely.",
+    "verifiedBy": "34 focused real HTTP/UI and VM tests passed, including executing exact emitted browser helper source against real loopback server and deep links/history. Chromium executable wrapper present but binary unavailable; real graphical smoke not verified here.",
+    "changedFiles": [
+      "src/browser-foundation.ts",
+      "src/ui.ts",
+      "test/browser-foundation.test.js",
+      "test/server.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T18:08:41.692Z"
 }
