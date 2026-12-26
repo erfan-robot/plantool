@@ -2,10 +2,11 @@ import { ValidationError, NotFoundError, ConflictError, uuidv7, _store } from '.
 
 import { DEFAULT_COMPONENT_KINDS, CODE_PLAN_KEYS, normalizeEntry, qualifiedNames, resolveComponentFrom, designModelFrom } from './design-model.ts';
 export { DEFAULT_COMPONENT_KINDS, CODE_PLAN_KEYS, CODE_STAGES, qualifiedNames, validateCodePlanShape } from './design-model.ts';
-import {PRIMITIVES,NAME_RE,normalizeSchema,refs,deref,schemaAt,compatible,describe} from "./schema.ts";
+import {PRIMITIVES,NAME_RE,normalizeSchema} from "./schema.ts";
 export {normalizeSchema,schemaAt} from "./schema.ts";
 const kindsOf = p => p.config.componentKinds ?? DEFAULT_COMPONENT_KINDS;
 
+import { checkDesignFrom, resolvedCodePlanFrom } from './design-diagnostics.ts';
 import { diffSchemas, affectedConsumers, summarise } from './schema-impact.ts';
 export { diffSchemas } from './schema-impact.ts';
 
@@ -120,104 +121,13 @@ export function designModel(p, tickets) {
   return designModelFrom({components:()=>p.components.list(),types:()=>p.types.list(),contracts:()=>p.contracts.list(),tickets:()=>p.tickets.list({limit:Infinity})}, tickets);
 }
 
-export async function checkProject(p) {
-  const tickets = await p.tickets.list({ limit: Infinity });
-  const m = await designModel(p, tickets);
-  const errors = [], warnings = [];
-  const err = (code, message, extra = {}) => errors.push({ code, message, ...extra });
-  const warn = (code, message, extra = {}) => warnings.push({ code, message, ...extra });
-  const name = id => m.names.get(id) ?? id;
-  const kinds = kindsOf(p);
-
-  for (const c of m.components) {
-    if (!kinds.includes(c.kind)) err('UNKNOWN_COMPONENT_KIND', `${name(c.id)} has unknown kind ${c.kind}`, { componentId: c.id });
-    if (c.parentId && !m.byId.has(c.parentId)) err('MISSING_COMPONENT_PARENT', `${name(c.id)} refers to missing parent ${c.parentId}`, { componentId: c.id });
-    const parent = m.byId.get(c.parentId);
-    if (c.kind === 'method' && !['class', 'service'].includes(parent?.kind)) err('METHOD_WITHOUT_OWNER', `Method ${name(c.id)} must belong to a class or service`, { componentId: c.id });
-    const kids = m.components.filter(x => x.parentId === c.id);
-    if (['service', 'class'].includes(c.kind) && !kids.some(x => x.kind === 'method')) warn('NO_METHODS', `${c.kind} ${name(c.id)} has no methods`, { componentId: c.id });
-    if (['method', 'function'].includes(c.kind) && !m.contractOf.has(c.id)) warn('CONTRACT_MISSING', `${c.kind} ${name(c.id)} has no contract`, { componentId: c.id });
-  }
-  for (const k of m.contracts) {
-    if (!m.byId.has(k.componentId)) err('CONTRACT_WITHOUT_COMPONENT', `Contract ${k.id} refers to missing component ${k.componentId}`, { contractId: k.id });
-    for (const r of [...refs(k.input), ...refs(k.output)]) if (!m.typeMap.has(r)) err('UNKNOWN_TYPE', `Contract of ${name(k.componentId)} uses unknown type ${r}`, { componentId: k.componentId, type: r });
-  }
-  for (const t of m.types) for (const r of refs(t.schema)) if (!m.typeMap.has(r)) err('UNKNOWN_TYPE', `Type ${t.name} uses unknown type ${r}`, { type: r });
-
-  for (const t of tickets) {
-    const plan = t.codePlan ?? {};
-    for (const key of CODE_PLAN_KEYS) for (const e of plan[key] ?? []) if (!m.byId.has(e.component)) err('UNKNOWN_COMPONENT', `Ticket ${t.id} ${key} missing component ${e.component}`, { ticketId: t.id });
-    for (const e of plan.implements ?? []) {
-      const c = m.byId.get(e.component); if (!c) continue;
-      if (['method', 'function'].includes(c.kind) && !m.contractOf.has(c.id)) warn('IMPLEMENTS_WITHOUT_CONTRACT', `Ticket ${t.id} implements ${name(c.id)} before its contract is defined`, { ticketId: t.id, componentId: c.id });
-    }
-    for (const e of plan.consumes ?? []) {
-      const c = m.byId.get(e.component); if (!c) continue;
-      const k = m.contractOf.get(c.id);
-      if (!k) { err('CONSUMES_WITHOUT_CONTRACT', `Ticket ${t.id} consumes ${name(c.id)}, which has no contract`, { ticketId: t.id, componentId: c.id }); continue; }
-      for (const raw of e.requires ?? []) {
-        const [field, wanted] = raw.split(':').map(s => s.trim());
-        const at = schemaAt(k.output, field.split('.'), m.typeMap);
-        if (!at) {
-          const top = deref(k.output, m.typeMap);
-          const offered = top?.type === 'object' ? Object.keys(top.properties ?? {}).join(', ') : describe(top);
-          err('REQUIRED_FIELD_MISSING', `Ticket ${t.id} needs ${name(c.id)} → output.${field}, but the contract returns: ${offered || 'nothing'}`, { ticketId: t.id, componentId: c.id, field });
-        } else if (wanted && !compatible(at.type, wanted)) err('REQUIRED_FIELD_TYPE', `Ticket ${t.id} needs ${name(c.id)} → output.${field} as ${wanted}, contract has ${describe(at)}`, { ticketId: t.id, componentId: c.id, field, expected: wanted, actual: describe(at) });
-      }
-      if (e.provides) {
-        const input = deref(k.input, m.typeMap);
-        const missing = (input?.required ?? []).filter(f => !e.provides.includes(f));
-        if (missing.length) err('INPUT_NOT_PROVIDED', `Ticket ${t.id} calls ${name(c.id)} without required input: ${missing.join(', ')}`, { ticketId: t.id, componentId: c.id, missing });
-        const unknown = e.provides.filter(f => !schemaAt(k.input, f.split('.'), m.typeMap));
-        if (unknown.length) warn('INPUT_UNKNOWN', `Ticket ${t.id} provides ${unknown.join(', ')}, which ${name(c.id)} does not accept`, { ticketId: t.id, componentId: c.id, unknown });
-      }
-      if (!m.providersOf(c.id).length) warn('NO_PROVIDER', `${name(c.id)} is consumed by ticket ${t.id} but no ticket implements it`, { ticketId: t.id, componentId: c.id });
-      const providers = m.providersOf(c.id);
-      const hasFull = providers.some(prov => (prov.codePlan?.implements ?? []).some(x => x.stage !== 'mock'));
-      if ((e.needs ?? 'full') === 'full' && providers.length && !hasFull) warn('ONLY_MOCK_PROVIDER', `${name(c.id)} is consumed by ticket ${t.id} as full, but only a mock is planned`, { ticketId: t.id, componentId: c.id });
-    }
-    for (const e of plan.changes ?? []) {
-      const consumers = tickets.filter(x => x.id !== t.id && x.status !== 'done' && x.status !== 'cancelled' && (x.codePlan?.consumes ?? []).some(y => y.component === e.component));
-      if (consumers.length) warn('CHANGE_AFFECTS_CONSUMERS', `Ticket ${t.id} changes ${name(e.component)}; affected open consumer tickets: ${consumers.map(x => x.id).join(', ')}`, { ticketId: t.id, componentId: e.component, consumers: consumers.map(x => x.id) });
-    }
-  }
-  // provider/consumer edges combined with explicit blocks must not deadlock
-  const rels = (await p.relations.list()).filter(r => r.type === 'blocks');
-  const adj = new Map(); for (const r of [...rels, ...m.providerEdges]) { if (!adj.has(r.sourceId)) adj.set(r.sourceId, []); adj.get(r.sourceId).push(r.targetId); }
-  const state = new Map(), cyclic = new Set();
-  for (const start of adj.keys()) { if (state.get(start)) continue; const stack = [[start, 0]]; state.set(start, 1);
-    while (stack.length) { const top = stack.at(-1), edges = adj.get(top[0]) ?? []; if (top[1] >= edges.length) { state.set(top[0], 2); stack.pop(); continue; } const n = edges[top[1]++], s = state.get(n) ?? 0; if (s === 1) { cyclic.add(top[0]); cyclic.add(n); } else if (s === 0) { state.set(n, 1); stack.push([n, 0]); } } }
-  if (cyclic.size) err('DEPENDENCY_CYCLE', `Provider/consumer and blocking dependencies form a cycle between tickets: ${[...cyclic].sort().join(', ')}`, { tickets: [...cyclic].sort() });
-
-  // A ticket whose text names another ticket, without any relation between them, probably has an unlinked dependency.
-  const linkedPairs = new Set((await p.relations.list()).flatMap(r => [`${r.sourceId}|${r.targetId}`, `${r.targetId}|${r.sourceId}`]));
-  const titled = tickets.filter(x => String(x.title ?? '').trim().length >= 8);
-  for (const t of tickets) {
-    const text = `${t.description ?? ''} ${t.why ?? ''}`.toLocaleLowerCase();
-    if (!text.trim()) continue;
-    for (const o of titled) {
-      if (o.id === t.id || o.parentId === t.id || t.parentId === o.id) continue;
-      if (!text.includes(o.title.trim().toLocaleLowerCase()) || linkedPairs.has(`${t.id}|${o.id}`)) continue;
-      warn('UNLINKED_MENTION', `Ticket ${p.ticketKey(t) ?? t.id} mentions "${o.title}" (${p.ticketKey(o) ?? o.id}) without a relation; link it if it is a dependency`, { ticketId: t.id, otherId: o.id });
-    }
-  }
-  for (const w of await p.checklists?.check?.() ?? []) if (w.code !== 'CHECKLIST_SUGGESTED') warnings.push(w);
-  const thin = await p.blueprints?.check?.() ?? [];
-  if (thin.length) warn('BLUEPRINT_FIELDS_MISSING', `${thin.length} open ticket(s) lack what their blueprint expects (${thin.slice(0, 5).map(r => `${r.key ?? r.ticketId}: ${r.missing.join(', ')}`).join('; ')}${thin.length > 5 ? '; …' : ''}). See plantool blueprint check`, { tickets: thin.map(r => r.ticketId) });
-  return { valid: errors.length === 0, errors, warnings, counts: { components: m.components.length, types: m.types.length, contracts: m.contracts.length, ticketsWithCodePlan: tickets.filter(t => t.codePlan && Object.keys(t.codePlan).length).length } };
+export function checkProject(p) {
+  return checkDesignFrom({model:()=>designModel(p),relations:()=>p.relations.list(),componentKinds:kindsOf(p),ticketKey:t=>p.ticketKey(t),checklistWarnings:async()=>await p.checklists?.check?.()??[],blueprintMissing:async()=>await p.blueprints?.check?.()??[]});
 }
 
-/** Resolved code plan for context packets. */
-export async function resolvedCodePlan(p, ticket) {
-  const plan = ticket.codePlan ?? {}; if (!Object.keys(plan).length) return null;
-  const m = await designModel(p);
-  const typeNames = new Set();
-  const comp = id => { const c = m.byId.get(id), k = m.contractOf.get(id); if (k) for (const r of [...refs(k.input), ...refs(k.output)]) typeNames.add(r); return { id, name: m.names.get(id) ?? id, kind: c?.kind ?? null, contract: k ? { version: k.version, input: k.input, output: k.output } : null }; };
-  const out = {};
-  for (const key of CODE_PLAN_KEYS) if (plan[key]?.length) out[key] = plan[key].map(e => ({ ...comp(e.component), ...(e.requires ? { requires: e.requires } : {}), ...(e.provides ? { provides: e.provides } : {}), ...(key === 'consumes' ? { providerTickets: m.providersOf(e.component).map(t => ({ id: t.id, title: t.title, status: t.status })) } : {}) }));
-  const seen = new Set(); const queue = [...typeNames]; out.types = {};
-  while (queue.length) { const n = queue.pop(); if (seen.has(n)) continue; seen.add(n); const t = m.typeMap.get(n); if (!t) continue; out.types[n] = t.schema; queue.push(...refs(t.schema)); }
-  return out;
+export async function resolvedCodePlan(p,ticket) {
+  if(!Object.keys(ticket.codePlan??{}).length)return null;
+  return resolvedCodePlanFrom(await designModel(p),ticket);
 }
 
 export function attachDesignApi(p) {

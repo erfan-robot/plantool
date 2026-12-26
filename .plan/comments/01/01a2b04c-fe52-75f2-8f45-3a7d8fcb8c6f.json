@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b04c-fe52-75f2-8f45-3a7d8fcb8c6f",
+  "ticketId": "01a2b019-8eaf-7602-b4ae-9021cff940d2",
+  "body": "Strict design-diagnostics.ts typed checks and resolved code-plan projection; reuse component-specific stageOf and canonical dependency-cycle checker, add bounded component cycle diagnostics and preserve own type names. Stable context projection and diagnostic ordering; load relations once.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T03:02:45.586Z"
+}
