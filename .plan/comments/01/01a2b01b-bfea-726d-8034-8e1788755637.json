@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b01b-bfea-726d-8034-8e1788755637",
+  "ticketId": "01a2b019-8cc0-73ee-8ca1-7c3b40452122",
+  "body": "Canonical strict design-model.ts: component hierarchy/name resolution, bounded ancestry, validated code-plan field lists and stage placement, pure provider graph with narrow load adapter. Preserve mock/full precedence, inherited providers and deterministic ordering; reject ambiguous exact names and malformed field lists.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T02:08:58.346Z"
+}

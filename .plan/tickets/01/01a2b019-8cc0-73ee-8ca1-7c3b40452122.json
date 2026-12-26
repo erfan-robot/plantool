@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b019-8cc0-73ee-8ca1-7c3b40452122",
+  "number": 138,
+  "title": "Type design graph, component identities and code-plan shape",
+  "kind": "task",
+  "description": "Canonical strict component qualification/resolution, code-plan stage and field-list validation, and typed design graph with narrow record loader. Preserve provider stage precedence, ancestor implementations, self exclusion, stable provider ordering and missing-component behavior. Bound malformed cycles.",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2aef8-9ea4-7cc4-9fb1-a08062a4cb24",
+  "why": "Ensure Next, context and dependency graph share trustworthy design records.",
+  "acceptance": [
+    {
+      "text": "Strict design graph and code-plan contracts compile",
+      "met": true
+    },
+    {
+      "text": "Existing provider and component tests plus malformed shape tests pass",
+      "met": true
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T02:06:34.176Z",
+  "updatedAt": "2026-12-26T02:08:58.289Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Canonical strict design-model.ts: component hierarchy/name resolution, bounded ancestry, validated code-plan field lists and stage placement, pure provider graph with narrow load adapter. Preserve mock/full precedence, inherited providers and deterministic ordering; reject ambiguous exact names and malformed field lists.",
+    "verifiedBy": "deno task check: 175 core + 2 Pages tests passed, one opt-in ignored; stage specificity, ancestor precedence, fallback, malformed code-plan and cycle-safe qualification; native plan validation and design check",
+    "changedFiles": [
+      "src/design-model.ts",
+      "src/design.js",
+      "deno.json",
+      "deno-tests/design-model-check.ts",
+      "test/design.test.js"
+    ]
+  },
+  "completedAt": "2026-12-26T02:08:58.289Z"
+}
