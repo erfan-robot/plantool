@@ -133,3 +133,30 @@ test('repair classification accepts only schema mismatch or explicit SQLite corr
     { errcode: 10 }, { errcode: 14 },
   ]) assert.equal(isRepairableCacheError(error), false);
 });
+
+test('typed SQLite cache uses project UUIDs and isolates registry homes, closing in-flight opens safely', async t => {
+  const p = await setup(t);
+  const {openCache: typedOpen, cacheDir: typedDir, closeCaches: typedClose} = await import('../src/semantic-cache.ts');
+  assert.equal(typedOpen,openCache);assert.equal(typedDir,cacheDir);assert.equal(typedClose,closeCaches);
+  assert.throws(()=>typedDir('../outside'),{code:'VALIDATION'});
+  await assert.rejects(()=>typedOpen('invalid'),{code:'VALIDATION'});
+  const firstHome=process.env.PLANTOOL_HOME,id=p.config.projectId,first=await typedOpen(id);
+  first.prepare("INSERT INTO meta(key,value) VALUES('test','first')").run();
+  const second=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-cache-second-'));t.after(()=>fs.rm(second,{recursive:true,force:true}));
+  process.env.PLANTOOL_HOME=second;
+  const other=await typedOpen(id);assert.notEqual(first,other);
+  assert.equal(other.prepare("SELECT value FROM meta WHERE key='test'").get(),undefined);
+  assert.equal(first.prepare("SELECT value FROM meta WHERE key='test'").get().value,'first');
+  process.env.PLANTOOL_HOME=firstHome;typedClose();
+  const pending=typedOpen(id);typedClose();await assert.rejects(pending,/closed while opening/);
+  const reopened=await typedOpen(id);assert.equal(reopened.prepare("SELECT value FROM meta WHERE key='test'").get().value,'first');
+});
+
+test('obsolete typed cache schema is quarantined and rebuilt, never changing canonical JSON',async t=>{
+  const p=await setup(t);const ticket=await p.tickets.create({title:'Canonical'});
+  const file=path.join(p.dir,'tickets',ticket.id.slice(0,2),ticket.id+'.json'),before=await fs.readFile(file);
+  const db=await openCache(p.config.projectId);db.prepare("UPDATE meta SET value='99' WHERE key='schema'").run();closeCaches();
+  const restored=await openCache(p.config.projectId);assert.equal(restored.prepare("SELECT value FROM meta WHERE key='schema'").get().value,'1');
+  assert.ok((await fs.readdir(cacheDir(p.config.projectId))).some(f=>f.startsWith('db.sqlite.broken-')));
+  assert.deepEqual(await fs.readFile(file),before);
+});

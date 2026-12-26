@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b49b-a204-7fc9-a224-3c27a862dd49",
+  "ticketId": "01a2b490-e973-7586-bd04-655d20902c13",
+  "body": "Typed lazy built-in SQLite cache module, UUID-scoped paths, registry-home isolation, safe close while opening, existing repair behavior; no model package.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T23:07:08.164Z"
+}

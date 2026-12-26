@@ -5,7 +5,7 @@
   "title": "Type and isolate the optional SQLite semantic cache",
   "kind": "task",
   "description": "Extract actual cache opening, schema, repair, file paths and lifecycle from semantic.js to a strict typed module, preserving local rebuildable cache and offline keyword paths.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,27 @@
   "acceptance": [
     {
       "text": "Actual cache storage and lifecycle typed without mandatory external dependencies",
-      "met": false
+      "met": true
     },
     {
       "text": "Existing cache, corruption recovery and offline fallback tests pass with Deno",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T22:55:25.554Z",
-  "updatedAt": "2026-12-26T22:55:25.554Z"
+  "updatedAt": "2026-12-26T23:07:08.128Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Typed lazy built-in SQLite cache module, UUID-scoped paths, registry-home isolation, safe close while opening, existing repair behavior; no model package.",
+    "verifiedBy": "21 focused semantic/cache/server/MCP tests including original corrupt/non-database cases",
+    "changedFiles": [
+      "src/semantic-cache.ts",
+      "src/semantic.js",
+      "test/semantic.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T23:07:08.128Z"
 }

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b49b-a2bd-7681-ac59-d6c9cd93f416",
+  "number": 200,
+  "title": "Type optional embedding provider and keep offline core isolated",
+  "kind": "task",
+  "description": "Type the actual hash/model embedder and narrow runtime adapter to the optional provider; avoid resolving or importing provider in default core checks. Preserve embedding fingerprint and query roles.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad4e-d80a-7450-8a27-30a81ac96d21",
+  "why": "The default Deno runtime must require no npm package or model download; optional providers need an explicit boundary.",
+  "acceptance": [
+    {
+      "text": "Actual embedder module strict TypeScript with JS compatibility reexport and optional dynamic import",
+      "met": false
+    },
+    {
+      "text": "Offline tests cover deterministic hash, real adapter contract with injected provider, fingerprint, roles and failures without downloading models",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T23:07:08.349Z",
+  "updatedAt": "2026-12-26T23:07:08.349Z"
+}
