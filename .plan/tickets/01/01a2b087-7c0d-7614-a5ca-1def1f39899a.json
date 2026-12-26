@@ -5,7 +5,7 @@
   "title": "Type bounded agent context packet",
   "kind": "task",
   "description": "Typed context DTO and deterministic UTF-8 byte budget, guard corrupt ancestry and irreducibly large fields.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,35 @@
   "acceptance": [
     {
       "text": "Strict packet and omission types",
-      "met": false
+      "met": true
     },
     {
       "text": "Budget and CLI/MCP/HTTP context parity verified",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T04:06:38.861Z",
-  "updatedAt": "2026-12-26T04:06:38.861Z"
+  "updatedAt": "2026-12-26T07:09:08.978Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Canonical strict agent context packet and narrow typed reader, deterministic UTF-8 omission accounting, Unicode-safe binary truncation, cycle guard, and explicit validation if fixed metadata cannot fit. Preserves normal packet structure, source links and historic trimming order; removes prior unbounded final loop.",
+    "verifiedBy": "197 core and 2 Pages tests passed, one opt-in ignored; 10 focused context tests, ten old/new full packets equivalent except corrected fullBytes accounting where already truncated; actual CLI, MCP and HTTP budget/parity exercised.",
+    "changedFiles": [
+      "src/agent-context.ts",
+      "src/index.d.ts",
+      "src/index.js",
+      "deno.json",
+      "deno-tests/agent-context-check.ts",
+      "bin/plantool.js",
+      "README.md",
+      "test/core.test.js",
+      "test/cli.test.js",
+      "test/design.test.js",
+      "test/mcp.test.js",
+      "test/server.test.js"
+    ]
+  },
+  "completedAt": "2026-12-26T07:09:08.978Z"
 }

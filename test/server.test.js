@@ -193,3 +193,13 @@ test('blueprint and comment routes let a person change what is expected and leav
   const reset=await call('DELETE','/api/blueprints/task');assert.equal(reset.json.reset,true);assert.equal(reset.json.blueprint.source,'built-in');
 });
 
+
+test('HTTP context exposes the same bounded packet as project API',async t=>{
+  const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-context-http-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd});
+  const {openProject}=await import('../src/index.js'), p=await openProject({cwd}), ticket=await p.tickets.create({title:'Context',description:'🚀'.repeat(10000)});
+  const app=await serve({cwd,port:0});t.after(()=>new Promise(r=>app.server.close(r)));
+  const response=await send(`${app.url}/api/context/${ticket.id}`,'GET',{host:new URL(app.url).host});
+  assert.equal(response.status,200);const packet=JSON.parse(response.body);
+  assert.deepEqual(packet,JSON.parse(JSON.stringify(await p.context(ticket.id))));
+  assert.ok(Buffer.byteLength(JSON.stringify(packet,null,2))<=24000);
+});

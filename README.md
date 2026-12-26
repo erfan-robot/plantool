@@ -111,6 +111,10 @@ In the ticket view, search by title, ticket key or UUID to find parents and chil
 
 For all available commands, run `plantool --help`. For an introduction to the planning workflow, run `plantool agent onboard`.
 
+### Bounded agent context
+
+`plantool context PLAN-1 --budget 24000 --format json` returns the ticket and related planning records. The budget limits UTF-8 bytes of the pretty-printed JSON packet (not the transport envelope). The default is 24,000 bytes. Omission counters identify removed content; only the first 20 descendants are eligible. If essential metadata cannot fit even after trimming optional sections and text, the command returns a validation error with a suggested larger budget instead of returning oversized JSON. No tracked records are modified by context reads.
+
 ## Legacy upstream package
 
 Milad's original published `@mmilad/plantool` npm package targets Node.js 22 or newer. It is not required for this fork's Deno workflow. A native Deno distribution is planned as the migration progresses.

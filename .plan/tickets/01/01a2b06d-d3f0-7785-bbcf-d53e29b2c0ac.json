@@ -5,7 +5,7 @@
   "title": "Type project roadmap, search and bounded context projections",
   "kind": "task",
   "description": "Inspect remaining src/index.js tree/timeline/search/context/backfill helpers; migrate to bounded typed modules, preserve context byte budget, paging, snapshots, completion and search ordering. Split if needed.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,29 @@
   "acceptance": [
     {
       "text": "Strict read API and result types",
-      "met": false
+      "met": true
     },
     {
       "text": "Roadmap, context and search parity tests pass",
-      "met": false
+      "met": true
     }
   ],
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T03:38:37.424Z",
-  "updatedAt": "2026-12-26T04:06:37.834Z"
+  "updatedAt": "2026-12-26T07:09:09.822Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "All four sequential children PLAN-150–153 complete: strict tree/roadmap, timeline/backfill, ranked search/paging and bounded context. Public typed contracts and legacy adapter preserve API/CLI/HTTP behavior with intentional explicit errors for impossible context budgets.",
+    "verifiedBy": "All four children verified; 199 local Deno tests green, one opt-in ignored; exact old/new tree, timeline, search and normal context comparison; plan validate and design check.",
+    "changedFiles": [
+      "src/roadmap-structure.ts",
+      "src/roadmap-timeline.ts",
+      "src/keyword-search.ts",
+      "src/agent-context.ts",
+      "src/index.d.ts",
+      "src/index.js"
+    ]
+  },
+  "completedAt": "2026-12-26T07:09:09.822Z"
 }

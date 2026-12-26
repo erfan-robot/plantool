@@ -88,8 +88,9 @@ test('context packets include the resolved code plan and referenced types', asyn
   assert.equal(ctx.codePlan.consumes[0].name, 'UserService.getUser');
   assert.deepEqual(ctx.codePlan.consumes[0].requires, ['userId', 'email:string']);
   assert.ok(ctx.codePlan.types.User); assert.equal(ctx.readiness.ready, false);
-  const small = await p.context(consumer.id, { budget: 600 });
-  assert.ok(Buffer.byteLength(JSON.stringify(small, null, 2)) <= 600 || small.codePlan === null);
+  await assert.rejects(()=>p.context(consumer.id,{budget:600}),{code:"VALIDATION"});
+  const small = await p.context(consumer.id, { budget: 1800 });
+  assert.ok(Buffer.byteLength(JSON.stringify(small, null, 2)) <= 1800);
 });
 
 test('validate catches dangling code-plan and contract references; names resolve safely', async t => {

@@ -125,10 +125,12 @@ test('context prints one stderr line for a cut packet and keeps stdout as JSON',
   assert.equal(made.status, 0, made.stderr);
   const key = /ticket ([A-Z][A-Z0-9]*-\d+) /.exec(made.stdout)?.[1];
   assert.ok(key, made.stdout);
-  const cut = cli('context', key, '--budget', '600');
+  const tooSmall = cli('context', key, '--budget', '600');
+  assert.notEqual(tooSmall.status,0); assert.match(tooSmall.stderr,/too small for essential metadata/);
+  const cut = cli('context', key, '--budget', '1400');
   assert.equal(cut.status, 0, cut.stderr);
-  assert.doesNotThrow(() => JSON.parse(cut.stdout));
-  assert.match(cut.stderr, /^Context for .+ was cut to fit 600 bytes: left out .+\. Use --budget \d+ to get all of it\.\n$/);
+  assert.ok(Buffer.byteLength(JSON.stringify(JSON.parse(cut.stdout),null,2))<=1400);
+  assert.match(cut.stderr, /^Context for .+ was cut to fit 1400 bytes: left out .+\. Use --budget \d+ to get all of it\.\n$/);
   const full = cli('context', key, '--budget', '100000');
   assert.equal(full.status, 0, full.stderr);
   assert.equal(full.stderr, '');
