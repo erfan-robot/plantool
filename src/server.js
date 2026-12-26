@@ -1,9 +1,9 @@
 import http from 'node:http';
-import { createHash } from 'node:crypto';
 import { openBrowser } from './browser-platform.ts';
 import { ValidationError } from './index.js';
 import { ServerProjects } from './server-context.ts';
 import { dispatchReadRoute } from './http-read-routes.ts';
+import { dispatchSearchRoute } from './http-search-routes.ts';
 import { parseAppRoute, renderAppHtml } from './ui.js';
 import { body, csrfToken, decodeSegment, errorResponse, guardRequest, intParam, listenLoopback, send, sendHtml, validatePort } from './http-transport.ts';
 
@@ -30,8 +30,7 @@ export async function serve({ cwd = process.cwd(), port = 4000, open = false, re
       const project=ctx.project;
 
       if(await dispatchReadRoute({method:req.method,pathname,url,context:ctx,res}))return;
-      if (req.method==='GET'&&pathname==='/api/search/status')return send(res,200,{...await project.semantic.status(),indexing:ctx.indexing||undefined});
-      if (req.method==='POST'&&pathname==='/api/index/update'){ctx.enableIndex();return send(res,202,{started:true});}
+      if(await dispatchSearchRoute({method:req.method,pathname,url,context:ctx,res}))return;
       // Decisions. Requests from the web view act for the person, so `by` defaults to human.
       if (pathname==='/api/decisions'&&req.method==='GET') return send(res,200,await project.decisions.list({all:url.searchParams.get('all')==='1'}));
       if (pathname==='/api/decisions'&&req.method==='POST'){const i=await body(req);return send(res,201,await project.decisions.ask(String(i.question??''),{parentId:i.parentId,options:i.options??[],criteria:i.criteria??[],owner:i.owner,reversible:i.reversible,why:i.why,blocks:i.blocks??[],createdBy:'web'}));}
@@ -47,8 +46,6 @@ export async function serve({ cwd = process.cwd(), port = 4000, open = false, re
       }
       const sm=/^\/api\/options\/([^/]+)\/score$/.exec(pathname);
       if (sm&&req.method==='POST'){const i=await body(req);return send(res,200,await project.decisions.score(decodeSegment(sm[1]),i.scores??{}));}
-      if (req.method==='GET'&&pathname==='/api/search'&&['hybrid','semantic'].includes(url.searchParams.get('mode'))){const types=(url.searchParams.get('types')||'').split(',').map(x=>x.trim()).filter(Boolean);const q=String(url.searchParams.get('q')??'').trim();if(!q)throw new ValidationError('Search query is required');const mode=url.searchParams.get('mode');const r=mode==='semantic'?await project.semantic.search(q,{types,limit:200}).then(x=>({mode:'semantic',...x})).catch(e=>({mode:'keyword',fallbackReason:e.message,hits:null})):await project.semantic.hybrid(q,{types});const hits=r.hits??(await project.search(q,{types}));const snapshot=createHash('sha256').update(`${r.mode}|${r.generation}|${hits.map(h=>h.type+':'+h.id).join(',')}`).digest('hex').slice(0,16);const want=url.searchParams.get('snapshot');if(want&&want!==snapshot)return send(res,409,{error:'Search results changed since the first page; restart from the first page',code:'STALE_SEARCH'});const offset=intParam(url,'offset',0,0),limit=intParam(url,'limit',20,1,100);const items=await enrichHits(project,hits.slice(offset,offset+limit).map(h=>({...h,score:undefined})));return send(res,200,{query:q,mode:r.mode,fallbackReason:r.fallbackReason,items,total:hits.length,offset,limit,nextOffset:offset+items.length<hits.length?offset+items.length:null,snapshot});}
-      if (req.method==='GET'&&pathname==='/api/search'){const types=(url.searchParams.get('types')||'').split(',').map(x=>x.trim()).filter(Boolean);const page=await project.searchPage(url.searchParams.get('q'),{offset:intParam(url,'offset',0,0),limit:intParam(url,'limit',20,1,100),types,snapshot:url.searchParams.get('snapshot')||undefined});return send(res,200,{...page,mode:'keyword',items:await enrichHits(project,page.items)});}
       let m=/^\/api\/tickets\/([A-Za-z0-9-]+)$/.exec(pathname);
       if(m&&req.method==='GET')return send(res,200,await project.tickets.get(m[1]));
       m=/^\/api\/tickets\/([A-Za-z0-9-]+)\/versioned$/.exec(pathname);
@@ -83,8 +80,6 @@ export async function serve({ cwd = process.cwd(), port = 4000, open = false, re
       if(m&&m[2]&&req.method==='POST'){const input=await body(req);return send(res,200,await project.checklists.skip(m[1],input.item,input.reason===undefined?'':input.reason));}
       m=/^\/api\/tickets\/([A-Za-z0-9-]+)\/checklist\/answer$/.exec(pathname);
       if(m&&req.method==='POST'){const input=await body(req);return send(res,200,await project.checklists.answer(m[1],input.item,input.note===undefined?'':input.note));}
-      m=/^\/api\/tickets\/([A-Za-z0-9-]+)\/similar$/.exec(pathname);
-      if(m&&req.method==='GET'){try{return send(res,200,{available:true,items:await project.semantic.similar(m[1],{limit:intParam(url,'limit',5,1,20)})});}catch(e){if(['SEMANTIC_UNAVAILABLE','NOT_INDEXED'].includes(e.code)||/not been built|not indexed/i.test(e.message))return send(res,200,{available:false,reason:e.message,items:[]});throw e;}}
       m=/^\/api\/relations\/([0-9a-f-]{36})$/.exec(pathname);
       if(m&&req.method==='DELETE'){await project.relations.remove(m[1]);return send(res,200,{removed:m[1]});}
       if(pathname==='/api/relations'&&req.method==='POST'){const input=await body(req);return send(res,201,await project.relations.add(input.sourceId,input.targetId,input.type));}
@@ -102,7 +97,3 @@ export async function serve({ cwd = process.cwd(), port = 4000, open = false, re
   if(open) openBrowser(url);
   return { server, url, project: projects.defaultContext?.project ?? null, defaultProjectId: defaultId };
 }
-/** Per-project state: the opened project and its cheap change fingerprint (size+mtime, cached 2 s). */
-/** Keeps the semantic index fresh for projects where it was enabled (an index already exists or the UI asked for it). */
-/** Adds what a result row needs (key, status, parent, owning ticket) and drops internal file paths. */
-async function enrichHits(project,hits){if(!hits.length)return hits;const byId=new Map((await project.tickets.list({limit:Infinity})).map(t=>[t.id,t]));return hits.map(({path:_p,rank:_r,...h})=>{if(h.type==='ticket'){const t=byId.get(h.id),parent=t?.parentId&&byId.get(t.parentId);return {...h,key:h.key??project.ticketKey(t),status:t?.status,kind:t?.kind,parent:parent?{id:parent.id,key:project.ticketKey(parent),title:parent.title}:null};}if(h.type==='comment'){const t=byId.get(h.ticketId);return {...h,ticket:t?{id:t.id,key:project.ticketKey(t),title:t.title,status:t.status}:null};}return h;});}

@@ -300,3 +300,12 @@ test('typed HTTP read dispatcher preserves canonical projection results and reje
     const r=await send(app.url+route,'GET',{host});assert.equal(r.status,400);assert.deepEqual(JSON.parse(r.body),{code:'VALIDATION',error:message});
   }
 });
+
+test('typed HTTP search enrichment returns ticket ancestry and comment owner without record paths',async t=>{
+  const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-http-enrichment-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd});
+  const p=await (await import('../src/index.js')).openProject({cwd});const a=await p.tickets.create({title:'Foundation'}),b=await p.tickets.create({title:'Needle ticket',parentId:a.id});await p.comments.add(b.id,{body:'Needle comment',author:'test'});
+  const app=await serve({cwd,port:0});t.after(()=>new Promise(r=>app.server.close(r)));const host=new URL(app.url).host;
+  const r=await send(app.url+'/api/search?q=needle','GET',{host});assert.equal(r.status,200,r.body);const items=JSON.parse(r.body).items;
+  const ticket=items.find(x=>x.type==='ticket'),comment=items.find(x=>x.type==='comment');assert.equal(ticket.id,b.id);assert.equal(ticket.parent.id,a.id);assert.equal(comment.ticket.id,b.id);
+  for(const item of items)assert.ok(!('path' in item)&&!('rank' in item));assert.ok(!r.body.includes(cwd));
+});

@@ -33,6 +33,16 @@ test('semantic search API: status, opt-in indexing, hybrid search, similar ticke
   const notYet = JSON.parse((await send(`${app.url}/api/tickets/${nav.id}/similar`, 'GET', host)).body);
   assert.equal(notYet.available, false);
 
+  // The explicit semantic mode may build an index with an available embedder.
+  // Inject an unavailable provider into the actual server context to exercise
+  // its keyword fallback without relying on the machine's installed model.
+  const realSearch=app.project.semantic.search;
+  app.project.semantic.search=async()=>{throw new Error('test provider unavailable');};
+  const directFallback = JSON.parse((await send(`${app.url}/api/search?q=navigation&mode=semantic`, 'GET', host)).body);
+  assert.equal(directFallback.mode, 'keyword'); assert.ok(directFallback.fallbackReason);
+  for(const item of directFallback.items) assert.ok(!('path' in item)&&!('rank' in item)&&!('score' in item));
+  app.project.semantic.search=realSearch;
+
   assert.equal((await send(`${app.url}/api/index/update`, 'POST', write, '{}')).status, 202);
   let st; for (let i = 0; i < 100; i++) { st = JSON.parse((await send(`${app.url}/api/search/status`, 'GET', host)).body); if (st.available && !st.indexing) break; await new Promise(r => setTimeout(r, 50)); }
   assert.equal(st.available, true); assert.equal(st.mode, 'hybrid');
@@ -42,6 +52,13 @@ test('semantic search API: status, opt-in indexing, hybrid search, similar ticke
   if (hybrid.nextOffset != null) assert.equal((await send(`${app.url}/api/search?q=navigation&mode=hybrid&offset=1&snapshot=${hybrid.snapshot}`, 'GET', host)).status, 200);
   assert.equal((await send(`${app.url}/api/search?q=navigation&mode=hybrid&offset=1&snapshot=bogus`, 'GET', host)).status, 409);
 
+  const semantic = JSON.parse((await send(`${app.url}/api/search?q=navigation&mode=semantic&types=ticket&limit=2`, 'GET', host)).body);
+  assert.equal(semantic.mode,'semantic');assert.ok(semantic.items.length);
+  for(const item of [...semantic.items,...hybrid.items]) assert.ok(!('path' in item)&&!('rank' in item)&&!('score' in item));
+  for (const mode of ['keyword','semantic','hybrid']) {
+    const invalid=await send(`${app.url}/api/search?q=navigation&mode=${mode}&types=unknown`,'GET',host);
+    assert.equal(invalid.status,400);assert.equal(JSON.parse(invalid.body).code,'VALIDATION');
+  }
   const sim = JSON.parse((await send(`${app.url}/api/tickets/${nav.id}/similar`, 'GET', host)).body);
   assert.equal(sim.available, true); assert.ok(Array.isArray(sim.items));
 

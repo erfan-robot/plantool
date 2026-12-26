@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b31e-b8f9-7622-81ff-8e09eda809d8",
+  "ticketId": "01a2b31c-8c84-750a-9c1c-8cf5495a692d",
+  "body": "Strict search dispatcher for keyword, semantic and hybrid queries, opt-in index/status and similar tickets; retains ranking snapshots, fallback and enrichment without returning source paths/rank/semantic scores. Invalid search types reject.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T16:11:04.825Z"
+}
