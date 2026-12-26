@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b1ff-61d3-7d80-b631-30c7001f1e64",
+  "number": 162,
+  "title": "Type CLI metadata, relationships and Git change arguments",
+  "kind": "task",
+  "description": "Extract command-facing metadata flags, custom properties, link resolution and Git changed-file adapter from bin/plantool.js. Validate scalar versus repeated options at typed boundaries and reuse canonical project types; preserve valid flags and output.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d620-7e8e-be37-9a31057887b9",
+  "why": "The command handlers need typed mutation arguments before routing can migrate.",
+  "acceptance": [
+    {
+      "text": "Strict metadata and relationship adapters without blanket casts",
+      "met": false
+    },
+    {
+      "text": "Actual CLI metadata, links and changed-file regressions pass",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T10:57:13.683Z",
+  "updatedAt": "2026-12-26T10:57:13.683Z"
+}

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b1ff-60cf-7b46-8579-d04ff7f5bc2e",
+  "ticketId": "01a2b1fd-bc95-7f1d-b3b9-9d77df71e917",
+  "body": "Extracted the production CLI lexical parser and scalar/list/JSON helpers to strict TypeScript. Preserved historical switch names, repeated argument values and files modes; untrusted option names now use a null-prototype dictionary. The JS entry uses the typed module directly.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T10:57:13.423Z"
+}

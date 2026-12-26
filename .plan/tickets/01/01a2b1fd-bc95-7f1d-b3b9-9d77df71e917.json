@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b1fd-bc95-7f1d-b3b9-9d77df71e917",
+  "number": 161,
+  "title": "Type CLI argument parsing and scalar/list value helpers",
+  "kind": "task",
+  "description": "Extract the actual CLI parser, repeated flags, boolean and dual-mode files flags, scalar/list and JSON helpers into strict TypeScript. Preserve valid command behavior, flag spellings, and error output; isolate untrusted option names from the object prototype.",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d620-7e8e-be37-9a31057887b9",
+  "why": "Every command group depends on a safe typed argument boundary.",
+  "acceptance": [
+    {
+      "text": "Strict parser and value helper types with compile checks",
+      "met": true
+    },
+    {
+      "text": "Real Deno CLI and parser regressions for flags, lists, and errors",
+      "met": true
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T10:55:25.845Z",
+  "updatedAt": "2026-12-26T10:57:13.372Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Extracted the production CLI lexical parser and scalar/list/JSON helpers to strict TypeScript. Preserved historical switch names, repeated argument values and files modes; untrusted option names now use a null-prototype dictionary. The JS entry uses the typed module directly.",
+    "verifiedBy": "deno task check: 210 core + 2 Pages passed, one opt-in ignored; 3 focused parser/prototype/actual Deno CLI tests; compile-time invalid argument and JSON shape checks.",
+    "changedFiles": [
+      "bin/plantool.js",
+      "src/cli-arguments.ts",
+      "deno-tests/cli-arguments-check.ts",
+      "test/cli-arguments.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T10:57:13.372Z"
+}
