@@ -1,33 +1,16 @@
 import http from 'node:http';
-import { createHash } from 'node:crypto';
-import fs from 'node:fs/promises';
-import path from 'node:path';
 import { openBrowser } from './browser-platform.ts';
-import { openProject, findProject, ValidationError, NotFoundError } from './index.js';
-import { listProjects, registerProject, addProjectPath, removeProject, entryId } from './registry.js';
+import { ValidationError } from './index.js';
+import { ServerProjects } from './server-context.ts';
+import { dispatchReadRoute } from './http-read-routes.ts';
+import { dispatchSearchRoute } from './http-search-routes.ts';
 import { parseAppRoute, renderAppHtml } from './ui.js';
-import { body, boolParam, csrfToken, decodeSegment, errorResponse, guardRequest, intParam, listenLoopback, send, sendHtml, validatePort } from './http-transport.ts';
+import { body, csrfToken, decodeSegment, errorResponse, guardRequest, intParam, listenLoopback, send, sendHtml, validatePort } from './http-transport.ts';
 
 export async function serve({ cwd = process.cwd(), port = 4000, open = false, register = false } = {}) {
   validatePort(port);
-  // Projects come from the machine-local registry. The start-directory project remains the default for root API calls;
-  // the browser root always opens the project overview and project pages use path routes.
-  const startRoot = await findProject(cwd);
-  const contexts = new Map();
-  let defaultId = null;
-  if (startRoot) { const p = await openProject({ cwd: startRoot, cache: true }); defaultId = entryId(p.root); contexts.set(defaultId, makeContext(p)); if (register) await registerProject(p).catch(() => {}); }
-  async function projectEntries() {
-    const list = await listProjects();
-    if (startRoot && !list.some(x => x.id === defaultId)) { const p = contexts.get(defaultId).project; list.push({ id: defaultId, root: p.root, projectId: p.config.projectId, name: p.config.name, key: p.key, available: true, unregistered: true }); }
-    return list.sort((a, b) => a.name.localeCompare(b.name) || a.root.localeCompare(b.root));
-  }
-  async function contextFor(id) {
-    if (contexts.has(id)) return contexts.get(id);
-    const entry = (await listProjects()).find(x => x.id === id);
-    if (!entry) throw new NotFoundError(`Unknown project: ${id}`);
-    if (!entry.available) throw new NotFoundError(`Project is not available at ${entry.root}: ${entry.problem ?? 'missing .plan/'}`);
-    const ctx = makeContext(await openProject({ cwd: entry.root, cache: true })); contexts.set(id, ctx); return ctx;
-  }
+  const projects = await ServerProjects.open(cwd, register);
+  const defaultId = projects.defaultId;
   const token = csrfToken();
   let boundPort;
   const server = http.createServer(async (req, res) => {
@@ -37,25 +20,17 @@ export async function serve({ cwd = process.cwd(), port = 4000, open = false, re
       const { url } = guard;
       if (req.method === 'GET' && parseAppRoute(url.pathname)) return sendHtml(res, renderAppHtml(token, { defaultProjectId: defaultId }));
       const pathname0=url.pathname;
-      if (pathname0==='/api/projects'&&req.method==='GET'){const list=await projectEntries();const rows=await Promise.all(list.map(async e=>{if(!e.available)return e;try{const c=await contextFor(e.id);const tickets=await c.project.tickets.list({limit:Infinity});const open=tickets.filter(x=>x.status!=='done'&&x.status!=='cancelled').length;const updated=tickets.reduce((m,x)=>x.updatedAt>m?x.updatedAt:m,'');return {...e,tickets:tickets.length,open,inProgress:tickets.filter(x=>x.status==='in_progress').length,updatedAt:updated||null,statuses:c.project.config.statuses};}catch(error){return {...e,available:false,problem:error.message};}}));return send(res,200,{projects:rows,defaultProjectId:defaultId});}
-      if (pathname0==='/api/projects'&&req.method==='POST'){const input=await body(req);if(typeof input.path!=='string'||!input.path.trim())throw new ValidationError('A project path is required');const e=await addProjectPath(input.path.trim());return send(res,201,e);}
-      let pm=/^\/api\/projects\/([0-9a-f]{12})$/.exec(pathname0);
-      if(pm&&req.method==='DELETE'){contexts.delete(pm[1]);return send(res,200,await removeProject(pm[1]));}
-      pm=/^\/api\/projects\/([0-9a-f]{12})(\/.*)$/.exec(pathname0);
-      let ctx,pathname;
-      if(pm){ctx=await contextFor(pm[1]);pathname='/api'+pm[2];}
-      else if(pathname0.startsWith('/api/')){if(!defaultId)return send(res,404,{error:'No default project; use /api/projects/:id/...',code:'NOT_FOUND'});ctx=contexts.get(defaultId);pathname=pathname0;}
-      else return send(res,404,{error:'Not found'});
+      if (pathname0==='/api/projects'&&req.method==='GET') return send(res,200,await projects.overview());
+      if (pathname0==='/api/projects'&&req.method==='POST') return send(res,201,await projects.add(await body(req)));
+      const pm=/^\/api\/projects\/([0-9a-f]{12})$/.exec(pathname0);
+      if(pm&&req.method==='DELETE')return send(res,200,await projects.remove(pm[1]));
+      const scope=await projects.scope(pathname0);
+      if(!scope.ok)return send(res,404,{error:scope.error,code:scope.code});
+      const {context:ctx,pathname}=scope;
       const project=ctx.project;
 
-      if (req.method==='GET'&&pathname==='/api/version')return send(res,200,await ctx.version());
-      if (req.method==='GET'&&pathname==='/api/roadmap/deps')return send(res,200,await project.deps({root:url.searchParams.get('root')??undefined,includeFinished:boolParam(url,'includeFinished'),limit:intParam(url,'limit',200,1,200),snapshot:url.searchParams.get('snapshot')??undefined}));
-      if (req.method==='GET'&&pathname==='/api/roadmap/graph')return send(res,200,await project.relationGraph({root:url.searchParams.get('root')??undefined,limit:intParam(url,'limit',200,1,200)}));
-      if (req.method==='GET'&&pathname==='/api/roadmap/timeline')return send(res,200,await project.timeline({since:url.searchParams.get('since')??undefined,until:url.searchParams.get('until')??undefined,kind:url.searchParams.get('kind')??undefined,status:url.searchParams.get('status')??undefined,order:url.searchParams.get('order')??'asc',limit:intParam(url,'limit',50,1,200),offset:intParam(url,'offset',0,0),snapshot:url.searchParams.get('snapshot')??undefined}));
-      if (req.method==='GET'&&pathname==='/api/roadmap/structure')return send(res,200,await project.roadmap.structure(url.searchParams.get('root')||null,{fields:url.searchParams.get('fields')??'plan',status:url.searchParams.get('status')??undefined,hide:url.searchParams.get('hide')??undefined,kind:url.searchParams.get('kind')??undefined,query:url.searchParams.get('q')??undefined,ready:boolParam(url,'ready'),blocked:boolParam(url,'blocked'),maxDepth:intParam(url,'maxDepth',Infinity,0),limit:intParam(url,'limit',50,1,200),offset:intParam(url,'offset',0,0),snapshot:url.searchParams.get('snapshot')??undefined}));
-      if (req.method==='GET'&&pathname==='/api/tree'){const offset=intParam(url,'offset',0,0),limit=intParam(url,'limit',5000,1,5000);const {items,total}=await project.tree(null,{limit,offset,fields:'row',withTotal:true});return send(res,200,{items,total,offset,limit});}
-      if (req.method==='GET'&&pathname==='/api/search/status')return send(res,200,{...await project.semantic.status(),indexing:ctx.indexing||undefined});
-      if (req.method==='POST'&&pathname==='/api/index/update'){ctx.semanticEnabled=true;startIndex(ctx);return send(res,202,{started:true});}
+      if(await dispatchReadRoute({method:req.method,pathname,url,context:ctx,res}))return;
+      if(await dispatchSearchRoute({method:req.method,pathname,url,context:ctx,res}))return;
       // Decisions. Requests from the web view act for the person, so `by` defaults to human.
       if (pathname==='/api/decisions'&&req.method==='GET') return send(res,200,await project.decisions.list({all:url.searchParams.get('all')==='1'}));
       if (pathname==='/api/decisions'&&req.method==='POST'){const i=await body(req);return send(res,201,await project.decisions.ask(String(i.question??''),{parentId:i.parentId,options:i.options??[],criteria:i.criteria??[],owner:i.owner,reversible:i.reversible,why:i.why,blocks:i.blocks??[],createdBy:'web'}));}
@@ -71,8 +46,6 @@ export async function serve({ cwd = process.cwd(), port = 4000, open = false, re
       }
       const sm=/^\/api\/options\/([^/]+)\/score$/.exec(pathname);
       if (sm&&req.method==='POST'){const i=await body(req);return send(res,200,await project.decisions.score(decodeSegment(sm[1]),i.scores??{}));}
-      if (req.method==='GET'&&pathname==='/api/search'&&['hybrid','semantic'].includes(url.searchParams.get('mode'))){const types=(url.searchParams.get('types')||'').split(',').map(x=>x.trim()).filter(Boolean);const q=String(url.searchParams.get('q')??'').trim();if(!q)throw new ValidationError('Search query is required');const mode=url.searchParams.get('mode');const r=mode==='semantic'?await project.semantic.search(q,{types,limit:200}).then(x=>({mode:'semantic',...x})).catch(e=>({mode:'keyword',fallbackReason:e.message,hits:null})):await project.semantic.hybrid(q,{types});const hits=r.hits??(await project.search(q,{types}));const snapshot=createHash('sha256').update(`${r.mode}|${r.generation}|${hits.map(h=>h.type+':'+h.id).join(',')}`).digest('hex').slice(0,16);const want=url.searchParams.get('snapshot');if(want&&want!==snapshot)return send(res,409,{error:'Search results changed since the first page; restart from the first page',code:'STALE_SEARCH'});const offset=intParam(url,'offset',0,0),limit=intParam(url,'limit',20,1,100);const items=await enrichHits(project,hits.slice(offset,offset+limit).map(h=>({...h,score:undefined})));return send(res,200,{query:q,mode:r.mode,fallbackReason:r.fallbackReason,items,total:hits.length,offset,limit,nextOffset:offset+items.length<hits.length?offset+items.length:null,snapshot});}
-      if (req.method==='GET'&&pathname==='/api/search'){const types=(url.searchParams.get('types')||'').split(',').map(x=>x.trim()).filter(Boolean);const page=await project.searchPage(url.searchParams.get('q'),{offset:intParam(url,'offset',0,0),limit:intParam(url,'limit',20,1,100),types,snapshot:url.searchParams.get('snapshot')||undefined});return send(res,200,{...page,mode:'keyword',items:await enrichHits(project,page.items)});}
       let m=/^\/api\/tickets\/([A-Za-z0-9-]+)$/.exec(pathname);
       if(m&&req.method==='GET')return send(res,200,await project.tickets.get(m[1]));
       m=/^\/api\/tickets\/([A-Za-z0-9-]+)\/versioned$/.exec(pathname);
@@ -107,8 +80,6 @@ export async function serve({ cwd = process.cwd(), port = 4000, open = false, re
       if(m&&m[2]&&req.method==='POST'){const input=await body(req);return send(res,200,await project.checklists.skip(m[1],input.item,input.reason===undefined?'':input.reason));}
       m=/^\/api\/tickets\/([A-Za-z0-9-]+)\/checklist\/answer$/.exec(pathname);
       if(m&&req.method==='POST'){const input=await body(req);return send(res,200,await project.checklists.answer(m[1],input.item,input.note===undefined?'':input.note));}
-      m=/^\/api\/tickets\/([A-Za-z0-9-]+)\/similar$/.exec(pathname);
-      if(m&&req.method==='GET'){try{return send(res,200,{available:true,items:await project.semantic.similar(m[1],{limit:intParam(url,'limit',5,1,20)})});}catch(e){if(['SEMANTIC_UNAVAILABLE','NOT_INDEXED'].includes(e.code)||/not been built|not indexed/i.test(e.message))return send(res,200,{available:false,reason:e.message,items:[]});throw e;}}
       m=/^\/api\/relations\/([0-9a-f-]{36})$/.exec(pathname);
       if(m&&req.method==='DELETE'){await project.relations.remove(m[1]);return send(res,200,{removed:m[1]});}
       if(pathname==='/api/relations'&&req.method==='POST'){const input=await body(req);return send(res,201,await project.relations.add(input.sourceId,input.targetId,input.type));}
@@ -116,31 +87,13 @@ export async function serve({ cwd = process.cwd(), port = 4000, open = false, re
       if(m&&req.method==='GET'){const ctx=await project.context(m[1],{budget:1e9});const check=await project.check();const mine=x=>x.ticketId===m[1]||(x.tickets??[]).includes(m[1])||(x.consumers??[]).includes(m[1]);return send(res,200,{readiness:ctx.readiness,codePlan:ctx.codePlan,errors:check.errors.filter(mine),warnings:check.warnings.filter(mine)});}
       if(pathname==='/api/design'&&req.method==='GET'){const [components,types,contracts,check]=await Promise.all([project.components.list(),project.types.list(),project.contracts.list(),project.check()]);const {qualifiedNames}=await import('./design.js');const names=qualifiedNames(components);const tickets=await project.tickets.list({limit:Infinity});const usage=new Map();for(const t of tickets)for(const [key,list] of Object.entries(t.codePlan??{}))for(const e of list??[]){if(!usage.has(e.component))usage.set(e.component,[]);usage.get(e.component).push({ticketId:t.id,title:t.title,status:t.status,relation:key,requires:e.requires});}
         return send(res,200,{components:components.map(c=>({...c,qualifiedName:names.get(c.id),contract:contracts.find(k=>k.componentId===c.id)?{version:contracts.find(k=>k.componentId===c.id).version,input:contracts.find(k=>k.componentId===c.id).input,output:contracts.find(k=>k.componentId===c.id).output}:null,tickets:usage.get(c.id)??[]})).sort((a,b)=>a.qualifiedName.localeCompare(b.qualifiedName)),types:types.map(x=>({name:x.name,version:x.version??1,schema:x.schema,description:x.description})),check});}
-      m=/^\/api\/context\/([A-Za-z0-9-]+)$/.exec(pathname);if(m&&req.method==='GET')return send(res,200,await project.context(m[1]));
-      if(pathname==='/api/next'&&req.method==='GET')return send(res,200,await project.next({limit:intParam(url,'limit',5,1,50)}));
-      if(pathname==='/api/validate'&&req.method==='GET')return send(res,200,await project.validate());
       return send(res,404,{error:'Not found'});
-    } catch(e) { const result=errorResponse(e,[...contexts.values()].map(c=>c.project.root));return send(res,result.status,result.value); }
+    } catch(e) { const result=errorResponse(e,projects.roots());return send(res,result.status,result.value); }
   });
   try { boundPort = await listenLoopback(server, port); }
-  catch (error) { for(const c of contexts.values())clearInterval(c.timer); throw error; }
-  server.on('close',()=>{for(const c of contexts.values())clearInterval(c.timer);});
+  catch (error) { projects.dispose(); throw error; }
+  server.on('close',()=>{projects.dispose();});
   const url=`http://127.0.0.1:${boundPort}`;
   if(open) openBrowser(url);
-  return { server, url, project: defaultId ? contexts.get(defaultId).project : null, defaultProjectId: defaultId };
+  return { server, url, project: projects.defaultContext?.project ?? null, defaultProjectId: defaultId };
 }
-/** Per-project state: the opened project and its cheap change fingerprint (size+mtime, cached 2 s). */
-/** Keeps the semantic index fresh for projects where it was enabled (an index already exists or the UI asked for it). */
-/** Adds what a result row needs (key, status, parent, owning ticket) and drops internal file paths. */
-async function enrichHits(project,hits){if(!hits.length)return hits;const byId=new Map((await project.tickets.list({limit:Infinity})).map(t=>[t.id,t]));return hits.map(({path:_p,rank:_r,...h})=>{if(h.type==='ticket'){const t=byId.get(h.id),parent=t?.parentId&&byId.get(t.parentId);return {...h,key:h.key??project.ticketKey(t),status:t?.status,kind:t?.kind,parent:parent?{id:parent.id,key:project.ticketKey(parent),title:parent.title}:null};}if(h.type==='comment'){const t=byId.get(h.ticketId);return {...h,ticket:t?{id:t.id,key:project.ticketKey(t),title:t.title,status:t.status}:null};}return h;});}
-function startIndex(ctx){if(ctx.indexing)return;ctx.indexing=true;ctx.project.semantic.update().catch(e=>{ctx.lastIndexError=e.message;}).finally(()=>{ctx.indexing=false;});}
-function makeContext(project){let cached=null;const ctx={project,semanticEnabled:false,indexing:false,lastIndexVersion:null,async version(){
-  if(cached&&Date.now()-cached.at<2000)return cached.value;
-  const groups={tree:['tickets','relationships','components','types','contracts'],documents:['goals','plans','decisions'],comments:['comments']},parts={};
-  for(const [name,folders] of Object.entries(groups)){const h=createHash('sha256');for(const folder of folders)await fingerprint(path.join(project.dir,folder),h);parts[name]=h.digest('hex').slice(0,16);}
-  const config=await fs.stat(path.join(project.dir,'config.json')).catch(()=>null);parts.config=config?`${config.size}:${config.mtimeMs}`:'missing';
-  const value={version:createHash('sha256').update(JSON.stringify(parts)).digest('hex').slice(0,16),parts};cached={at:Date.now(),value};return value;}};
-  // index changes in the background, but only if semantic search is enabled for this checkout
-  ctx.timer=setInterval(async()=>{try{if(!ctx.semanticEnabled){const st=await project.semantic.status();ctx.semanticEnabled=!!st.generation;}if(!ctx.semanticEnabled||ctx.indexing)return;const v=await ctx.version();const key=v.parts.tree+v.parts.documents+v.parts.comments;if(key!==ctx.lastIndexVersion){ctx.lastIndexVersion=key;startIndex(ctx);}}catch{}},10000);ctx.timer.unref?.();
-  return ctx;}
-async function fingerprint(dir,h){let entries;try{entries=await fs.readdir(dir,{withFileTypes:true});}catch{h.update(`${dir}:missing\n`);return;}entries.sort((a,b)=>a.name.localeCompare(b.name));for(const e of entries){const full=path.join(dir,e.name);if(e.isDirectory()){await fingerprint(full,h);continue;}if(e.name.endsWith('.tmp'))continue;const st=await fs.stat(full).catch(()=>null);if(st)h.update(`${e.name}:${st.size}:${st.mtimeMs}\n`);}}

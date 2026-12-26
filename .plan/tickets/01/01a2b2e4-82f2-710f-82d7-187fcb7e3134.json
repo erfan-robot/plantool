@@ -5,7 +5,7 @@
   "title": "Type local project registry and server lifecycle",
   "kind": "task",
   "description": "Extract canonical typed server context, registry lookup and project lifecycle, fingerprint and optional semantic timer. Preserve default project and scoped routing, cleanup timers on removal, close and bind failure. Add real HTTP registry and lifecycle regressions.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,27 @@
   "acceptance": [
     {
       "text": "Strict project contexts and registry lifecycle used by the local server",
-      "met": false
+      "met": true
     },
     {
       "text": "Real HTTP and lifecycle regressions verify default project, scoping, removal and cleanup",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T15:07:29.906Z",
-  "updatedAt": "2026-12-26T15:07:29.906Z"
+  "updatedAt": "2026-12-26T16:07:51.807Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Canonical typed project context and registry scope; coalesces concurrent opens, unregistering default keeps launch checkout available, disposal prevents late semantic poll work and removes cached scope only on successful registry removal.",
+    "verifiedBy": "21 targeted HTTP and semantic tests green, strict server-context check.",
+    "changedFiles": [
+      "src/server-context.ts",
+      "src/server.js",
+      "test/server.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T16:07:51.807Z"
 }

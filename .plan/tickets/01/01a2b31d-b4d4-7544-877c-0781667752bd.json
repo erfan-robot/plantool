@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b31d-b4d4-7544-877c-0781667752bd",
+  "number": 176,
+  "title": "Type HTTP ticket, comment, document and relation routes",
+  "kind": "task",
+  "description": "Move ticket create/get/versioned/update, comment paging and add, document list/get/create/update and relation add/remove/list to strict typed routing. Decode untrusted JSON without unchecked casts, preserve canonical optimistic revisions, status codes and record projections. Add HTTP invalid-body and parity tests.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d738-775d-b629-f0f78d87f91e",
+  "why": "The mutable core record API requires validated boundary inputs before canonical server assembly.",
+  "acceptance": [
+    {
+      "text": "Strict typed core record route dispatcher used by local server",
+      "met": false
+    },
+    {
+      "text": "HTTP regressions cover malformed inputs, parity, revision conflicts and scoping",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T16:09:58.228Z",
+  "updatedAt": "2026-12-26T16:09:58.228Z"
+}

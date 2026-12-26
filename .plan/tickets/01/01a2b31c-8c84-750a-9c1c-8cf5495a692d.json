@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b31c-8c84-750a-9c1c-8cf5495a692d",
+  "number": 175,
+  "title": "Type HTTP search, semantic status and result enrichment",
+  "kind": "task",
+  "description": "Move keyword, optional semantic and hybrid search, related ticket enrichment, page snapshot, semantic status and opt-in index routes into a strict typed dispatcher. Preserve keyword fallback and error behavior, never leak stored file paths.",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d738-775d-b629-f0f78d87f91e",
+  "why": "Completes read-side query transport before write routes are migrated.",
+  "acceptance": [
+    {
+      "text": "Strict typed search and optional semantic route dispatcher used by local server",
+      "met": true
+    },
+    {
+      "text": "HTTP tests preserve paging, fallback, privacy and optional index behavior",
+      "met": true
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T16:08:42.372Z",
+  "updatedAt": "2026-12-26T16:11:04.786Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Strict search dispatcher for keyword, semantic and hybrid queries, opt-in index/status and similar tickets; retains ranking snapshots, fallback and enrichment without returning source paths/rank/semantic scores. Invalid search types reject.",
+    "verifiedBy": "26 targeted HTTP/roadmap tests including forced semantic fallback and actual hash embedding; full Deno typecheck, 233 core and 2 Pages passed, one opt-in ignored.",
+    "changedFiles": [
+      "src/http-search-routes.ts",
+      "src/server.js",
+      "test/server-semantic.test.js",
+      "test/server.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T16:11:04.786Z"
+}
