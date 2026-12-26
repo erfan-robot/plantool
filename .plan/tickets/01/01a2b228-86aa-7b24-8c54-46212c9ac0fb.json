@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b228-86aa-7b24-8c54-46212c9ac0fb",
+  "number": 164,
+  "title": "Type CLI ticket and agent workflow command handlers",
+  "kind": "task",
+  "description": "Move ticket create/list/show/update/move/todo/check and next/claim/release/done handlers into strict TypeScript using the typed parser, metadata, renderer and canonical project APIs. Validate option values before writes, preserve output and optional semantic related-ticket behavior, and use a narrow command-host boundary.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d620-7e8e-be37-9a31057887b9",
+  "why": "Agents depend on these commands for safe mutations and continuous work.",
+  "acceptance": [
+    {
+      "text": "Strict ticket and agent workflow dispatch through the actual CLI with no blanket casts",
+      "met": false
+    },
+    {
+      "text": "Real Deno CLI creation, updates, checklist, claim/release/done, invalid arguments and existing output regressions pass",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T11:42:10.090Z",
+  "updatedAt": "2026-12-26T11:42:10.090Z"
+}

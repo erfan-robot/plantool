@@ -5,7 +5,7 @@
   "title": "Type CLI output rendering and key projection",
   "kind": "task",
   "description": "Extract CLI text/JSON formatting, ticket detail, context truncation warnings and schema impact renderers. Replace global project-key state with an explicit renderer context, narrow unknown record shapes safely, and preserve the existing stdout/stderr contracts.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,28 @@
   "acceptance": [
     {
       "text": "Strict renderer types with explicit project key and no global state",
-      "met": false
+      "met": true
     },
     {
       "text": "Regression tests prove actual CLI text and JSON output remain compatible",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T11:08:54.855Z",
-  "updatedAt": "2026-12-26T11:08:54.855Z"
+  "updatedAt": "2026-12-26T11:42:09.918Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Extracted CLI output formatting, ticket detail, context cut warnings and schema impact rendering into strict TypeScript with explicit per-project formatter context instead of globalThis. Canonical project types and safe unknown record narrowing preserve valid text and JSON.",
+    "verifiedBy": "deno task check: 216 core + 2 Pages passed, one opt-in ignored; 3 new focused real CLI/formatter tests; 29 exact previous/current stdout, stderr and exit comparisons on existing plan.",
+    "changedFiles": [
+      "bin/plantool.js",
+      "src/cli-output.ts",
+      "deno-tests/cli-output-check.ts",
+      "test/cli-output.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T11:42:09.918Z"
 }
