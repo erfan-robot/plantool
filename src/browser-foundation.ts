@@ -85,6 +85,9 @@ export interface BrowserInitialState extends BrowserNavigationState {
   index: TreeIndex | null;
   treeError: string | null;
   scopeId?: string | null;
+  recentId?: string | null;
+  treeFocusId?: string | null;
+  matchCount?: number;
   indexSize: number;
   documents: DocumentMetadata[];
   documentsLoaded: boolean;

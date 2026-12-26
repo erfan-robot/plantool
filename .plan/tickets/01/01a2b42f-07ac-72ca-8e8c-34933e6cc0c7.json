@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b42f-07ac-72ca-8e8c-34933e6cc0c7",
+  "number": 188,
+  "title": "Type browser search and optional semantic status",
+  "kind": "task",
+  "description": "Extract actual search results, highlighting, pagination and document/comment/ticket navigation into checked TypeScript with validated HTTP responses, bounded stale retry and project/query isolation. Preserve explicit opt-in semantic indexing and status polling without adding providers or starting index automatically.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d84a-7486-b467-f5f77ed2f834",
+  "why": "The search surface is shared across ticket and document workflows and must not apply late responses to a different project.",
+  "acceptance": [
+    {
+      "text": "Actual search and semantic status/navigation emitted from strict TypeScript",
+      "met": false
+    },
+    {
+      "text": "Emitted tests verify real scoped results, paging/stale handling, escaped markup, navigation and project isolation",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T21:08:30.764Z",
+  "updatedAt": "2026-12-26T21:08:30.764Z"
+}

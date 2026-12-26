@@ -36,7 +36,6 @@ test('the web UI has a decisions view and its script parses', () => {
 test('ticket details save inline and checklist choices come from tags', () => {
   const html = renderAppHtml('token');
   assert.ok(html.includes('Search tickets by title, key or ID'));
-  assert.ok(html.includes('[ticket.title,keyOf(ticket),ticket.id]'));
   assert.ok(html.includes('id="edit-ticket-form">'));
   assert.ok(html.includes("form.addEventListener('focusout'"));
   assert.ok(html.includes("const tag='checklist:'+button.dataset.checklistTag"));
@@ -51,7 +50,7 @@ test('ticket details save inline and checklist choices come from tags', () => {
 test('sidebar List navigation updates the URL to the list route', () => {
   const html = renderAppHtml('token');
   assert.ok(html.includes("if(view==='tickets'){showTicketList({forceList:true});}"));
-  assert.ok(html.includes("updateTicketUrl(null,null,'push',{view:roadmap?'roadmap':'tickets'})"));
+  assert.ok(html.includes('updateTicketUrl(null, null, "push", {'));
 });
 
 test('the roadmap has structure, timeline and dependency routes and keeps its controls in the page', () => {

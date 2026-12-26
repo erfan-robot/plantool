@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b42f-0716-7c00-bbb4-25e0bb6cb381",
+  "ticketId": "01a2b3fb-943c-758f-bed3-527886b4318c",
+  "body": "Actual ticket list and shared markup now emitted from strict TypeScript. Hierarchy and bounded branch/filter rendering, roving keyboard focus, chips, navigation and mobile back restored; unknown icon keys/classes are safe.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T21:08:30.614Z"
+}
