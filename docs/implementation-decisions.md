@@ -161,6 +161,8 @@ This supersedes the earlier single-project server boundary and the "no machine-g
 
 - PLAN-136: checkout locks use a physical checkout path and bounded hashed namespace keys, separate from the shared registry. Ticket workflow refs are resolved to a UUID before locking; inner ticket-write locks stay distinct. Old locks are not stolen by age. Stop all writers before switching from the old lock implementation or recovering a stale checkout lock; the conflict reports its exact lock directory, which must be empty before removal.
 
+- PLAN-137: workflow claim publishes the shared lease under its registry lock before the ticket write. A failed write restores the previous lease only when the original ticket revision is verified unchanged; otherwise the reservation stays until recovery/expiry. Release and finish guard the exact checkout+lease identity, reject active foreign leases unless explicitly forced, and clear the matching lease only after a successful ticket update. This coordinates cooperating local clients, not a transaction spanning Git, ticket JSON, registry JSON, decision settlement or comments; interrupted writes may need reconciliation (PLAN-126).
+
 ## Verification and remaining release work
 
 - Local checks were run on Node 24.22.1/Linux: package syntax checks, 11 tests (including a 10,000-deep parent chain and HTTP security checks), JSON Schema parsing, `npm pack --dry-run`, local tarball install, `npm exec -- plantool --help`, and a public API import smoke check.

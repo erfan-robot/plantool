@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2afe4-99b6-7b87-bf75-d481e3904aa0",
+  "ticketId": "01a2afab-a901-77d5-9d1e-3fec74f5a438",
+  "body": "Strict workflow-api.ts with typed claim/release/finish and shared registry guard. Publish lease before mutation, restore exact prior lease only on verified unchanged revision, preserve uncertain writes; reject stale foreign active ownership and clear only matching lease after success. No implicit force. Local coordination only.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T01:08:44.086Z"
+}

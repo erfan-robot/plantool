@@ -196,3 +196,18 @@ test('checkout lock refuses traversal and never steals an old live lock', async 
   assert.equal(await withLock(p,key,()=>42),42);
   await assert.rejects(fs.access(lock),{code:'ENOENT'});
 });
+
+test('typed workflow rejects malformed options before mutation and normalizes agent identity', async t=>{
+  const p=await project(t), a=await p.tickets.create({title:'Validated'});
+  const before=await p.tickets.getVersioned(a.id);
+  for(const options of [null, [], {}, {agent:' '},{agent:'a',force:'false'},{agent:'a',now:Infinity},{agent:'a',now:'1'},{agent:'a',leaseMinutes:0},{agent:'a',leaseMinutes:1e100}])
+    await assert.rejects(()=>p.claim(a.id,options),{code:'VALIDATION'});
+  for(const options of [null,[],{force:'false'},{agent:42}]) await assert.rejects(()=>p.release(a.id,options),{code:'VALIDATION'});
+  for(const options of [null,[],{force:'false'},{note:42},{outcome:'bad'},{outcome:{changedFiles:'bad'}}]) await assert.rejects(()=>p.finish(a.id,options),{code:'VALIDATION'});
+  assert.equal((await p.tickets.getVersioned(a.id)).revision,before.revision);
+  await p.claim(a.id,{agent:' Alice '});
+  await p.claim(a.id,{agent:'Alice'});
+  const result=await p.finish(a.id,{agent:' Alice ',note:'Done',outcome:{verifiedBy:'test',changedFiles:['a.ts']}});
+  assert.equal(result.ticket.status,'done');
+  assert.equal(result.comment.author,'Alice');
+});
