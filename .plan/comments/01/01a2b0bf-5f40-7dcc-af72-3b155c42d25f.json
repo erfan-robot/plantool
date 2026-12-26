@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b0bf-5f40-7dcc-af72-3b155c42d25f",
+  "ticketId": "01a2b087-79f5-7279-9b3b-d879385e9b5a",
+  "body": "Canonical strict completion timeline and versioned backfill with typed options, results and narrow lock/write host. Preserves legacy completion estimates, tie ordering, bounded outcomes and snapshot tokens; rejects malformed options and skips reopened candidates under lock.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T05:07:41.504Z"
+}

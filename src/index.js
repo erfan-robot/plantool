@@ -1,4 +1,5 @@
-import { buildTreeFrom, roadmapStructureFrom, listOption, roadmapPageOptions } from "./roadmap-structure.ts";
+import { buildTreeFrom, roadmapStructureFrom } from "./roadmap-structure.ts";
+import { timelineFrom, backfillCompletionFrom } from "./roadmap-timeline.ts";
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { TICKET_KINDS, workGraph, readinessOf, nextTickets, claimTicket, releaseTicket, finishTicket, withLock } from './workflow.js';
@@ -97,64 +98,18 @@ function roadmapHost(p) {
 export function buildTree(p,id,options) { return buildTreeFrom(roadmapHost(p),id,options); }
 function roadmapStructure(p,id,options) { return roadmapStructureFrom(roadmapHost(p),id,options); }
 
-function boundedOutcome(ticket) {
-  const source = ticket.outcome;
-  if (source === undefined || source === null) return {};
-  if (typeof source === 'string') return { summary: source.slice(0, 240) };
-  const out = {};
-  if (typeof source.summary === 'string') out.summary = source.summary.slice(0, 240);
-  if (Array.isArray(source.changedFiles)) out.changedFiles = source.changedFiles.slice(0, 10).map(x => String(x).slice(0, 160));
-  return out;
+// Legacy JS assembly adapter; completion IO receives a narrow typed host.
+function timelineHost(p) {
+  return { tickets: () => listJson(p,'tickets'), ticketKey: ticket => ticketKey(p,ticket) };
 }
-/** Paginated completion history. Legacy done tickets use updatedAt until explicitly backfilled. */
-export async function timeline(p, options = {}) {
-  const { since, until, kind, kinds, status, order = 'asc', limit, offset, snapshot } = options;
-  const page = roadmapPageOptions({ limit, offset, snapshot });
-  if(status!==undefined&&listOption(status,'status').some(s=>s!=='done'))throw new ValidationError('Roadmap timeline supports status done only; cancelled tickets are not timeline entries');
-  if (order !== 'asc' && order !== 'desc') throw new ValidationError("order must be 'asc' or 'desc'");
-  const isoDate=/^\d{4}-\d{2}-\d{2}$/;
-  const bound=(value,end=false)=>{if(value===undefined)return end?Infinity:-Infinity;if(isoDate.test(value)){const date=new Date(`${value}T00:00:00.000Z`);if(date.toISOString().slice(0,10)!==value)throw new ValidationError(`${end?'until':'since'} must be a valid ISO date`);return date.getTime()+(end?86_400_000-1:0);}return Date.parse(value);};
-  for (const [name, value] of [['since', since], ['until', until]]) if (value !== undefined && !validIsoDate(value,true)) throw new ValidationError(`${name} must be a valid ISO date or date-time`);
-  const start=bound(since), end=bound(until,true);
-  if(start>end)throw new ValidationError('since must be at or before until');
-  const selectedKinds = listOption(kinds ?? kind, 'kind');
-  if(selectedKinds.some(k=>!TICKET_KINDS.includes(k)))throw new ValidationError(`Unknown ticket kind: ${selectedKinds.find(k=>!TICKET_KINDS.includes(k))}`);
-  const tickets = await listJson(p, 'tickets'), allById = new Map(tickets.map(t => [t.id,t]));
-  const all = tickets.filter(t => t.status === 'done');
-  const rows = all.map(t => {
-    const parent = t.parentId ? allById.get(t.parentId) : null;
-    const completedAt = t.completedAt ?? t.updatedAt;
-    return { id:t.id, key:ticketKey(p,t), title:t.title, kind:t.kind??'task', status:t.status, completedAt, completionSource:t.completedAtSource==='updatedAt'||!t.completedAt?'updatedAt':'recorded', parentId:t.parentId??null, parentKey:parent?ticketKey(p,parent):null, parentTitle:parent?.title??null, outcome:boundedOutcome(t) };
-  });
-  const filtered = rows.filter(r => (!selectedKinds.length||selectedKinds.includes(r.kind)) && Date.parse(r.completedAt)>=start && Date.parse(r.completedAt)<=end);
-  filtered.sort((a,b) => (order==='asc'?1:-1)*(Date.parse(a.completedAt)-Date.parse(b.completedAt)) || (order==='asc'?1:-1)*(a.id.localeCompare(b.id)));
-  const current=hash(`${JSON.stringify(filtered)}:${JSON.stringify({since:since??null,until:until??null,kinds:selectedKinds,order})}`).slice(0,16);
-  if(page.snapshot&&page.snapshot!==current)throw new PlanError('Roadmap changed since the first page; restart from the first page','STALE_ROADMAP',{snapshot:current});
-  const items=filtered.slice(page.offset,page.offset+page.limit);
-  return {items,total:filtered.length,offset:page.offset,limit:page.limit,nextOffset:page.offset+items.length<filtered.length?page.offset+items.length:null,snapshot:current};
-}
-
-async function backfillCompletion(p, { dryRun = false } = {}) {
-  if (typeof dryRun !== 'boolean') throw new ValidationError('dryRun must be a boolean');
-  return withLock(p, 'roadmap-completion-backfill', async () => {
-    const current = await listJson(p, 'tickets');
-    const candidates = current.filter(t => t.status === 'done' && !t.completedAt);
-    const changed=[],skipped=[];
-    if (!dryRun) for (const candidate of candidates) {
-      await withLock(p, `ticket-write-${candidate.id}`, async () => {
-        const {ticket,revision}=await p.tickets.getVersioned(candidate.id);
-        if(ticket.status!=='done'||ticket.completedAt)return;
-        const timestamp=validIsoDate(ticket.updatedAt)?ticket.updatedAt:null;
-        if(!timestamp){skipped.push({id:ticket.id,key:ticketKey(p,ticket),reason:'invalid-updatedAt'});return;}
-        const next={...ticket,completedAt:timestamp,completedAtSource:'updatedAt'};
-        await writeJson(p,'tickets',next,{expectedRevision:revision});
-        changed.push({id:ticket.id,key:ticketKey(p,ticket),completedAt:timestamp});
-      });
-    }
-    if(dryRun)for(const ticket of candidates)if(!validIsoDate(ticket.updatedAt))skipped.push({id:ticket.id,key:ticketKey(p,ticket),reason:'invalid-updatedAt'});
-    const items=(dryRun?candidates.filter(t=>validIsoDate(t.updatedAt)).map(t=>({id:t.id,key:ticketKey(p,t),completedAt:t.updatedAt})):changed);
-    return {dryRun,candidates:candidates.length,changed:changed.length,skipped,items};
-  });
+export function timeline(p,options) { return timelineFrom(timelineHost(p),options); }
+function backfillCompletion(p,options) {
+  return backfillCompletionFrom({
+    ...timelineHost(p),
+    lock: (name,fn) => withLock(p,name,fn),
+    getVersioned: id => p.tickets.getVersioned(id),
+    writeTicket: async (ticket,revision) => { await writeJson(p,'tickets',ticket,{expectedRevision:revision}); },
+  },options);
 }
 
 export function validateProject(p) {
