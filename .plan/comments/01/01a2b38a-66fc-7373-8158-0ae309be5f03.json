@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b38a-66fc-7373-8158-0ae309be5f03",
+  "ticketId": "01a2b360-36e8-7d38-b939-bf011ff10a91",
+  "body": "Established offline Deno checked self-contained browser function serialization (no bundler, dependency, generated duplicate or runtime compiler). Typed browser initial state, CSRF-scoped transport, deep link navigation and history; legacy remaining view handlers call typed source in actual rendered script. Malformed comment fragment ignored safely.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T18:08:41.724Z"
+}

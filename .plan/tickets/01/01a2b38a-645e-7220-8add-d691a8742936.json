@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b38a-645e-7220-8add-d691a8742936",
+  "number": 181,
+  "title": "Type browser project overview, registry and project navigation UI",
+  "kind": "task",
+  "description": "Extract actual project list/load/add/remove, overview rendering and project registry events from legacy script to self-contained strict TypeScript functions. Reuse typed local API transport, validate registry response, preserve existing UX, project-scoped navigation and escaping. Keep remaining project state reset and other views explicitly tracked.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d84a-7486-b467-f5f77ed2f834",
+  "why": "The project overview is the entry point of local UI and must not rely on unchecked registry values.",
+  "acceptance": [
+    {
+      "text": "Actual browser registry workflow and project overview render/actions emitted from strict TS",
+      "met": false
+    },
+    {
+      "text": "Tests execute serialized functions and verify scoped safe rendering, correct registry behavior and malformed responses",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T18:08:41.053Z",
+  "updatedAt": "2026-12-26T18:08:41.053Z"
+}
