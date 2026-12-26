@@ -110,3 +110,37 @@ test('create and update tickets, add comments and relations as the agent', async
   assert.equal((await call(handle, 'plantool_relation_add', { source: 'MCP-2', target: 'MCP-1', type: 'blocks' })).isError, false);
   assert.equal((await call(handle, 'plantool_relation_add', { source: 'MCP-2', target: 'MCP-1', type: 'friends' })).isError, true);
 });
+
+test('MCP validates envelopes and arguments, rejects spoofed agent identity, and ignores mutation notifications',async t=>{
+  const p=await setup(t), handle=createMcpHandler(p,{agent:'agent'});
+  const ticket=await p.tickets.create({title:'Protected'});
+  for(const msg of [null,[],42,{jsonrpc:'1.0',id:1,method:'ping'},{jsonrpc:'2.0',id:{},method:'ping'}]){
+    assert.equal((await handle(msg)).error.code,-32600);
+  }
+  assert.equal((await handle({jsonrpc:'2.0',id:1,method:'tools/call',params:null})).error.code,-32602);
+  for(const args of [null,[],{},{ticket:ticket.id,lease_minutes:-1},{ticket:ticket.id,lease_minutes:'60'},{ticket:ticket.id,agent:'imposter'}]){
+    const res=await handle({jsonrpc:'2.0',id:5,method:'tools/call',params:{name:'plantool_claim',arguments:args}});
+    assert.equal(res.result.isError,true);
+  }
+  const note={jsonrpc:'2.0',method:'tools/call',params:{name:'plantool_claim',arguments:{ticket:ticket.id}}};
+  assert.equal(await handle(note),null);
+  assert.equal((await p.tickets.get(ticket.id)).status,'todo');
+  assert.equal((await call(handle,'plantool_claim',{ticket:ticket.id})).isError,false);
+  assert.equal((await p.tickets.get(ticket.id)).assignee.agent,'agent');
+  const failed=await call(handle,'plantool_done',{ticket:ticket.id,note:42});
+  assert.equal(failed.isError,true);
+  assert.equal((await p.tickets.get(ticket.id)).status,'in_progress');
+});
+test('MCP stdio CLI keeps parsing after malformed JSON and emits only protocol lines',async t=>{
+  const p=await setup(t);
+  const {spawnSync}=await import('node:child_process');const {fileURLToPath}=await import('node:url');
+  const cli=fileURLToPath(new URL('../bin/plantool.js',import.meta.url));
+  const input=['not json',JSON.stringify(null),JSON.stringify({jsonrpc:'2.0',id:1,method:'initialize'}),JSON.stringify({jsonrpc:'2.0',method:'notifications/initialized'}),JSON.stringify({jsonrpc:'2.0',id:2,method:'ping'})].join('\n')+'\n';
+  const child=spawnSync(process.execPath,[cli,'mcp','--agent','stdio-test'],{cwd:p.root,env:{...process.env,PLANTOOL_NO_REGISTER:'1'},encoding:'utf8',input,timeout:10000});
+  assert.equal(child.status,0,child.stderr);
+  const rows=child.stdout.trim().split('\n').map(JSON.parse);
+  assert.equal(rows.length,4);
+  assert.equal(rows[0].error.code,-32700);assert.equal(rows[1].error.code,-32600);
+  assert.equal(rows[2].id,1);assert.equal(rows[2].result.serverInfo.name,'plantool');
+  assert.deepEqual(rows[3],{jsonrpc:'2.0',id:2,result:{}});
+});

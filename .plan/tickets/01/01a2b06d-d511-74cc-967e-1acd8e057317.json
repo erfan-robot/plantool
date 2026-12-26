@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b06d-d511-74cc-967e-1acd8e057317",
+  "number": 146,
+  "title": "Type project assembly and local registry/platform adapters",
+  "kind": "task",
+  "description": "Type openProject orchestration, registry and onboard/guide, narrow integration hosts. Keep compatibility exports, stable local registry behavior and Deno built-ins; split if necessary.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad4e-d723-79ee-95dd-906b46873518",
+  "why": "One typed Project entry point for all clients.",
+  "acceptance": [
+    {
+      "text": "Strict project API assembly",
+      "met": false
+    },
+    {
+      "text": "Registry and onboarding tests pass",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T03:38:37.712Z",
+  "updatedAt": "2026-12-26T03:38:37.712Z"
+}

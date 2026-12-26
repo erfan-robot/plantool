@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b06d-d3f0-7785-bbcf-d53e29b2c0ac",
+  "number": 145,
+  "title": "Type project roadmap, search and bounded context projections",
+  "kind": "task",
+  "description": "Inspect remaining src/index.js tree/timeline/search/context/backfill helpers; migrate to bounded typed modules, preserve context byte budget, paging, snapshots, completion and search ordering. Split if needed.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2ad4e-d723-79ee-95dd-906b46873518",
+  "why": "Finish typed core read and projection API for CLI and HTTP.",
+  "acceptance": [
+    {
+      "text": "Strict read API and result types",
+      "met": false
+    },
+    {
+      "text": "Roadmap, context and search parity tests pass",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T03:38:37.424Z",
+  "updatedAt": "2026-12-26T03:38:37.424Z"
+}
