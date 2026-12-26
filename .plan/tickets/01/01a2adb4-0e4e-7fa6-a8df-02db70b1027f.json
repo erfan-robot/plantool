@@ -5,7 +5,7 @@
   "title": "Define pilot workflow, evaluation fixtures and acceptance gates",
   "kind": "task",
   "description": "Use an isolated disposable test repository, five small low-risk representative TypeScript tasks with hidden independent checks plus deterministic fixture tests. Write role permissions, baseline comparisons, allowed commands, time/iteration budgets and evidence schema. Choose real hardware/model only after local availability is measured.",
-  "status": "todo",
+  "status": "cancelled",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -28,5 +28,5 @@
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T14:56:28.238Z",
-  "updatedAt": "2026-12-25T14:56:28.238Z"
+  "updatedAt": "2026-12-26T12:06:46.604Z"
 }

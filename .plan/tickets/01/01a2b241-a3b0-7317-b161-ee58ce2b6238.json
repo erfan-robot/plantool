@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b241-a3b0-7317-b161-ee58ce2b6238",
+  "number": 165,
+  "title": "Type CLI roadmap and graph command handlers",
+  "kind": "task",
+  "description": "Move tree, timeline, relation graph, dependency graph and completion backfill handlers to strict TypeScript using canonical roadmap projections. Validate options and preserve pagination, snapshot guards, text and JSON rendering.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d620-7e8e-be37-9a31057887b9",
+  "why": "The live planning views and agents must agree on roadmap structure, dependencies and next steps.",
+  "acceptance": [
+    {
+      "text": "Strict typed roadmap and graph command handlers called by actual CLI",
+      "met": false
+    },
+    {
+      "text": "Actual CLI output and project parity for filters, paging, dependencies and dry-run backfill",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T12:09:35.920Z",
+  "updatedAt": "2026-12-26T12:09:35.920Z"
+}

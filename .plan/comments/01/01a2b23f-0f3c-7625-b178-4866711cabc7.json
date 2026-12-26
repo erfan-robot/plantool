@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b23f-0f3c-7625-b178-4866711cabc7",
+  "ticketId": "01a2adb4-0d53-7905-8e75-e4327f2c7415",
+  "body": "Owner decision, 2026-12-26: defer the local coding/review model experiment to a possible independent proof of concept after the standalone Plantool release and Mimico rollout. These seven tickets are cancelled only from Plantool scope; preserve their designs and acceptance criteria for reference. No pilot implementation, model choice, or measured result is claimed.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T12:06:46.844Z"
+}

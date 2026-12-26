@@ -5,7 +5,7 @@
   "title": "Implement a minimal Deno local-model runner and mock adapter",
   "kind": "task",
   "description": "Select one ready leaf, create isolated worktree, pass bounded Plantool context, invoke a local endpoint/model adapter without paid API, validate tool calls, apply in-scope edits and run Deno checks. Mock first, no network by default; local real model only after hardware, runtime and model choice are explicitly reviewed.",
-  "status": "todo",
+  "status": "cancelled",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -28,5 +28,5 @@
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T14:56:28.516Z",
-  "updatedAt": "2026-12-25T14:56:28.516Z"
+  "updatedAt": "2026-12-26T12:06:46.476Z"
 }

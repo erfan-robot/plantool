@@ -5,7 +5,7 @@
   "title": "Type CLI ticket and agent workflow command handlers",
   "kind": "task",
   "description": "Move ticket create/list/show/update/move/todo/check and next/claim/release/done handlers into strict TypeScript using the typed parser, metadata, renderer and canonical project APIs. Validate option values before writes, preserve output and optional semantic related-ticket behavior, and use a narrow command-host boundary.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,31 @@
   "acceptance": [
     {
       "text": "Strict ticket and agent workflow dispatch through the actual CLI with no blanket casts",
-      "met": false
+      "met": true
     },
     {
       "text": "Real Deno CLI creation, updates, checklist, claim/release/done, invalid arguments and existing output regressions pass",
-      "met": false
+      "met": true
     }
   ],
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T11:42:10.090Z",
-  "updatedAt": "2026-12-26T11:42:10.090Z"
+  "updatedAt": "2026-12-26T12:09:35.736Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Moved production ticket CRUD/todo/check and next/claim/release/done to strict TS using canonical APIs. Validates scalar flags and enums before mutation, preserves keyword/optional semantic hints and text/JSON behavior, uses exact revision for read-modify-write updates and checklists. Owner scope change: historical PLAN-102–108 cancelled only from standalone Plantool scope; preserve designs and defer separate PoC.",
+    "verifiedBy": "deno task check: 219 core + 2 Pages passed, one opt-in ignored; 3 new focused real CLI and stale revision regressions; native plan validated after scope reconciliation.",
+    "changedFiles": [
+      "bin/plantool.js",
+      "src/cli-ticket-workflow.ts",
+      "src/semantic-bridge.ts",
+      "src/semantic-legacy.d.ts",
+      "deno-tests/cli-ticket-workflow-check.ts",
+      "test/cli-ticket-workflow.test.js",
+      "deno.json",
+      "docs/evolution/ROADMAP.md"
+    ]
+  },
+  "completedAt": "2026-12-26T12:09:35.736Z"
 }

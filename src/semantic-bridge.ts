@@ -2,6 +2,7 @@ import type { SemanticApi, SemanticProjectHost } from "./semantic-api-types.ts";
 // @deno-types="./semantic-legacy.d.ts"
 import {
   hybridSearch,
+  relatedByEmbedding,
   semanticSearch,
   semanticStatus,
   similarTickets,
@@ -20,3 +21,6 @@ export function semanticApi(p: SemanticProjectHost): SemanticApi {
     similarText: (t, o) => similarToText(p, t, o),
   };
 }
+
+// Optional title suggestion helper; the CLI always retains its keyword fallback.
+export { relatedByEmbedding };

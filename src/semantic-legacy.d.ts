@@ -35,3 +35,14 @@ export function similarToText(
   text: string,
   options?: SimilarOptions,
 ): ReturnType<SemanticApi["similarText"]>;
+export function relatedByEmbedding(
+  p: SemanticProjectHost,
+  ticket: import("./planning-types.ts").Ticket,
+  others: import("./planning-types.ts").Ticket[],
+): Promise<
+  {
+    ticket: import("./planning-types.ts").Ticket;
+    score: number;
+    strength: number;
+  }[]
+>;

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b241-a319-7d42-97d0-c2a4c7748134",
+  "ticketId": "01a2b228-86aa-7b24-8c54-46212c9ac0fb",
+  "body": "Moved production ticket CRUD/todo/check and next/claim/release/done to strict TS using canonical APIs. Validates scalar flags and enums before mutation, preserves keyword/optional semantic hints and text/JSON behavior, uses exact revision for read-modify-write updates and checklists. Owner scope change: historical PLAN-102–108 cancelled only from standalone Plantool scope; preserve designs and defer separate PoC.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T12:09:35.769Z"
+}

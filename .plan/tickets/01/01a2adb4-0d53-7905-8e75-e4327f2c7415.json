@@ -5,7 +5,7 @@
   "title": "Pilot a small local coding model with independent PR review",
   "kind": "feature",
   "description": "After stable strict TypeScript/Deno release, evaluate a small locally hosted coding model as author. Plantool selects a small ready ticket, gives bounded context, tracks QA, and opens an isolated PR. An independent reviewer (Dot or separately approved agent) reviews the exact revision and can request changes. Repeat within a bounded loop until accepted or escalated.",
-  "status": "todo",
+  "status": "cancelled",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -32,5 +32,5 @@
   "size": "xl",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T14:56:27.987Z",
-  "updatedAt": "2026-12-25T14:56:27.987Z"
+  "updatedAt": "2026-12-26T12:06:46.733Z"
 }

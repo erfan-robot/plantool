@@ -5,7 +5,7 @@
   "title": "Implement independent PR review and actionable change requests",
   "kind": "task",
   "description": "Reviewer (Dot or separate independently authorized agent) reads exact PR SHA, ticket acceptance, diff and CI evidence; classify defects with file/line, reproduction and requested fix. Authenticated writer and reviewer identities must be distinct for formal approval; if unavailable use review comments and explicit owner approval, never self-approve.",
-  "status": "todo",
+  "status": "cancelled",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -28,5 +28,5 @@
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T14:56:29.060Z",
-  "updatedAt": "2026-12-25T14:56:29.060Z"
+  "updatedAt": "2026-12-26T12:06:46.213Z"
 }

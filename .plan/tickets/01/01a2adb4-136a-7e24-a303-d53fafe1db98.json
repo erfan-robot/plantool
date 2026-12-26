@@ -5,7 +5,7 @@
   "title": "Run the local model pilot and report measured results",
   "kind": "task",
   "description": "Run the five fixed tasks on approved local hardware in the sandbox/test repo; compare to the deterministic or stronger-agent baseline. Report acceptance pass rate, tests, regressions, iterations, review findings, elapsed time, token use, local resource use, paid API spend (target zero for author), human interventions, and tasks escalated. Decide with owner whether to expand.",
-  "status": "todo",
+  "status": "cancelled",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -28,5 +28,5 @@
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T14:56:29.546Z",
-  "updatedAt": "2026-12-25T14:56:29.546Z"
+  "updatedAt": "2026-12-26T12:06:45.907Z"
 }
