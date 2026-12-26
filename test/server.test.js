@@ -376,3 +376,20 @@ test('typed HTTP method routes reject unsafe option shapes and keep checklist dr
   assert.equal((await write(ref+'/skip','POST',{item:'platform',reason:'Not needed'})).status,200);
   assert.equal((await write(ref+'/skip','POST',{item:'platform',reason:null})).status,200);
 });
+
+test('canonical TS server and legacy JS entry are identical; design diagnostics resolve ticket keys and project scope',async t=>{
+  const {serve:typedServe}=await import('../src/server.ts');assert.equal(typedServe,serve);
+  const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-typed-server-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd,name:'Design'});
+  const p=await (await import('../src/index.js')).openProject({cwd});await p.types.set('User',{email:'string'});await p.components.create({kind:'service',name:'Service'});await p.components.create({kind:'method',name:'getUser',parentId:'Service'});await p.contracts.set('getUser',{input:{},output:'User'});
+  const a=await p.tickets.create({title:'Provider'}),b=await p.tickets.create({title:'Consumer'});await p.codePlan.add(a.id,'implements','Service');await p.codePlan.add(b.id,'consumes','getUser',{requires:['missing']});
+  const app=await typedServe({cwd,port:0});t.after(()=>new Promise(r=>app.server.close(r)));const host=new URL(app.url).host;
+  const get=async route=>{const r=await send(app.url+route,'GET',{host});assert.equal(r.status,200,r.body);return JSON.parse(r.body);};
+  const byId=await get('/api/tickets/'+b.id+'/plan'),byKey=await get('/api/tickets/'+p.ticketKey(b)+'/plan');
+  assert.deepEqual(byKey,byId);assert.ok(byId.errors.some(e=>e.code==='REQUIRED_FIELD_MISSING'));
+  assert.deepEqual(await get('/api/projects/'+app.defaultProjectId+'/tickets/'+p.ticketKey(b)+'/plan'),byId);
+  const design=await get('/api/design');assert.deepEqual(await get('/api/projects/'+app.defaultProjectId+'/design'),design);
+  assert.deepEqual(design.components.map(c=>c.qualifiedName),['Service','Service.getUser']);
+  assert.equal((await send(app.url+'/api/projects/000000000000/design','GET',{host})).status,404);
+  assert.equal((await send(app.url+'/api/tickets/UNKNOWN-999/plan','GET',{host})).status,404);
+  assert.equal((await send(app.url+'/api/design','GET',{host:'evil.example'})).status,403);
+});

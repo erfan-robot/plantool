@@ -5,7 +5,7 @@
   "title": "Complete typed HTTP design projections and canonical server entry",
   "kind": "task",
   "description": "Move remaining ticket plan/design read routes to TypeScript. Make src/server.ts canonical, consume strict typed dispatchers and actual UI render boundary, retain JS compatibility reexport. Remove server-legacy.d.ts CLI boundary only after actual server graph is strict. Validate direct TS and JS compatibility server entries and all HTTP routes.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,33 @@
   "acceptance": [
     {
       "text": "Canonical strict TypeScript HTTP server including design routes with no unchecked server declaration",
-      "met": false
+      "met": true
     },
     {
       "text": "Real HTTP and CLI launch regressions preserve design projection, security and compatibility",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T17:09:59.377Z",
-  "updatedAt": "2026-12-26T17:09:59.377Z"
+  "updatedAt": "2026-12-26T17:23:39.144Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Canonical strict src/server.ts consumes every typed transport, registry and route dispatcher; remaining design/plan read projections typed, key/UUID diagnostics parity corrected. src/ui.ts shell/route helpers typed; actual inline browser script remains explicitly pending PLAN-149/180. JS server/UI entry points pure reexports, temporary server declaration removed.",
+    "verifiedBy": "36 focused HTTP/UI/CLI tests including direct TS/JS identity, real scoped design reads and browser-serialized route helpers; full Deno typecheck, 238 core plus 2 Pages passed, one opt-in ignored.",
+    "changedFiles": [
+      "src/server.ts",
+      "src/server.js",
+      "src/http-design-routes.ts",
+      "src/ui.ts",
+      "src/ui.js",
+      "bin/plantool.ts",
+      "deno.json",
+      "test/server.test.js",
+      "test/ui.test.js",
+      "src/server-legacy.d.ts"
+    ]
+  },
+  "completedAt": "2026-12-26T17:23:39.144Z"
 }
