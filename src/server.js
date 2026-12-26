@@ -1,33 +1,15 @@
 import http from 'node:http';
 import { createHash } from 'node:crypto';
-import fs from 'node:fs/promises';
-import path from 'node:path';
 import { openBrowser } from './browser-platform.ts';
-import { openProject, findProject, ValidationError, NotFoundError } from './index.js';
-import { listProjects, registerProject, addProjectPath, removeProject, entryId } from './registry.js';
+import { ValidationError } from './index.js';
+import { ServerProjects } from './server-context.ts';
 import { parseAppRoute, renderAppHtml } from './ui.js';
 import { body, boolParam, csrfToken, decodeSegment, errorResponse, guardRequest, intParam, listenLoopback, send, sendHtml, validatePort } from './http-transport.ts';
 
 export async function serve({ cwd = process.cwd(), port = 4000, open = false, register = false } = {}) {
   validatePort(port);
-  // Projects come from the machine-local registry. The start-directory project remains the default for root API calls;
-  // the browser root always opens the project overview and project pages use path routes.
-  const startRoot = await findProject(cwd);
-  const contexts = new Map();
-  let defaultId = null;
-  if (startRoot) { const p = await openProject({ cwd: startRoot, cache: true }); defaultId = entryId(p.root); contexts.set(defaultId, makeContext(p)); if (register) await registerProject(p).catch(() => {}); }
-  async function projectEntries() {
-    const list = await listProjects();
-    if (startRoot && !list.some(x => x.id === defaultId)) { const p = contexts.get(defaultId).project; list.push({ id: defaultId, root: p.root, projectId: p.config.projectId, name: p.config.name, key: p.key, available: true, unregistered: true }); }
-    return list.sort((a, b) => a.name.localeCompare(b.name) || a.root.localeCompare(b.root));
-  }
-  async function contextFor(id) {
-    if (contexts.has(id)) return contexts.get(id);
-    const entry = (await listProjects()).find(x => x.id === id);
-    if (!entry) throw new NotFoundError(`Unknown project: ${id}`);
-    if (!entry.available) throw new NotFoundError(`Project is not available at ${entry.root}: ${entry.problem ?? 'missing .plan/'}`);
-    const ctx = makeContext(await openProject({ cwd: entry.root, cache: true })); contexts.set(id, ctx); return ctx;
-  }
+  const projects = await ServerProjects.open(cwd, register);
+  const defaultId = projects.defaultId;
   const token = csrfToken();
   let boundPort;
   const server = http.createServer(async (req, res) => {
@@ -37,15 +19,13 @@ export async function serve({ cwd = process.cwd(), port = 4000, open = false, re
       const { url } = guard;
       if (req.method === 'GET' && parseAppRoute(url.pathname)) return sendHtml(res, renderAppHtml(token, { defaultProjectId: defaultId }));
       const pathname0=url.pathname;
-      if (pathname0==='/api/projects'&&req.method==='GET'){const list=await projectEntries();const rows=await Promise.all(list.map(async e=>{if(!e.available)return e;try{const c=await contextFor(e.id);const tickets=await c.project.tickets.list({limit:Infinity});const open=tickets.filter(x=>x.status!=='done'&&x.status!=='cancelled').length;const updated=tickets.reduce((m,x)=>x.updatedAt>m?x.updatedAt:m,'');return {...e,tickets:tickets.length,open,inProgress:tickets.filter(x=>x.status==='in_progress').length,updatedAt:updated||null,statuses:c.project.config.statuses};}catch(error){return {...e,available:false,problem:error.message};}}));return send(res,200,{projects:rows,defaultProjectId:defaultId});}
-      if (pathname0==='/api/projects'&&req.method==='POST'){const input=await body(req);if(typeof input.path!=='string'||!input.path.trim())throw new ValidationError('A project path is required');const e=await addProjectPath(input.path.trim());return send(res,201,e);}
-      let pm=/^\/api\/projects\/([0-9a-f]{12})$/.exec(pathname0);
-      if(pm&&req.method==='DELETE'){contexts.delete(pm[1]);return send(res,200,await removeProject(pm[1]));}
-      pm=/^\/api\/projects\/([0-9a-f]{12})(\/.*)$/.exec(pathname0);
-      let ctx,pathname;
-      if(pm){ctx=await contextFor(pm[1]);pathname='/api'+pm[2];}
-      else if(pathname0.startsWith('/api/')){if(!defaultId)return send(res,404,{error:'No default project; use /api/projects/:id/...',code:'NOT_FOUND'});ctx=contexts.get(defaultId);pathname=pathname0;}
-      else return send(res,404,{error:'Not found'});
+      if (pathname0==='/api/projects'&&req.method==='GET') return send(res,200,await projects.overview());
+      if (pathname0==='/api/projects'&&req.method==='POST') return send(res,201,await projects.add(await body(req)));
+      const pm=/^\/api\/projects\/([0-9a-f]{12})$/.exec(pathname0);
+      if(pm&&req.method==='DELETE')return send(res,200,await projects.remove(pm[1]));
+      const scope=await projects.scope(pathname0);
+      if(!scope.ok)return send(res,404,{error:scope.error,code:scope.code});
+      const {context:ctx,pathname}=scope;
       const project=ctx.project;
 
       if (req.method==='GET'&&pathname==='/api/version')return send(res,200,await ctx.version());
@@ -55,7 +35,7 @@ export async function serve({ cwd = process.cwd(), port = 4000, open = false, re
       if (req.method==='GET'&&pathname==='/api/roadmap/structure')return send(res,200,await project.roadmap.structure(url.searchParams.get('root')||null,{fields:url.searchParams.get('fields')??'plan',status:url.searchParams.get('status')??undefined,hide:url.searchParams.get('hide')??undefined,kind:url.searchParams.get('kind')??undefined,query:url.searchParams.get('q')??undefined,ready:boolParam(url,'ready'),blocked:boolParam(url,'blocked'),maxDepth:intParam(url,'maxDepth',Infinity,0),limit:intParam(url,'limit',50,1,200),offset:intParam(url,'offset',0,0),snapshot:url.searchParams.get('snapshot')??undefined}));
       if (req.method==='GET'&&pathname==='/api/tree'){const offset=intParam(url,'offset',0,0),limit=intParam(url,'limit',5000,1,5000);const {items,total}=await project.tree(null,{limit,offset,fields:'row',withTotal:true});return send(res,200,{items,total,offset,limit});}
       if (req.method==='GET'&&pathname==='/api/search/status')return send(res,200,{...await project.semantic.status(),indexing:ctx.indexing||undefined});
-      if (req.method==='POST'&&pathname==='/api/index/update'){ctx.semanticEnabled=true;startIndex(ctx);return send(res,202,{started:true});}
+      if (req.method==='POST'&&pathname==='/api/index/update'){ctx.enableIndex();return send(res,202,{started:true});}
       // Decisions. Requests from the web view act for the person, so `by` defaults to human.
       if (pathname==='/api/decisions'&&req.method==='GET') return send(res,200,await project.decisions.list({all:url.searchParams.get('all')==='1'}));
       if (pathname==='/api/decisions'&&req.method==='POST'){const i=await body(req);return send(res,201,await project.decisions.ask(String(i.question??''),{parentId:i.parentId,options:i.options??[],criteria:i.criteria??[],owner:i.owner,reversible:i.reversible,why:i.why,blocks:i.blocks??[],createdBy:'web'}));}
@@ -120,27 +100,16 @@ export async function serve({ cwd = process.cwd(), port = 4000, open = false, re
       if(pathname==='/api/next'&&req.method==='GET')return send(res,200,await project.next({limit:intParam(url,'limit',5,1,50)}));
       if(pathname==='/api/validate'&&req.method==='GET')return send(res,200,await project.validate());
       return send(res,404,{error:'Not found'});
-    } catch(e) { const result=errorResponse(e,[...contexts.values()].map(c=>c.project.root));return send(res,result.status,result.value); }
+    } catch(e) { const result=errorResponse(e,projects.roots());return send(res,result.status,result.value); }
   });
   try { boundPort = await listenLoopback(server, port); }
-  catch (error) { for(const c of contexts.values())clearInterval(c.timer); throw error; }
-  server.on('close',()=>{for(const c of contexts.values())clearInterval(c.timer);});
+  catch (error) { projects.dispose(); throw error; }
+  server.on('close',()=>{projects.dispose();});
   const url=`http://127.0.0.1:${boundPort}`;
   if(open) openBrowser(url);
-  return { server, url, project: defaultId ? contexts.get(defaultId).project : null, defaultProjectId: defaultId };
+  return { server, url, project: projects.defaultContext?.project ?? null, defaultProjectId: defaultId };
 }
 /** Per-project state: the opened project and its cheap change fingerprint (size+mtime, cached 2 s). */
 /** Keeps the semantic index fresh for projects where it was enabled (an index already exists or the UI asked for it). */
 /** Adds what a result row needs (key, status, parent, owning ticket) and drops internal file paths. */
 async function enrichHits(project,hits){if(!hits.length)return hits;const byId=new Map((await project.tickets.list({limit:Infinity})).map(t=>[t.id,t]));return hits.map(({path:_p,rank:_r,...h})=>{if(h.type==='ticket'){const t=byId.get(h.id),parent=t?.parentId&&byId.get(t.parentId);return {...h,key:h.key??project.ticketKey(t),status:t?.status,kind:t?.kind,parent:parent?{id:parent.id,key:project.ticketKey(parent),title:parent.title}:null};}if(h.type==='comment'){const t=byId.get(h.ticketId);return {...h,ticket:t?{id:t.id,key:project.ticketKey(t),title:t.title,status:t.status}:null};}return h;});}
-function startIndex(ctx){if(ctx.indexing)return;ctx.indexing=true;ctx.project.semantic.update().catch(e=>{ctx.lastIndexError=e.message;}).finally(()=>{ctx.indexing=false;});}
-function makeContext(project){let cached=null;const ctx={project,semanticEnabled:false,indexing:false,lastIndexVersion:null,async version(){
-  if(cached&&Date.now()-cached.at<2000)return cached.value;
-  const groups={tree:['tickets','relationships','components','types','contracts'],documents:['goals','plans','decisions'],comments:['comments']},parts={};
-  for(const [name,folders] of Object.entries(groups)){const h=createHash('sha256');for(const folder of folders)await fingerprint(path.join(project.dir,folder),h);parts[name]=h.digest('hex').slice(0,16);}
-  const config=await fs.stat(path.join(project.dir,'config.json')).catch(()=>null);parts.config=config?`${config.size}:${config.mtimeMs}`:'missing';
-  const value={version:createHash('sha256').update(JSON.stringify(parts)).digest('hex').slice(0,16),parts};cached={at:Date.now(),value};return value;}};
-  // index changes in the background, but only if semantic search is enabled for this checkout
-  ctx.timer=setInterval(async()=>{try{if(!ctx.semanticEnabled){const st=await project.semantic.status();ctx.semanticEnabled=!!st.generation;}if(!ctx.semanticEnabled||ctx.indexing)return;const v=await ctx.version();const key=v.parts.tree+v.parts.documents+v.parts.comments;if(key!==ctx.lastIndexVersion){ctx.lastIndexVersion=key;startIndex(ctx);}}catch{}},10000);ctx.timer.unref?.();
-  return ctx;}
-async function fingerprint(dir,h){let entries;try{entries=await fs.readdir(dir,{withFileTypes:true});}catch{h.update(`${dir}:missing\n`);return;}entries.sort((a,b)=>a.name.localeCompare(b.name));for(const e of entries){const full=path.join(dir,e.name);if(e.isDirectory()){await fingerprint(full,h);continue;}if(e.name.endsWith('.tmp'))continue;const st=await fs.stat(full).catch(()=>null);if(st)h.update(`${e.name}:${st.size}:${st.mtimeMs}\n`);}}

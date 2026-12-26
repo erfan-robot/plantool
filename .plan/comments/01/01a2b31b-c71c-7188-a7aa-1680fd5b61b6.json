@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b31b-c71c-7188-a7aa-1680fd5b61b6",
+  "ticketId": "01a2b2e4-82f2-710f-82d7-187fcb7e3134",
+  "body": "Canonical typed project context and registry scope; coalesces concurrent opens, unregistering default keeps launch checkout available, disposal prevents late semantic poll work and removes cached scope only on successful registry removal.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T16:07:51.836Z"
+}

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b31b-c538-71f8-939e-ac9b8d5c36d9",
+  "number": 174,
+  "title": "Type HTTP roadmap and core read projections",
+  "kind": "task",
+  "description": "Move version, roadmap, tree, next, context and validation read routes to a strict typed dispatcher. Decode query values and preserve all current response contracts, pagination and project scoping.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d738-775d-b629-f0f78d87f91e",
+  "why": "The common read-only projection routes are the first consumers of the typed server context.",
+  "acceptance": [
+    {
+      "text": "Strict typed read dispatcher used by the local server",
+      "met": false
+    },
+    {
+      "text": "Actual HTTP regressions verify projection parity and invalid queries",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T16:07:51.352Z",
+  "updatedAt": "2026-12-26T16:07:51.352Z"
+}

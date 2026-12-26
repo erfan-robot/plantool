@@ -240,3 +240,45 @@ test('loopback transport rejects invalid and occupied ports, supports a free por
   await assert.rejects(serve({cwd,port:app.server.address().port}),e=>e.code==='PORT_IN_USE'&&/already in use/.test(e.message));
   assert.equal((await send(app.url,'GET')).status,200);
 });
+
+test('unregistering the launch checkout preserves default API and nondefault removal evicts scoped requests',async t=>{
+  const home=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-context-home-'));
+  const prev=process.env.PLANTOOL_HOME;process.env.PLANTOOL_HOME=home;t.after(async()=>{if(prev===undefined)delete process.env.PLANTOOL_HOME;else process.env.PLANTOOL_HOME=prev;await fs.rm(home,{recursive:true,force:true});});
+  const mk=async name=>{const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-http-context-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd,name});return (await import('../src/index.js')).openProject({cwd});};
+  const a=await mk('Default'),b=await mk('Other');await a.tickets.create({title:'First'});await b.tickets.create({title:'Second'});
+  const {registerProject,entryId}=await import('../src/registry.js');await registerProject(a);await registerProject(b);
+  const app=await serve({cwd:a.root,port:0});t.after(()=>new Promise(r=>app.server.close(r)));
+  const host=new URL(app.url).host;const token=/"csrf":"([a-f0-9]+)"/.exec((await send(app.url,'GET',{host})).body)[1];const w={host,origin:app.url,'x-plantool-csrf':token,'content-type':'application/json'};
+  const aid=entryId(a.root),bid=entryId(b.root);
+  const tree=async scope=>JSON.parse((await send(app.url+scope,'GET',{host})).body).items.map(x=>x.title);
+  assert.deepEqual(await Promise.all(Array.from({length:8},()=>tree('/api/projects/'+bid+'/tree'))),Array.from({length:8},()=>['Second']));
+  assert.equal((await send(app.url+'/api/projects/'+bid,'DELETE',w)).status,200);
+  assert.equal((await send(app.url+'/api/projects/'+bid+'/tree','GET',{host})).status,404);
+  assert.equal((await send(app.url+'/api/projects/'+aid,'DELETE',w)).status,200);
+  assert.deepEqual(await tree('/api/tree'),['First']);
+  assert.deepEqual(await tree('/api/projects/'+aid+'/tree'),['First']);
+  const list=JSON.parse((await send(app.url+'/api/projects','GET',{host})).body);
+  assert.equal(list.defaultProjectId,aid);assert.equal(list.projects.length,1);assert.equal(list.projects[0].unregistered,true);
+  assert.equal((await send(app.url+'/api/projects/'+aid,'DELETE',w)).status,404);
+  assert.deepEqual(await tree('/api/tree'),['First']);
+  assert.equal((await send(app.url+'/api/projects','POST',w,JSON.stringify({path:b.root}))).status,201);
+  assert.deepEqual(await tree('/api/projects/'+bid+'/tree'),['Second']);
+});
+
+test('typed server contexts coalesce opens and stop pending semantic polls after removal or shutdown',async t=>{
+  const home=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-context-registry-'));
+  const prev=process.env.PLANTOOL_HOME;process.env.PLANTOOL_HOME=home;t.after(async()=>{if(prev===undefined)delete process.env.PLANTOOL_HOME;else process.env.PLANTOOL_HOME=prev;await fs.rm(home,{recursive:true,force:true});});
+  const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-context-project-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd});
+  const {openProject}=await import('../src/index.js');const {registerProject}=await import('../src/registry.js');const {ServerProjects}=await import('../src/server-context.ts');
+  const p=await openProject({cwd});const entry=await registerProject(p);
+  const registry=await ServerProjects.open(home,false);t.after(()=>registry.dispose());
+  const contexts=await Promise.all(Array.from({length:8},()=>registry.contextFor(entry.id)));assert.ok(contexts.every(c=>c===contexts[0]));
+  const ctx=contexts[0];const versions=await Promise.all([ctx.version(),ctx.version()]);assert.deepEqual(versions[0],versions[1]);
+  let release,updates=0;ctx.project.semantic.status=()=>new Promise(r=>{release=r;});ctx.project.semantic.update=async()=>{updates++;return {changed:0,embedded:0,sources:0,chunks:0,model:'fake'};};
+  const poll=ctx.refreshSemantic();assert.equal(typeof release,'function');
+  await registry.remove(entry.id);assert.equal(ctx.closed,true);release({generation:1,available:true,mode:'hybrid'});await poll;
+  ctx.enableIndex();await ctx.refreshSemantic();assert.equal(updates,0);
+  await assert.rejects(registry.contextFor(entry.id),e=>e.code==='NOT_FOUND');
+  await registerProject(p);const reopened=await registry.contextFor(entry.id);assert.notEqual(reopened,ctx);assert.equal(reopened.closed,false);
+  registry.dispose();assert.equal(reopened.closed,true);await assert.rejects(registry.contextFor(entry.id),e=>e.code==='NOT_FOUND');
+});
