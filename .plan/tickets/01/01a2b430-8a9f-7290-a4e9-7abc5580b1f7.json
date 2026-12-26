@@ -5,7 +5,7 @@
   "title": "Type ticket comments and relationship interactions",
   "kind": "task",
   "description": "Extract comment page decoding, rendering, bounded pagination and posting; relationship and optional similar-ticket read/render/link/remove flows. Use canonical DTOs, scope/detail generation guards before mutations and after responses, preserve confirmation and links. Keep general ticket editing separate.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,27 @@
   "acceptance": [
     {
       "text": "Actual comments and relationship panel interactions emitted from strict TypeScript",
-      "met": false
+      "met": true
     },
     {
       "text": "Emitted tests verify real scoped DTOs and mutations, paging, escaping and stale selection guards",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T21:10:09.822Z",
-  "updatedAt": "2026-12-26T21:10:09.822Z"
+  "updatedAt": "2026-12-26T21:13:20.612Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Actual comment page validation, rendering, pagination and posting; relationship picker direction, confirmed removal, similar-ticket panels and explicit semantic opt-in now checked TypeScript with project/detail guards. Key lookup navigation also invalidates stale requests.",
+    "verifiedBy": "60 focused tests; real scoped comment read/post and confirmed relation DELETE; typed link picker and stale selection guards; complete Deno check and Pages tests passed",
+    "changedFiles": [
+      "src/browser-ticket-panels.ts",
+      "src/ui.ts",
+      "test/browser-ticket-panels.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T21:13:20.612Z"
 }

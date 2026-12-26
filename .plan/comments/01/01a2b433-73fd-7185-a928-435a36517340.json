@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b433-73fd-7185-a928-435a36517340",
+  "ticketId": "01a2b430-8a9f-7290-a4e9-7abc5580b1f7",
+  "body": "Actual comment page validation, rendering, pagination and posting; relationship picker direction, confirmed removal, similar-ticket panels and explicit semantic opt-in now checked TypeScript with project/detail guards. Key lookup navigation also invalidates stale requests.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T21:13:20.637Z"
+}
