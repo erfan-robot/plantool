@@ -203,3 +203,40 @@ test('HTTP context exposes the same bounded packet as project API',async t=>{
   assert.deepEqual(packet,JSON.parse(JSON.stringify(await p.context(ticket.id))));
   assert.ok(Buffer.byteLength(JSON.stringify(packet,null,2))<=24000);
 });
+
+test('HTTP transport rejects malformed or oversized bodies and unsafe request targets without mutations', async t => {
+  const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-http-transport-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd});
+  const app=await serve({cwd,port:0});t.after(()=>new Promise(r=>app.server.close(r)));
+  assert.equal(app.server.address().address,'127.0.0.1');
+  const host=new URL(app.url).host;
+  const page=await send(app.url,'GET',{host});const token=/"csrf":"([a-f0-9]+)"/.exec(page.body)[1];
+  assert.match(page.headers['content-security-policy'],/default-src 'self'/);
+  const w={host,origin:app.url,'x-plantool-csrf':token,'content-type':'application/json'};
+  const endpoint=app.url+'/api/tickets';
+  for(const payload of ['{','null','[]','"text"',Buffer.from([0xff])]){
+    const r=await send(endpoint,'POST',w,payload);assert.equal(r.status,400,r.body);assert.equal(JSON.parse(r.body).code,'VALIDATION');
+    assert.equal(r.headers['cache-control'],'no-store');assert.equal(r.headers['x-content-type-options'],'nosniff');
+  }
+  const tooBig=JSON.stringify({title:'é'.repeat(510000)});assert.ok(tooBig.length<1000000);assert.ok(Buffer.byteLength(tooBig)>1000000);
+  const large=await send(endpoint,'POST',w,tooBig);assert.equal(large.status,400,large.body);assert.match(large.body,/too large/);
+  const nonAscii=await send(endpoint,'POST',{...w,'x-plantool-csrf':'é'.repeat(token.length)},'{"title":"Rejected"}');assert.equal(nonAscii.status,403,nonAscii.body);
+  const wrongOrigin=await send(endpoint,'POST',{...w,origin:'http://evil.example'},'{"title":"Rejected"}');assert.equal(wrongOrigin.status,403);
+  assert.equal((await send(app.url+'/api/next','OPTIONS',{host})).status,405);
+  assert.equal((await send(app.url+'/api/next?limit=no','GET',{host})).status,400);
+  assert.equal((await send(app.url+'/api/roadmap/deps?includeFinished=no','GET',{host})).status,400);
+  assert.equal((await send(app.url+'/api/decisions/%ZZ','GET',{host})).status,400);
+  const absolute=await new Promise((resolve,reject)=>{const req=request({hostname:'127.0.0.1',port:app.server.address().port,path:'http://evil.example/api/next',headers:{host}},res=>{res.resume();res.on('end',()=>resolve(res.statusCode));});req.on('error',reject);req.end();});assert.equal(absolute,400);
+  const payload=Buffer.from(JSON.stringify({title:'Grüße 🤖'}));
+  const split=payload.indexOf(Buffer.from('🤖'))+1;
+  const valid=await new Promise((resolve,reject)=>{const req=request(endpoint,{method:'POST',headers:w},res=>{let data='';res.setEncoding('utf8');res.on('data',c=>data+=c);res.on('end',()=>resolve({status:res.statusCode,data}));});req.on('error',reject);req.write(payload.subarray(0,split));setTimeout(()=>req.end(payload.subarray(split)),20);});
+  assert.equal(valid.status,201,valid.data);assert.equal(JSON.parse(valid.data).title,'Grüße 🤖');
+  const p=await (await import('../src/index.js')).openProject({cwd});assert.equal((await p.tickets.list({limit:Infinity})).length,1);
+});
+
+test('loopback transport rejects invalid and occupied ports, supports a free port',async t=>{
+  const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-http-port-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd});
+  for(const port of [-1,65536,1.5,NaN])await assert.rejects(serve({cwd,port}),e=>e.code==='VALIDATION');
+  const app=await serve({cwd,port:0});t.after(()=>new Promise(r=>app.server.close(r)));
+  await assert.rejects(serve({cwd,port:app.server.address().port}),e=>e.code==='PORT_IN_USE'&&/already in use/.test(e.message));
+  assert.equal((await send(app.url,'GET')).status,200);
+});

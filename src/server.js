@@ -1,16 +1,15 @@
 import http from 'node:http';
-import { randomBytes, timingSafeEqual, createHash } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { openBrowser } from './browser-platform.ts';
 import { openProject, findProject, ValidationError, NotFoundError } from './index.js';
 import { listProjects, registerProject, addProjectPath, removeProject, entryId } from './registry.js';
 import { parseAppRoute, renderAppHtml } from './ui.js';
+import { body, boolParam, csrfToken, decodeSegment, errorResponse, guardRequest, intParam, listenLoopback, send, sendHtml, validatePort } from './http-transport.ts';
 
 export async function serve({ cwd = process.cwd(), port = 4000, open = false, register = false } = {}) {
-  if (!Number.isInteger(port) || port < 0 || port > 65535) {
-    throw new ValidationError('Port must be an integer between 0 and 65535 (0 picks a free port)');
-  }
+  validatePort(port);
   // Projects come from the machine-local registry. The start-directory project remains the default for root API calls;
   // the browser root always opens the project overview and project pages use path routes.
   const startRoot = await findProject(cwd);
@@ -29,19 +28,14 @@ export async function serve({ cwd = process.cwd(), port = 4000, open = false, re
     if (!entry.available) throw new NotFoundError(`Project is not available at ${entry.root}: ${entry.problem ?? 'missing .plan/'}`);
     const ctx = makeContext(await openProject({ cwd: entry.root, cache: true })); contexts.set(id, ctx); return ctx;
   }
-  const token = randomBytes(32).toString('hex');
+  const token = csrfToken();
   let boundPort;
   const server = http.createServer(async (req, res) => {
     try {
-      const host = req.headers.host;
-      if (!host || ![`127.0.0.1:${boundPort}`, `localhost:${boundPort}`].includes(host)) return send(res, 403, { error: 'Invalid Host' });
-      const url = new URL(req.url, `http://${host}`);
-      if (['POST','PATCH','PUT','DELETE'].includes(req.method)) {
-        const origin=req.headers.origin;
-        if (!origin || origin !== `http://${host}` || !safeToken(req.headers['x-plantool-csrf'], token)) return send(res,403,{error:'Origin or CSRF validation failed'});
-      }
-      if (req.method === 'GET' && parseAppRoute(url.pathname)) { res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff','content-security-policy':"default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'"}); return res.end(renderAppHtml(token, { defaultProjectId: defaultId })); }
-      if (req.method === 'OPTIONS') return send(res,405,{error:'CORS disabled'});
+      const guard = guardRequest(req, boundPort, token);
+      if (!guard.ok) return send(res, guard.status, { error: guard.error });
+      const { url } = guard;
+      if (req.method === 'GET' && parseAppRoute(url.pathname)) return sendHtml(res, renderAppHtml(token, { defaultProjectId: defaultId }));
       const pathname0=url.pathname;
       if (pathname0==='/api/projects'&&req.method==='GET'){const list=await projectEntries();const rows=await Promise.all(list.map(async e=>{if(!e.available)return e;try{const c=await contextFor(e.id);const tickets=await c.project.tickets.list({limit:Infinity});const open=tickets.filter(x=>x.status!=='done'&&x.status!=='cancelled').length;const updated=tickets.reduce((m,x)=>x.updatedAt>m?x.updatedAt:m,'');return {...e,tickets:tickets.length,open,inProgress:tickets.filter(x=>x.status==='in_progress').length,updatedAt:updated||null,statuses:c.project.config.statuses};}catch(error){return {...e,available:false,problem:error.message};}}));return send(res,200,{projects:rows,defaultProjectId:defaultId});}
       if (pathname0==='/api/projects'&&req.method==='POST'){const input=await body(req);if(typeof input.path!=='string'||!input.path.trim())throw new ValidationError('A project path is required');const e=await addProjectPath(input.path.trim());return send(res,201,e);}
@@ -67,7 +61,7 @@ export async function serve({ cwd = process.cwd(), port = 4000, open = false, re
       if (pathname==='/api/decisions'&&req.method==='POST'){const i=await body(req);return send(res,201,await project.decisions.ask(String(i.question??''),{parentId:i.parentId,options:i.options??[],criteria:i.criteria??[],owner:i.owner,reversible:i.reversible,why:i.why,blocks:i.blocks??[],createdBy:'web'}));}
       const dm=/^\/api\/decisions\/([^/]+)(\/[a-z]+)?$/.exec(pathname);
       if (dm) {
-        const ref=decodeURIComponent(dm[1]), action=dm[2]??'';
+        const ref=decodeSegment(dm[1]), action=dm[2]??'';
         if (req.method==='GET'&&action==='') return send(res,200,await project.decisions.evaluate(ref));
         if (req.method==='POST'&&action==='/options'){const i=await body(req);return send(res,201,await project.decisions.addOption(ref,i));}
         if (req.method==='POST'&&action==='/criteria'){const i=await body(req);return send(res,200,await project.decisions.setCriteria(ref,i.criteria??''));}
@@ -76,7 +70,7 @@ export async function serve({ cwd = process.cwd(), port = 4000, open = false, re
         if (req.method==='POST'&&action==='/reopen'){const i=await body(req);return send(res,200,await project.decisions.reopen(ref,{by:i.by??'human'}));}
       }
       const sm=/^\/api\/options\/([^/]+)\/score$/.exec(pathname);
-      if (sm&&req.method==='POST'){const i=await body(req);return send(res,200,await project.decisions.score(decodeURIComponent(sm[1]),i.scores??{}));}
+      if (sm&&req.method==='POST'){const i=await body(req);return send(res,200,await project.decisions.score(decodeSegment(sm[1]),i.scores??{}));}
       if (req.method==='GET'&&pathname==='/api/search'&&['hybrid','semantic'].includes(url.searchParams.get('mode'))){const types=(url.searchParams.get('types')||'').split(',').map(x=>x.trim()).filter(Boolean);const q=String(url.searchParams.get('q')??'').trim();if(!q)throw new ValidationError('Search query is required');const mode=url.searchParams.get('mode');const r=mode==='semantic'?await project.semantic.search(q,{types,limit:200}).then(x=>({mode:'semantic',...x})).catch(e=>({mode:'keyword',fallbackReason:e.message,hits:null})):await project.semantic.hybrid(q,{types});const hits=r.hits??(await project.search(q,{types}));const snapshot=createHash('sha256').update(`${r.mode}|${r.generation}|${hits.map(h=>h.type+':'+h.id).join(',')}`).digest('hex').slice(0,16);const want=url.searchParams.get('snapshot');if(want&&want!==snapshot)return send(res,409,{error:'Search results changed since the first page; restart from the first page',code:'STALE_SEARCH'});const offset=intParam(url,'offset',0,0),limit=intParam(url,'limit',20,1,100);const items=await enrichHits(project,hits.slice(offset,offset+limit).map(h=>({...h,score:undefined})));return send(res,200,{query:q,mode:r.mode,fallbackReason:r.fallbackReason,items,total:hits.length,offset,limit,nextOffset:offset+items.length<hits.length?offset+items.length:null,snapshot});}
       if (req.method==='GET'&&pathname==='/api/search'){const types=(url.searchParams.get('types')||'').split(',').map(x=>x.trim()).filter(Boolean);const page=await project.searchPage(url.searchParams.get('q'),{offset:intParam(url,'offset',0,0),limit:intParam(url,'limit',20,1,100),types,snapshot:url.searchParams.get('snapshot')||undefined});return send(res,200,{...page,mode:'keyword',items:await enrichHits(project,page.items)});}
       let m=/^\/api\/tickets\/([A-Za-z0-9-]+)$/.exec(pathname);
@@ -126,23 +120,12 @@ export async function serve({ cwd = process.cwd(), port = 4000, open = false, re
       if(pathname==='/api/next'&&req.method==='GET')return send(res,200,await project.next({limit:intParam(url,'limit',5,1,50)}));
       if(pathname==='/api/validate'&&req.method==='GET')return send(res,200,await project.validate());
       return send(res,404,{error:'Not found'});
-    } catch(e) { return send(res,e.code==='NOT_FOUND'?404:e.code==='VALIDATION'?400:e.code==='CONFLICT'?409:e.code==='CYCLE'||e.code==='OPEN_WORK'||e.code==='STALE_SEARCH'||e.code==='STALE_ROADMAP'||e.code==='DUPLICATE_RELATION'?409:500,{error:[...contexts.values()].reduce((msg,c)=>msg.split(c.project.root+path.sep).join('').split(c.project.root).join('.'),String(e.message)),code:e.code??'ERROR'}); }
+    } catch(e) { const result=errorResponse(e,[...contexts.values()].map(c=>c.project.root));return send(res,result.status,result.value); }
   });
-  await new Promise((resolve,reject)=>{
-    server.once('error',error=>{
-      if(error.code==='EADDRINUSE'){
-        const inUse=new Error(`Port ${port} is already in use at http://127.0.0.1:${port}; no additional plantool server was started. Close the existing process or choose another explicit port with --port N.`);
-        inUse.code='PORT_IN_USE';
-        inUse.cause=error;
-        reject(inUse);
-        return;
-      }
-      reject(error);
-    });
-    server.listen({host:'127.0.0.1',port},resolve);
-  });
+  try { boundPort = await listenLoopback(server, port); }
+  catch (error) { for(const c of contexts.values())clearInterval(c.timer); throw error; }
   server.on('close',()=>{for(const c of contexts.values())clearInterval(c.timer);});
-  const address=server.address(), actualPort=address.port, url=`http://127.0.0.1:${actualPort}`; boundPort=actualPort;
+  const url=`http://127.0.0.1:${boundPort}`;
   if(open) openBrowser(url);
   return { server, url, project: defaultId ? contexts.get(defaultId).project : null, defaultProjectId: defaultId };
 }
@@ -160,9 +143,4 @@ function makeContext(project){let cached=null;const ctx={project,semanticEnabled
   // index changes in the background, but only if semantic search is enabled for this checkout
   ctx.timer=setInterval(async()=>{try{if(!ctx.semanticEnabled){const st=await project.semantic.status();ctx.semanticEnabled=!!st.generation;}if(!ctx.semanticEnabled||ctx.indexing)return;const v=await ctx.version();const key=v.parts.tree+v.parts.documents+v.parts.comments;if(key!==ctx.lastIndexVersion){ctx.lastIndexVersion=key;startIndex(ctx);}}catch{}},10000);ctx.timer.unref?.();
   return ctx;}
-function intParam(url,name,fallback,min,max=Number.MAX_SAFE_INTEGER){const raw=url.searchParams.get(name);if(raw===null)return fallback;const n=Number(raw);if(!Number.isInteger(n)||n<min||n>max)throw new ValidationError(`${name} must be an integer between ${min} and ${max}`);return n;}
-function boolParam(url,name){const raw=url.searchParams.get(name);if(raw===null)return false;if(raw==='true'||raw==='1')return true;if(raw==='false'||raw==='0')return false;throw new ValidationError(`${name} must be true or false`);}
 async function fingerprint(dir,h){let entries;try{entries=await fs.readdir(dir,{withFileTypes:true});}catch{h.update(`${dir}:missing\n`);return;}entries.sort((a,b)=>a.name.localeCompare(b.name));for(const e of entries){const full=path.join(dir,e.name);if(e.isDirectory()){await fingerprint(full,h);continue;}if(e.name.endsWith('.tmp'))continue;const st=await fs.stat(full).catch(()=>null);if(st)h.update(`${e.name}:${st.size}:${st.mtimeMs}\n`);}}
-function safeToken(a,b){if(typeof a!=='string'||a.length!==b.length)return false;return timingSafeEqual(Buffer.from(a),Buffer.from(b));}
-async function body(req){let data='';for await(const c of req){data+=c;if(data.length>1_000_000)throw new ValidationError('Request body is too large');}try{return JSON.parse(data||'{}')}catch{throw new ValidationError('Request body must be JSON');}}
-function send(res,status,value){res.writeHead(status,{'content-type':'application/json; charset=utf-8','x-content-type-options':'nosniff','cache-control':'no-store'});res.end(JSON.stringify(value));}
