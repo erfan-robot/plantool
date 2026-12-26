@@ -5,7 +5,7 @@
   "title": "Type document drafts, editing and revision-guarded saving",
   "kind": "task",
   "description": "Extract actual document create/edit/cancel/preview, linked references and dirty draft protection. Validate scope, kind, payload and expected revision; keep conflict drafts and only update the correct project and document. Preserve explicit discard behavior and browser navigation handling.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,28 @@
   "acceptance": [
     {
       "text": "Actual document draft/editor mutations and links emitted from strict TypeScript",
-      "met": false
+      "met": true
     },
     {
       "text": "Emitted tests verify real scoped create/update, revision conflicts, preview/links and stale selection guards",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T22:10:37.772Z",
-  "updatedAt": "2026-12-26T22:10:37.772Z"
+  "updatedAt": "2026-12-26T22:13:32.164Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Document editor, links, preview, discard and revision-aware create/update now emitted from strict TypeScript. Draft guards cover saving and view/history navigation, ambiguous link labels rejected, stale responses cannot overwrite another scope.",
+    "verifiedBy": "79 focused tests including real scoped create/update, conflict drafts, preview/links and stale selection; full Deno check passed",
+    "changedFiles": [
+      "src/browser-document-editor.ts",
+      "src/browser-foundation.ts",
+      "src/ui.ts",
+      "test/browser-document-editor.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T22:13:32.164Z"
 }

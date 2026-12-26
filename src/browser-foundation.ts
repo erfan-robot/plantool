@@ -1,3 +1,4 @@
+import type { DocumentDraft } from "./browser-document-editor.ts";
 import type { BrowserSearchState } from "./browser-search.ts";
 import type { SemanticStatus } from "./semantic-api-types.ts";
 import type { TreeIndex } from "./browser-ticket-tree.ts";
@@ -97,7 +98,7 @@ export interface BrowserInitialState extends BrowserNavigationState {
   documents: BrowserDocumentMeta[];
   documentsLoaded: boolean;
   documentRequest: number;
-  docDraft: unknown;
+  docDraft: DocumentDraft | null;
   currentDocumentId: string | null;
   documentCache: Map<string, BrowserDocument>;
   searchRequest: number;

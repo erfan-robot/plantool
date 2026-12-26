@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b46a-9028-76a6-9029-29f05a7fbc5a",
+  "number": 196,
+  "title": "Type decision list, detail and human decision actions",
+  "kind": "task",
+  "description": "Extract actual decision list and chosen/score/reason rendering plus decide/reopen actions from embedded script. Validate canonical decision records, guard project/view/selection after awaits and before writes; keep owner constraints and rationale requirements.",
+  "status": "todo",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d84a-7486-b467-f5f77ed2f834",
+  "why": "The remaining decision surface must use typed DTOs and avoid stale cross-project mutations.",
+  "acceptance": [
+    {
+      "text": "Actual decision list/detail/actions emitted from strict TypeScript",
+      "met": false
+    },
+    {
+      "text": "Emitted tests verify real scoped human decision and reopen, filters, rationale and stale scope guards",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T22:13:32.328Z",
+  "updatedAt": "2026-12-26T22:13:32.328Z"
+}

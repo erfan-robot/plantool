@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b46a-8fa1-7ee7-a1e6-1642163d612f",
+  "ticketId": "01a2b467-e64d-7730-9d22-6b074819732f",
+  "body": "Document editor, links, preview, discard and revision-aware create/update now emitted from strict TypeScript. Draft guards cover saving and view/history navigation, ambiguous link labels rejected, stale responses cannot overwrite another scope.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T22:13:32.193Z"
+}
