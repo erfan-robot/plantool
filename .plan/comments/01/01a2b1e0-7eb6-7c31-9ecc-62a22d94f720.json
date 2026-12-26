@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b1e0-7eb6-7c31-9ecc-62a22d94f720",
+  "ticketId": "01a2b19a-74d7-7a76-ab35-e766036e22b6",
+  "body": "All typed project and workflow adapter child tickets complete. Canonical project lifecycle and public API verified with CLI, MCP, HTTP and Pages; legacy optional semantic implementation isolated under PLAN-89.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T10:23:29.462Z"
+}

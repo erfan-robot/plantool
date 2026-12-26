@@ -5,7 +5,7 @@
   "title": "Type workflow and project API assembly",
   "kind": "task",
   "description": "Typed canonical openProject and workflow loader, typed integration adapters and shared public Project API; isolate optional semantic bridge; remove circular import paths from canonical modules.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,21 @@
   "acceptance": [
     {
       "text": "Strict project assembly and workflow adapter",
-      "met": false
+      "met": true
     },
     {
       "text": "Actual project/API/CLI/MCP regression tests pass",
-      "met": false
+      "met": true
     }
   ],
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T08:06:32.153Z",
-  "updatedAt": "2026-12-26T09:06:58.840Z"
+  "updatedAt": "2026-12-26T10:23:30.140Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "All typed project and workflow adapter child tickets complete. Canonical project lifecycle and public API verified with CLI, MCP, HTTP and Pages; legacy optional semantic implementation isolated under PLAN-89.",
+    "verifiedBy": "Full Deno check 206 passed, 1 opt-in ignored; child evidence PLAN-157/159/160 and exact production parity."
+  },
+  "completedAt": "2026-12-26T10:23:30.140Z"
 }

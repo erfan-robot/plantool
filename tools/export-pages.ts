@@ -1,12 +1,8 @@
 // Public dashboard: deliberately project only an allowlist from the validated
 // canonical roadmap. Never serialize or copy a raw ticket, config, or .plan file.
-// @deno-types="../src/index.d.ts"
-import { openProject } from "../src/index.js";
-import type {
-  NextTicket,
-  Project,
-  RoadmapStructureRow,
-} from "../src/index.d.ts";
+import { openProject } from "../src/project.ts";
+import type { NextTicket, RoadmapStructureRow } from "../src/planning-types.ts";
+import type { Project } from "../src/project-api-types.ts";
 
 const privateLabels = new Set(["private", "no-public", "confidential"]);
 const cap = 10_000;

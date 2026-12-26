@@ -1,7 +1,6 @@
 import fs from "node:fs";
 import { createInterface } from "node:readline";
-// @deno-types="./index.d.ts"
-import { openProject } from "./index.js";
+import { openProject } from "./project.ts";
 import { PlanError } from "./errors.ts";
 import {
   type NextTicket,
@@ -9,7 +8,7 @@ import {
   type Ticket,
   type TicketPatch,
 } from "./planning-types.ts";
-import type { Project } from "./index.d.ts";
+import type { Project } from "./project-api-types.ts";
 import { GUIDE, guide } from "./guide.ts";
 
 export const MCP_PROTOCOL = "2024-11-05";

@@ -4,7 +4,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { NotFoundError, PlanError, ValidationError } from "./errors.ts";
-import type { Project } from "./index.d.ts";
+import type { Project } from "./project-api-types.ts";
 import type { Diagnostic, Ticket } from "./planning-types.ts";
 
 import {
@@ -162,7 +162,9 @@ function matchScore(bp: ChecklistDefinition, ticket: Ticket): number {
   return score;
 }
 
-export function attachChecklistApi(p: ChecklistHost): void {
+export function attachChecklistApi<P extends ChecklistHost>(
+  p: P,
+): P & { checklists: ChecklistApi } {
   const dir = path.join(p.dir, "checklists");
   async function local() {
     let names: string[] = [];
@@ -297,7 +299,7 @@ export function attachChecklistApi(p: ChecklistHost): void {
       ),
     };
   }
-  p.checklists = {
+  const checklists: ChecklistApi = {
     async list() {
       return [...(await all()).values()].map((b) => ({
         name: b.name,
@@ -607,4 +609,5 @@ export function attachChecklistApi(p: ChecklistHost): void {
       return warnings;
     },
   };
+  return Object.assign(p, { checklists });
 }

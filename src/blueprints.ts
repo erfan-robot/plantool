@@ -358,7 +358,9 @@ const filled = (v: unknown, template?: string): boolean => {
   return true;
 };
 
-export function attachBlueprintApi(p: BlueprintHost): void {
+export function attachBlueprintApi<P extends BlueprintHost>(
+  p: P,
+): P & { blueprints: BlueprintApi } {
   const dir = path.join(p.dir, "blueprints");
   async function all() {
     const map = new Map<TicketKind, SourcedBlueprint>(
@@ -492,7 +494,7 @@ export function attachBlueprintApi(p: BlueprintHost): void {
       ),
     };
   }
-  p.blueprints = {
+  const blueprints: BlueprintApi = {
     async list() {
       return [...(await all()).values()].map((b) => ({
         kind: b.kind,
@@ -728,4 +730,5 @@ export function attachBlueprintApi(p: BlueprintHost): void {
       return rows;
     },
   };
+  return Object.assign(p, { blueprints });
 }

@@ -65,3 +65,37 @@ test('stale project config writer cannot overwrite another owner or agent config
   assert.equal(last.config.name,'Fresh edit');assert.ok(last.config.statuses.includes('review'));
   assert.ok(!(await fs.readdir(last.dir)).some(name=>name.endsWith('.tmp')));
 });
+
+test('typed openProject attaches one live state to all APIs without writing the plan on open',async t=>{
+  const {openProject}=await import('../src/project.ts');
+  assert.equal(legacy.openProject,openProject);
+  const cwd=await temp(t);
+  await initProject({cwd,name:'Assembly',key:'ASM'});
+  const file=path.join(cwd,'.plan','config.json');
+  const bytes=await fs.readFile(file,'utf8');
+  const p=await openProject({cwd,cache:true});
+  const independent=await legacy.openProject({cwd,cache:true});
+  assert.equal(await fs.readFile(file,'utf8'),bytes);
+  assert.notEqual(p.cache,independent.cache);
+  assert.equal(p.roadmap.deps,p.deps);
+  assert.equal(p.ticketKey(undefined),null);
+  const first=await p.tickets.create({title:'Foundation'});
+  const child=await p.tickets.create({title:'Child',parentId:first.id});
+  assert.equal((await p.next())[0].id,child.id);
+  assert.equal((await p.tree())[0].id,first.id);
+  assert.equal((await p.tree(null,{fields:'row',withTotal:true})).total,2);
+  assert.deepEqual(await p.tree(null,{fields:'plan',withTotal:true}),await p.roadmap.structure(null,{fields:'plan'}));
+  await p.keys.init({key:'NEW'});
+  assert.equal(p.key,'NEW');
+  assert.equal(await p.resolveTicket(p.ticketKey(first)),first.id);
+  assert.equal((await p.context(p.ticketKey(child))).ticket.id,child.id);
+  await p.saveConfig({...p.config,statuses:[...p.config.statuses,'review']});
+  assert.equal((await p.tickets.update(child.id,{status:'review'})).status,'review');
+  assert.ok(p.fields('task').some(field=>field.name==='why'));
+  assert.ok(Array.isArray(await p.blueprints.list()));
+  assert.ok(Array.isArray(await p.checklists.list()));
+  assert.equal((await p.validate()).valid,true);
+  const hybrid=await p.semantic.hybrid('Foundation');
+  assert.equal(hybrid.mode,'keyword');
+  assert.equal(hybrid.hits[0].id,first.id);
+});
