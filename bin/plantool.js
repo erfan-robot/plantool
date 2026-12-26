@@ -4,10 +4,8 @@ import { onboardText } from '../src/onboard.ts';
 import { versionText } from '../src/runtime-metadata.ts';
 import { registerProject, addProjectPath, removeProject, listProjects, pruneProjects, registryHome } from '../src/registry.js';
 const autoRegister=async p=>{if(process.env.PLANTOOL_NO_REGISTER==='1')return;try{await registerProject(p);}catch{}};
-import { qualifiedNames } from '../src/design.js';
-const qname=async(p,id)=>qualifiedNames(await p.components.list()).get(id);
-const qualifiedMap=async p=>qualifiedNames(await p.components.list());
-function impactText(head,impact,dryRun,names){console.log(`${dryRun?'[dry run] ':''}${head}`);for(const c of impact.changes)console.log(`  ${c.breaking?'✗ breaking':'· compatible'}  ${c.componentId?names.get(c.componentId)+' ':''}${c.side}.${c.path||'(root)'} ${c.change}${c.from?` (${c.from} → ${c.to})`:''}`);if(impact.affectedConsumers.length){console.log('  Affected open consumer tickets:');for(const a of impact.affectedConsumers)console.log(`    ${a.ticketId}  ${a.title}\n      ${a.reasons.join('; ')}`);}}
+import { createCliOutput, contextCutLine, ticketText, impactText, qualifiedMap, qname } from '../src/cli-output.ts';
+import { qualifiedNames } from '../src/design-model.ts';
 import { parse, json, labels, items, one } from '../src/cli-arguments.ts';
 import { fieldFlags, customFlags, resolveLinks, applyLinks } from '../src/cli-metadata.ts';
 import { gitFiles } from '../src/git-changed-files.ts';
@@ -137,43 +135,8 @@ Schemas: full JSON Schema subset or shorthand, e.g. '{"userId":"string","nick":"
 
 All commands operate on the nearest project-local .plan/ directory. Ticket IDs can be given as UUIDs or keys such as PM-42.`;
 
-const withKeys=v=>{const k=globalThis.__planKey;if(!k)return v;const f=x=>x&&typeof x==='object'&&'id'in x&&Number.isInteger(x.number)&&x.key===undefined?{key:`${k}-${x.number}`,...x}:x;return Array.isArray(v)?v.map(f):f(v);};
-// A ticket as a person reads it: the sections of its blueprint in order, then whatever else is filled.
-// One stderr line when a context packet was cut: names what is missing and the budget that returns everything.
-const contextCutLine=r=>{const o=r.omitted??{},key=r.ticket?.key??r.ticket?.id,parts=[];const labels={comments:['comment','comments'],relationships:['relationship','relationships'],documents:['document','documents'],ancestors:['ancestor','ancestors']};
-  for(const k of ['comments','relationships','documents','ancestors']){const n=o[k]??0;if(n>0)parts.push(`${n} ${n===1?labels[k][0]:labels[k][1]}`);}
-  const hard=r.descendants?.length===20&&(o.descendants??0)>0;const cutChildren=hard?0:(o.descendants??0);if(cutChildren>0)parts.push(`${cutChildren} ${cutChildren===1?'child ticket':'child tickets'}`);
-  if((o.descriptionBytes??0)>0)parts.push('the end of the description');if((o.titleBytes??0)>0)parts.push('the end of the title');if((o.codePlanTypes??0)>0)parts.push('the types of the code plan');if(o.codePlan===true)parts.push('the code plan');
-  if(!parts.length)return `Context for ${key} lists only the first 20 child tickets.`;
-  return `Context for ${key} was cut to fit ${r.budget} bytes: left out ${parts.join(', ')}. Use --budget ${Math.ceil((r.fullBytes??0)/1000)*1000} to get all of it${hard?'; child tickets beyond the first 20 stay left out':''}.`;};
-const ticketText=async(project,t)=>{
-  const e=await project.blueprints.expected(t.id);const lines=[`${project.ticketKey(t)??t.id}  ${t.title}`,`${t.kind??'task'} · ${t.status}${t.priority&&t.priority!=='normal'?' · '+t.priority:''}${t.assignee?.agent?' · claimed by '+t.assignee.agent:''}`];
-  const show=(label,type,v)=>{lines.push('',label);if(type==='checklist')v.forEach((a,i)=>lines.push(`  ${a.met?'[x]':'[ ]'} ${i+1}. ${a.text}`));else if(Array.isArray(v))v.forEach(x=>lines.push(`  - ${x}`));else if(v&&typeof v==='object')for(const [k,x] of Object.entries(v)){if(Array.isArray(x)?x.length:x)lines.push(`  ${k}: ${Array.isArray(x)?x.join('; '):x}`);}else lines.push(...String(v).split('\n').map(x=>'  '+x));};
-  for(const i of e.items){if(i.value!==undefined)show(i.label,i.type,i.value);else if(!i.optional){lines.push('',i.label,`  (missing) ${i.hint}  [${i.flag}]`);}}
-  if(!e.blueprint&&t.description)show('Description','text',t.description);
-  for(const o of e.others)show(o.label,o.type,o.value);
-  const rels=await project.relations.list(t.id);
-  if(rels.length){const groups=new Map();const add=(label,line)=>{if(!groups.has(label))groups.set(label,[]);groups.get(label).push(line);};
-    for(const r of rels){const isSource=r.sourceId===t.id,o=await project.tickets.get(isSource?r.targetId:r.sourceId),line=`${project.ticketKey(o)??o.id}  ${o.title}  (${o.status})`;
-      if(r.type==='blocks')add(isSource?'blocks':'blocked by',line);else add(r.type.replace(/_/g,' '),line);}
-    lines.push('','Relations');for(const [label,items] of groups){lines.push(`  ${label}`);for(const x of items)lines.push(`    ${x}`);}}
-  const cp=t.codePlan??{},cpKinds=['implements','consumes','changes'].filter(k=>(cp[k]??[]).length);
-  if(cpKinds.length){const resolved=(await project.context(t.id,{budget:1e9})).codePlan??{};lines.push('','Code plan');
-    for(const k of cpKinds)for(const e of cp[k]){const id=e.component??e.id,r=(resolved[k]??[]).find(x=>x.id===id),name=r?.name??id;
-      lines.push(`  ${k} ${name}${r?.kind?` (${r.kind})`:''}   plantool contract show ${name}`);if(k==='consumes'&&e.requires?.length)lines.push(`    requires ${e.requires.join(', ')}`);}}
-  return lines.join('\n');};
-const out=(value,format='text',kind)=>{
-  if(format==='json'){console.log(JSON.stringify(withKeys(value),null,2));return;}
-  if(typeof value==='string'){console.log(value);return;}
-  if(Array.isArray(value)&&value.every(x=>x&&typeof x==='object'&&'id'in x&&'title'in x)){
-    for(const x of value)console.log(`${(x.key??(Number.isInteger(x.number)&&globalThis.__planKey?`${globalThis.__planKey}-${x.number}`:x.id.slice(0,8))).padEnd(10)}  ${String(x.status??x.rollup??'').padEnd(11)}  ${'depth'in x?'  '.repeat(x.depth):''}${x.title}`);
-    if(!value.length)console.log('No matching items.');return;
-  }
-  if(value&&typeof value==='object'&&'id'in value)console.log(`${kind??value.type??value.kind??'record'} ${Number.isInteger(value.number)&&globalThis.__planKey?`${globalThis.__planKey}-${value.number} `:''}${value.id}  ${value.title??''}`.trim());
-  else if(value&&typeof value==='object'&&'valid'in value){for(const e of value.errors??[])console.log(`✗ ${e}`);for(const w of value.warnings??[])console.log(`! ${w}`);console.log(value.valid?'Project is valid.':`Project has ${value.errors.length} validation error(s).`);}
-  else console.log(JSON.stringify(value,null,2));
-};
 async function main(argv) {
+  let out=createCliOutput();
   if(argv[0]==='--version'||argv[0]==='-v'||argv[0]==='-V'||argv[0]==='version'){console.log(versionText());return;}
   if(argv.includes('--help')||argv[0]==='-h'||argv[0]==='help'||!argv.length){console.log(usage);return;}
   const [command,sub,...rest]=argv;
@@ -188,7 +151,7 @@ async function main(argv) {
     throw new Error(`Unknown projects command: ${action}`);}
   if(command==='guide'){const text=guide(sub);if(!text)throw new Error(`Unknown guide topic: ${sub}. Topics: ${GUIDE_TOPICS.join(', ')}`);console.log(text);return;}
   if(command==='agent'&&sub==='onboard'){console.log(onboardText());return;}
-  const project=await openProject();globalThis.__planKey=project.key;await autoRegister(project);
+  const project=await openProject();out=createCliOutput(project.key);await autoRegister(project);
   if(command==='status'&&sub==='list') {const {opts}=parse(rest);out(project.config.statuses,opts.format);return;}
   if(command==='status'&&sub==='add') {const {opts,positional}=parse(rest),name=positional[0]?.trim();if(!name)throw new Error('Usage: plantool status add NAME');if(project.config.statuses.includes(name)){out(opts.format==='json'?{added:false,statuses:project.config.statuses}:`Status already configured: ${name}`,opts.format);return;}const statuses=[...project.config.statuses];const at=name==='in_planning'?Math.max(0,statuses.indexOf('todo')+1):statuses.length;statuses.splice(at,0,name);await project.saveConfig({...project.config,statuses});out(opts.format==='json'?{added:true,statuses}:`Added status ${name}. Existing tickets were not changed.`,opts.format);return;}
   if(command==='ticket'&&sub==='create') {const {opts}=parse(rest);const links=await resolveLinks(project,opts);const kind=one(opts.kind)??'task';const props=customFlags(project,kind,opts);const t=await project.tickets.create({title:one(opts.title),description:one(opts.description),status:opts.status,kind,priority:opts.priority,labels:labels(opts.labels),parentId:opts.parent??null,createdBy:process.env.PLANTOOL_AGENT||undefined,...fieldFlags(opts),...(props?{properties:props}:{})});

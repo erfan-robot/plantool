@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b228-861c-774c-a809-581a2997c2df",
+  "ticketId": "01a2b20a-14c7-7350-9358-f1f4267ba95e",
+  "body": "Extracted CLI output formatting, ticket detail, context cut warnings and schema impact rendering into strict TypeScript with explicit per-project formatter context instead of globalThis. Canonical project types and safe unknown record narrowing preserve valid text and JSON.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T11:42:09.948Z"
+}
