@@ -5,7 +5,7 @@
   "title": "Type CLI roadmap and graph command handlers",
   "kind": "task",
   "description": "Move tree, timeline, relation graph, dependency graph and completion backfill handlers to strict TypeScript using canonical roadmap projections. Validate options and preserve pagination, snapshot guards, text and JSON rendering.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,29 @@
   "acceptance": [
     {
       "text": "Strict typed roadmap and graph command handlers called by actual CLI",
-      "met": false
+      "met": true
     },
     {
       "text": "Actual CLI output and project parity for filters, paging, dependencies and dry-run backfill",
-      "met": false
+      "met": true
     }
   ],
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T12:09:35.920Z",
-  "updatedAt": "2026-12-26T12:09:35.920Z"
+  "updatedAt": "2026-12-26T12:21:38.178Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Moved roadmap structure, timeline, relation graph, dependency graph and completion backfill command dispatch to strict TS with validated options and canonical outputs. Preserves pagination, snapshot guards and dependency context.",
+    "verifiedBy": "34 focused roadmap/graph/HTTP/CLI tests including canonical projection parity and stale snapshot error; strict compile checks; final full CI to follow on cohesive batch.",
+    "changedFiles": [
+      "bin/plantool.js",
+      "src/cli-roadmap.ts",
+      "src/cli-values.ts",
+      "deno-tests/cli-roadmap-check.ts",
+      "test/cli-roadmap.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T12:21:38.178Z"
 }

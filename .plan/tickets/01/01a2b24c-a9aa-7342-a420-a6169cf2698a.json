@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b24c-a9aa-7342-a420-a6169cf2698a",
+  "number": 166,
+  "title": "Type CLI search, context, file lookup and validation commands",
+  "kind": "task",
+  "description": "Move keyword and optional semantic search/index/similar, context, fields, file lookup and validation/check commands into strict TypeScript using canonical project APIs and shared option/output adapters. Preserve exit statuses, case and path handling, explicit offline fallback and pagination.",
+  "status": "in_progress",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2b06d-d620-7e8e-be37-9a31057887b9",
+  "why": "The remaining CLI read/projection and diagnostic paths must be safely typed.",
+  "acceptance": [
+    {
+      "text": "Strict typed read/diagnostic dispatch with semantic fallback preserved",
+      "met": false
+    },
+    {
+      "text": "Real CLI keyword, context, path and validation regression tests pass",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-26T12:21:38.346Z",
+  "updatedAt": "2026-12-26T12:21:38.504Z",
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2026-12-26T12:21:38.435Z",
+    "expiresAt": "2026-12-26T13:21:38.435Z"
+  }
+}

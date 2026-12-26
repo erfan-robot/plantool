@@ -8,6 +8,7 @@ import { createCliOutput, contextCutLine, impactText, qualifiedMap, qname } from
 import { qualifiedNames } from '../src/design-model.ts';
 import { parse, json, labels, items, one } from '../src/cli-arguments.ts';
 import { ticketCommand, workflowCommand } from '../src/cli-ticket-workflow.ts';
+import { roadmapCommand } from '../src/cli-roadmap.ts';
 import { serve } from '../src/server.js';
 import { guide, GUIDE_TOPICS } from '../src/guide.ts';
 
@@ -154,53 +155,7 @@ async function main(argv) {
   if(command==='status'&&sub==='list') {const {opts}=parse(rest);out(project.config.statuses,opts.format);return;}
   if(command==='status'&&sub==='add') {const {opts,positional}=parse(rest),name=positional[0]?.trim();if(!name)throw new Error('Usage: plantool status add NAME');if(project.config.statuses.includes(name)){out(opts.format==='json'?{added:false,statuses:project.config.statuses}:`Status already configured: ${name}`,opts.format);return;}const statuses=[...project.config.statuses];const at=name==='in_planning'?Math.max(0,statuses.indexOf('todo')+1):statuses.length;statuses.splice(at,0,name);await project.saveConfig({...project.config,statuses});out(opts.format==='json'?{added:true,statuses}:`Added status ${name}. Existing tickets were not changed.`,opts.format);return;}
   if(command==='ticket'&&await ticketCommand(project,sub,rest,out))return;
-  if(command==='tree') {
-    const {opts,positional}=parse([sub,...rest].filter(Boolean));
-    const enriched=opts.fields==='plan'||['status','hide','kind','ready','blocked','query','verbose','snapshot'].some(k=>opts[k]!==undefined);
-    const options={maxDepth:opts.max_depth===undefined?Infinity:Number(opts.max_depth),limit:Number(opts.limit??(enriched?50:5000)),offset:Number(opts.offset??0),fields:opts.fields??(enriched?'plan':'full')};
-    if(!enriched){out(await project.tree(positional[0]??null,options),opts.format);return;}
-    const page=await project.roadmap.structure(positional[0]??null,{...options,status:labels(opts.status),hide:labels(opts.hide),kind:labels(opts.kind),ready:!!opts.ready,blocked:!!opts.blocked,query:one(opts.query),snapshot:one(opts.snapshot)});
-    if(opts.format==='json'){out(page,'json');return;}
-    for(const row of page.items){out([{...row,title:row.title+(row.contextOnly?' [context]':'')}]);if(opts.verbose)for(const b of row.blockedBy??[])console.log(`             ← ${b.via==='provider'?'provider':'blocked by'} ${b.key??b.id}  ${b.title}`);}
-    if(!page.items.length)console.log('No matching items.');
-    if(page.nextOffset!==null)console.log(`More: --offset ${page.nextOffset} --snapshot ${page.snapshot}`);
-    return;
-  }
-  if(command==='timeline') {
-    const {opts}=parse([sub,...rest].filter(Boolean));
-    const page=await project.timeline({since:one(opts.since),until:one(opts.until),status:labels(opts.status),kind:labels(opts.kind),order:one(opts.order)??'asc',limit:Number(opts.limit??50),offset:Number(opts.offset??0),snapshot:one(opts.snapshot)});
-    if(opts.format==='json'){out(page,'json');return;}
-    for(const row of page.items)console.log(`${row.completedAt}  ${(row.key??row.id).padEnd(10)}  ${row.title}${row.completionSource==='updatedAt'?' [estimated from updatedAt]':''}`);
-    if(!page.items.length)console.log('No completed tickets in this range.');
-    if(page.nextOffset!==null)console.log(`More: --offset ${page.nextOffset} --snapshot ${page.snapshot}`);
-    return;
-  }
-  if(command==='graph') {
-    const {opts,positional}=parse([sub,...rest].filter(Boolean));
-    if(positional.length||Object.keys(opts).some(k=>!['root','limit','format'].includes(k)))throw new PlanError('Use graph [--root ID] [--limit N] [--format json]','USAGE_ERROR');
-    const result=await project.relationGraph({root:one(opts.root),limit:Number(one(opts.limit)??200)});
-    if(opts.format==='json'){out(result,'json');return;}
-    const nodes=new Map(result.nodes.map(n=>[n.id,n]));
-    const label=id=>{const n=nodes.get(id);return `${n.key??n.id} ${n.title}`;};
-    for(const edge of result.edges)console.log(`${label(edge.sourceId)} [${edge.type}] ${label(edge.targetId)}`);
-    if(!result.edges.length)console.log('No relations to draw.');
-    console.log(`${result.nodes.length}/${result.totalNodes} nodes, ${result.edges.length} edges, ${result.hidden} hidden tickets (no relation), ${result.layers} layers.`);
-    return;
-  }
-  if(command==='deps') {
-    const {opts,positional}=parse([sub,...rest].filter(Boolean));
-    if(positional.length||Object.keys(opts).some(k=>!['root','include-finished','limit','snapshot','format'].includes(k)))throw new PlanError('Use deps [--root ID] [--include-finished] [--limit N] [--snapshot TOKEN] [--format json]','USAGE_ERROR');
-    const result=await project.deps({root:one(opts.root),includeFinished:!!opts['include-finished'],limit:Number(one(opts.limit)??200),snapshot:one(opts.snapshot)});
-    if(opts.format==='json'){out(result,'json');return;}
-    const nodes=new Map(result.nodes.map(n=>[n.id,n]));
-    const label=id=>{const n=nodes.get(id);return `${n.key??n.id} ${n.title}${n.contextOnly?' [context]':''}`;};
-    for(const edge of result.edges)console.log(`${label(edge.targetId)} ← ${label(edge.sourceId)} [${edge.via}${edge.inherited?', inherited':''}]${edge.components?.length?' '+edge.components.map(c=>`${c.name} (${c.stage})`).join(', '):''}`);
-    if(!result.edges.length)console.log(result.truncated?'No edges fit within the node limit.':'No matching dependencies.');
-    console.log(`${result.nodes.length}/${result.totalNodes} nodes, ${result.edges.length}/${result.totalEdges} edges.`);
-    if(result.truncated)console.log(`Omitted ${result.omittedNodes} nodes and ${result.omittedEdges} edges. Narrow with --root ID (maximum 200 nodes and 500 edges).`);
-    return;
-  }
-  if(command==='roadmap'&&sub==='backfill-completion') {const {opts}=parse(rest);out(await project.roadmap.backfillCompletion({dryRun:!!opts['dry-run']}),opts.format);return;}
+  if(await roadmapCommand(project,command,sub,rest,out))return;
   if(['goal','plan','decision'].includes(command)&&sub==='create') {const {opts}=parse(rest);const kind={goal:'goals',plan:'plans',decision:'decisions'}[command];out(await project.documents.create(kind,{title:opts.title,body:opts.body??'',links:opts.links?opts.links.split(',').filter(Boolean):[]}),opts.format);return;}
   if(['goal','plan','decision'].includes(command)&&['list','show','update'].includes(sub)) {const {opts,positional}=parse(rest);const kind={goal:'goals',plan:'plans',decision:'decisions'}[command];
     if(sub==='list'){const all=await project.documents.list(kind,{body:false});if(opts.format==='json'){out(all,'json');return;}if(!all.length)console.log('No documents.');for(const d of all)console.log(`${d.id}  ${d.status}  ${d.title}`);return;}
