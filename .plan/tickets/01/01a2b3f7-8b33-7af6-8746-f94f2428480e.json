@@ -5,7 +5,7 @@
   "title": "Type overview Next and board ticket projections",
   "kind": "task",
   "description": "Extract overview metrics and canonical Next results with scope-safe response handling, board filtering, cards, and drag/drop/keyboard actions to checked browser functions. Use canonical TreeRow and NextTicket, preserve configured statuses, navigation and mutations, validate wire responses and safely escape labels.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,28 @@
   "acceptance": [
     {
       "text": "Actual overview and board render/action logic is emitted from strict TypeScript",
-      "met": false
+      "met": true
     },
     {
       "text": "Emitted tests verify Next data, scope guard, board filters and status actions",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T20:07:54.419Z",
-  "updatedAt": "2026-12-26T20:07:54.419Z"
+  "updatedAt": "2026-12-26T20:09:45.178Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Overview and board actual rendering, Next decoding, typed filtering and keyboard/drag status moves are shared typed browser views. Mutations validate revision and cannot cross a project switch.",
+    "verifiedBy": "48 focused tests; real scoped Next and PATCH, board filters and keyboard moves, late Next response and premature project switch suppression",
+    "changedFiles": [
+      "src/browser-ticket-views.ts",
+      "src/ui.ts",
+      "test/browser-ticket-views.test.js",
+      "test/ui.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-26T20:09:45.178Z"
 }

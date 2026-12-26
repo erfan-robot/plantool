@@ -24,7 +24,7 @@ test('application paths resolve projects, views, tickets and documents', () => {
 test('the web UI has a decisions view and its script parses', () => {
   const html = renderAppHtml('token');
   assert.match(html,/in_planning:\s*['"]In planning['"]/);
-  assert.ok(html.includes("count(t=>t.status==='in_planning')"));
+  assert.ok(/count\(\(?t\)?\s*=>\s*t.status\s*===\s*["']in_planning["']\)/.test(html));
   assert.ok(html.includes('id="decisions-page"'));
   assert.ok(html.includes('data-view="decisions"'));
   assert.ok(html.includes('id="decision-needs-person"'));
