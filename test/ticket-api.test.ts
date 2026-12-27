@@ -1,11 +1,12 @@
-import test from 'node:test';
+import test, {type TestContext} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { initProject, openProject, uuidv7 } from '../src/index.js';
 
-async function project(t) {
+import {present,malformed} from './typed-fixtures.ts';
+async function project(t:TestContext) {
   const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'plantool ticket API '));
   t.after(() => fs.rm(cwd, { recursive: true, force: true }));
   await initProject({ cwd, key:'TAPI' });
@@ -18,12 +19,12 @@ test('ticket lifecycle validates revision, force and list options before mutatio
   const b = await p.tickets.create({ title: 'Child', parentId: 'TAPI-1' });
   const before = await p.tickets.getVersioned(a.id);
   for (const options of [null, [], {force:'false'}, {force:1}, {expectedRevision:0}, {expectedRevision:''}]) {
-    await assert.rejects(() => p.tickets.update(a.id,{status:'done'},options),{code:'VALIDATION'});
+    await assert.rejects(() => p.tickets.update(a.id,{status:'done'},malformed<Parameters<typeof p.tickets.update>[2]>(options)),{code:'VALIDATION'});
     assert.equal((await p.tickets.getVersioned(a.id)).revision,before.revision);
   }
   await assert.rejects(()=>p.tickets.update(a.id,{status:'done'},{force:false}),{code:'OPEN_WORK'});
   for (const options of [null, [], {limit:-1}, {limit:'2'}, {limit:1.5}, {parentId:0}]) {
-    await assert.rejects(()=>p.tickets.list(options),{code:'VALIDATION'});
+    await assert.rejects(()=>p.tickets.list(malformed<Parameters<typeof p.tickets.list>[0]>(options)),{code:'VALIDATION'});
   }
   assert.deepEqual((await p.tickets.list({parentId:'TAPI-1',limit:Infinity})).map(x=>x.id),[b.id]);
   assert.deepEqual(await p.tickets.list({limit:0}),[]);
@@ -39,7 +40,7 @@ test('simultaneous opposite moves cannot both commit a hierarchy cycle', async t
   const a=await p.tickets.create({title:'A'}),b=await p.tickets.create({title:'B'});
   const results=await Promise.allSettled([p.tickets.move(a.id,b.id),q.tickets.move(b.id,a.id)]);
   assert.equal(results.filter(x=>x.status==='fulfilled').length,1);
-  assert.equal(results.find(x=>x.status==='rejected').reason.code,'CYCLE');
+  assert.equal(present(results.find(x=>x.status==='rejected')).reason.code,'CYCLE');
   assert.equal((await p.validate()).valid,true);
   const decision=await p.tickets.create({title:'Decision',kind:'decision'});
   const option=await p.tickets.create({title:'Option',kind:'option',parentId:decision.id});

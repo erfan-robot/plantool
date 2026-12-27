@@ -8,11 +8,11 @@ import { spawnSync } from 'node:child_process';
 import { createCliOutput, renderOutput, withKeys, renderImpact, ticketText, contextCutLine } from '../src/cli-output.ts';
 import { openProject } from '../src/project.ts';
 const bin=fileURLToPath(new URL('../bin/plantool.js',import.meta.url));
-function run(cwd,...args){return spawnSync(process.execPath,['run','--no-config','--no-lock','--no-npm','--no-remote','--allow-read','--allow-write','--allow-env','--allow-sys','--allow-run=git',bin,...args],{cwd,encoding:'utf8',env:{...process.env,PLANTOOL_NO_REGISTER:'1',PLANTOOL_SIMILAR:'off'}});}
-function ok(cwd,...args){const result=run(cwd,...args);assert.equal(result.status,0,result.stderr);return result;}
+function run(cwd:string,...args:string[]){return spawnSync(process.execPath,['run','--no-config','--no-lock','--no-npm','--no-remote','--allow-read','--allow-write','--allow-env','--allow-sys','--allow-run=git',bin,...args],{cwd,encoding:'utf8',env:{...process.env,PLANTOOL_NO_REGISTER:'1',PLANTOOL_SIMILAR:'off'}});}
+function ok(cwd:string,...args:string[]){const result=run(cwd,...args);assert.equal(result.status,0,result.stderr);return result;}
 test('CLI output preserves record, list, validation and JSON formatting with isolated project keys',()=>{
   const row={id:'123456789',number:4,title:'Work',status:'todo'};
-  const a=[],b=[],none=[];
+  const a:string[]=[],b:string[]=[],none:string[]=[];
   const one=createCliOutput('ONE',s=>a.push(s)),two=createCliOutput('TWO',s=>b.push(s)),plain=createCliOutput(undefined,s=>none.push(s));
   one(row,'json');two(row,'json');plain(row,'json');one([row],'text');
   assert.equal(JSON.parse(a[0]).key,'ONE-4');
@@ -45,7 +45,7 @@ test('actual Deno CLI emits stable ticket, context, relation and component outpu
   assert.match(text.stdout,/\n  blocks\n    OUT-2  Second  \(todo\)/);
   assert.match(text.stdout,/\nCode plan\n  implements Engine \(service\)   plantool contract show Engine/);
   const json=ok(cwd,'ticket','show','OUT-1','--format','json');assert.equal(json.stderr,'');assert.equal(json.stdout,JSON.stringify({key:'OUT-1',...a},null,2)+'\n');
-  const list=ok(cwd,'ticket','list','--format','json');assert.deepEqual(JSON.parse(list.stdout).map(r=>r.key),['OUT-1','OUT-2']);
+  const list=ok(cwd,'ticket','list','--format','json');assert.deepEqual((JSON.parse(list.stdout) as {key:string}[]).map(r=>r.key),['OUT-1','OUT-2']);
   const components=ok(cwd,'component','list','--format','json');assert.equal(JSON.parse(components.stdout)[0].qualifiedName,'Engine');
   const packet=ok(cwd,'context','OUT-2','--budget','2000');const decoded=JSON.parse(packet.stdout);
   assert.equal(decoded.truncated,true);assert.equal(packet.stderr,contextCutLine(decoded)+'\n');

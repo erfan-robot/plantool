@@ -6,8 +6,8 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 const bin=fileURLToPath(new URL('../bin/plantool.js',import.meta.url));
-function run(cwd,...args){return spawnSync(process.execPath,['run','--no-config','--no-lock','--no-npm','--no-remote','--allow-read','--allow-write','--allow-env','--allow-sys','--allow-run=git',bin,...args],{cwd,encoding:'utf8',env:{...process.env,PLANTOOL_NO_REGISTER:'1',PLANTOOL_SIMILAR:'off'}});}
-function ok(cwd,...args){const result=run(cwd,...args);assert.equal(result.status,0,result.stderr);return result;}
+function run(cwd:string,...args:string[]){return spawnSync(process.execPath,['run','--no-config','--no-lock','--no-npm','--no-remote','--allow-read','--allow-write','--allow-env','--allow-sys','--allow-run=git',bin,...args],{cwd,encoding:'utf8',env:{...process.env,PLANTOOL_NO_REGISTER:'1',PLANTOOL_SIMILAR:'off'}});}
+function ok(cwd:string,...args:string[]){const result=run(cwd,...args);assert.equal(result.status,0,result.stderr);return result;}
 test('typed design CLI preserves shorthand, hierarchy, version history and code-plan roles; contract dry-run does not write',async t=>{
   const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'cli design typed '));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));
   ok(cwd,'init','--name','Design','--key','DS');
@@ -22,7 +22,7 @@ test('typed design CLI preserves shorthand, hierarchy, version history and code-
   assert.equal(preview.version,2);
   assert.equal(JSON.parse(ok(cwd,'contract','show','Core.Api').stdout).version,1);
   ok(cwd,'contract','set','Core.Api','--output','{"name":"string"}');
-  const history=JSON.parse(ok(cwd,'contract','history','Core.Api','--format','json').stdout);assert.deepEqual(history.map(x=>x.version),[1,2]);
+  const history=JSON.parse(ok(cwd,'contract','history','Core.Api','--format','json').stdout);assert.deepEqual(history.map((x:{version:number})=>x.version),[1,2]);
   ok(cwd,'ticket','create','--title','Implement');
   ok(cwd,'ticket','create','--title','Consume');
   ok(cwd,'codeplan','add','DS-1','implements','Core.Api','--stage','mock');

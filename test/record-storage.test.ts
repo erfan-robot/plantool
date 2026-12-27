@@ -1,4 +1,4 @@
-import test from 'node:test';
+import test, {type TestContext} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -8,7 +8,7 @@ import { _store, readJson, writeJson, listJson, folderStamp } from '../src/recor
 import { canonical, hash, idPath, uuidv7 } from '../src/storage-primitives.ts';
 import { ValidationError, ConflictError, NotFoundError, UnsupportedSchemaVersionError } from '../src/errors.ts';
 
-async function host(t) {
+async function host(t:TestContext) {
   const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-record-store-'));
   t.after(()=>fs.rm(cwd,{recursive:true,force:true}));
   await initProject({cwd});
@@ -18,7 +18,7 @@ async function host(t) {
 test('typed record storage preserves atomic canonical bytes, revision conflicts and legacy store identity',async t=>{
   const p=await host(t),id=uuidv7(),folder='components';
   assert.equal(legacyStore,_store);
-  const rec={schemaVersion:1,id,name:'First',properties:{value:1}};
+  const rec={schemaVersion:1 as const,id,name:'First',properties:{value:1}};
   const file=idPath(path.join(p.dir,folder),id);
   await assert.rejects(readJson(file),NotFoundError);
   const stored=await writeJson(p,folder,rec,{create:true});
@@ -44,7 +44,7 @@ test('typed record storage preserves atomic canonical bytes, revision conflicts 
 
 test('record cache detects equal-size atomic replacement with same mtime and rejects swapped directory',async t=>{
   const p=await host(t),folder='components',id=uuidv7();
-  const first={schemaVersion:1,id,name:'First'},second={...first,name:'Other'};
+  const first={schemaVersion:1 as const,id,name:'First'},second={...first,name:'Other'};
   await writeJson(p,folder,first,{create:true});
   const file=idPath(path.join(p.dir,folder),id);
   const preserved=new Date('2020-01-01T00:00:00Z');

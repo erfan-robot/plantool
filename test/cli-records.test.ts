@@ -6,8 +6,8 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 const bin=fileURLToPath(new URL('../bin/plantool.js',import.meta.url));
-function run(cwd,...args){return spawnSync(process.execPath,['run','--no-config','--no-lock','--no-npm','--no-remote','--allow-read','--allow-write','--allow-env','--allow-sys','--allow-run=git',bin,...args],{cwd,encoding:'utf8',env:{...process.env,PLANTOOL_NO_REGISTER:'1',PLANTOOL_SIMILAR:'off',PLANTOOL_AGENT:'Dot'}});}
-function ok(cwd,...args){const result=run(cwd,...args);assert.equal(result.status,0,result.stderr);return result;}
+function run(cwd:string,...args:string[]){return spawnSync(process.execPath,['run','--no-config','--no-lock','--no-npm','--no-remote','--allow-read','--allow-write','--allow-env','--allow-sys','--allow-run=git',bin,...args],{cwd,encoding:'utf8',env:{...process.env,PLANTOOL_NO_REGISTER:'1',PLANTOOL_SIMILAR:'off',PLANTOOL_AGENT:'Dot'}});}
+function ok(cwd:string,...args:string[]){const result=run(cwd,...args);assert.equal(result.status,0,result.stderr);return result;}
 test('typed record commands support document CRUD, comments, and exact relationship removal by keys or UUID',async t=>{
   const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'cli records '));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));
   ok(cwd,'init','--name','Records','--key','REC');
