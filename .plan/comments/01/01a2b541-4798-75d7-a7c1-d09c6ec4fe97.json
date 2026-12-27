@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b541-4798-75d7-a7c1-d09c6ec4fe97",
+  "ticketId": "01a2b53d-b91e-785f-98d9-9fc0acbbfa21",
+  "body": "Optional quick/full commands in project config, validated as single-line bounded text and surfaced by agent context CLI/MCP/HTTP/local panel without execution. Fresh config read scoped to project identity. Deno native changed-test task in Plantool, full CI unchanged. Deno tooling notes with verified installed flags and official references.",
+  "author": "Dot",
+  "createdAt": "2026-12-27T02:08:03.992Z"
+}

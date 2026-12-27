@@ -16,6 +16,10 @@ Deno.test("public roadmap exports validated hierarchy, readiness and references,
   try {
     await initProject({ cwd, name: "Example", key: "DEMO" });
     const p: Project = await openProject({ cwd });
+    await p.saveConfig({
+      ...p.config,
+      checks: { quick: "SECRET_CHECK_COMMAND" },
+    });
     const parent = await p.tickets.create({
       title: "Public feature",
       kind: "feature",
@@ -75,6 +79,7 @@ Deno.test("public roadmap exports validated hierarchy, readiness and references,
         "PRIVATE_DESCENDANT",
         "PRIVATE_COMMENT",
         "PRIVATE_AUTHOR",
+        "SECRET_CHECK_COMMAND",
         first.id,
         cwd,
       ]

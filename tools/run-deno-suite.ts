@@ -1,6 +1,14 @@
 // Run the unchanged Node-compatible tests through Deno, in an isolated
 // Plantool home and without package downloads or external network access.
 // This prevents the suite from registering fixtures in the user's registry.
+// Full suite remains the default. The project-specific quick task selects
+// changed tests without introducing a second runner or changing CI.
+if (
+  Deno.args.some((arg) => arg !== "--changed=origin/main") ||
+  Deno.args.length > 1
+) {
+  throw new Error("Only --changed=origin/main is supported by this test task");
+}
 const home = await Deno.makeTempDir({ prefix: "plantool-deno-test-" });
 let code = 1;
 const controller = new AbortController();
@@ -20,6 +28,7 @@ try {
       "--allow-sys",
       "--allow-run=git,deno",
       "--allow-net=127.0.0.1,localhost",
+      ...Deno.args,
       "test/",
     ],
     env: {

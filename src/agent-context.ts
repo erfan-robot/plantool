@@ -9,7 +9,7 @@ import type {
   RelationshipRecord,
 } from "./comment-relation-api.ts";
 import type { DocumentKind, PlanningDocument } from "./document-api.ts";
-import { DOCUMENT_FOLDERS } from "./project-config.ts";
+import { DOCUMENT_FOLDERS, type ProjectChecks } from "./project-config.ts";
 import { descendants } from "./ticket-api.ts";
 
 export interface ContextOptions {
@@ -80,6 +80,7 @@ export interface ContextOmissions {
 }
 interface ContextContent {
   readiness: ContextReadiness;
+  checks?: ProjectChecks;
   ticket: ContextTicket;
   codePlan: ResolvedCodePlan | null;
   decision?: DecisionEvaluation;
@@ -99,6 +100,7 @@ export interface ContextPacket extends ContextContent {
   fullBytes: number;
 }
 export interface ContextHost {
+  checks?(): Promise<ProjectChecks | undefined>;
   resolveTicket(ref: string): Promise<string>;
   getTicket(id: string): Promise<Ticket>;
   tickets(): Promise<Ticket[]>;
@@ -215,8 +217,10 @@ export async function contextFrom(
     }
   }
   const ready = await host.readiness(ticket);
+  const checks = await host.checks?.();
   const packet: ContextContent = {
     readiness: { ready: ready.ready, reasons: ready.reasons },
+    ...(checks ? { checks: { ...checks } } : {}),
     ticket: {
       ...brief(host, ticket),
       kind: ticket.kind ?? "task",

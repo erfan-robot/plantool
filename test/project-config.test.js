@@ -99,3 +99,29 @@ test('typed openProject attaches one live state to all APIs without writing the 
   assert.equal(hybrid.mode,'keyword');
   assert.equal(hybrid.hits[0].id,first.id);
 });
+
+test('optional project checks validate as bounded inert instructions and remain in context',async t=>{
+  const cwd=await temp(t);const original=await initProject({cwd,key:'CHK'});
+  const p=await legacy.openProject({cwd});
+  for(const checks of [null,{},[],{quick:42},{full:' '},{quick:'a\nb'},{full:'x'.repeat(513)},{other:'deno test'},{quick:'ok',extra:'bad'}]){
+    assert.throws(()=>validateProjectConfig({...original,checks}),ValidationError);
+  }
+  const ticket=await p.tickets.create({title:'Needs verification'});
+  assert.equal((await p.context(ticket.id)).checks,undefined);
+  const marker=path.join(cwd,'MUST_NOT_EXECUTE');
+  const checks={quick:'deno task test:changed',full:'touch MUST_NOT_EXECUTE'};
+  await p.saveConfig({...p.config,checks});
+  const result=await p.context(ticket.id);
+  assert.deepEqual(result.checks,checks);
+  assert.ok(Buffer.byteLength(JSON.stringify(result,null,2))<=result.budget);
+  assert.ok(result.checks.full.includes('MUST_NOT_EXECUTE'));
+  await assert.rejects(fs.access(marker),{code:'ENOENT'});
+  const {spawnSync}=await import('node:child_process');const {fileURLToPath}=await import('node:url');
+  const cli=fileURLToPath(new URL('../bin/plantool.js',import.meta.url));
+  const ret=spawnSync(process.execPath,[cli,'context',ticket.id,'--format','json'],{cwd,encoding:'utf8',env:{...process.env,PLANTOOL_NO_REGISTER:'1'}});
+  assert.equal(ret.status,0,ret.stderr);assert.deepEqual(JSON.parse(ret.stdout).checks,checks);
+  const fresh=await legacy.openProject({cwd});
+  await fresh.saveConfig({...fresh.config,checks:{full:'godot --headless --path .'}});
+  assert.deepEqual((await p.context(ticket.id)).checks,{full:'godot --headless --path .'});
+  await assert.rejects(fs.access(marker),{code:'ENOENT'});
+});

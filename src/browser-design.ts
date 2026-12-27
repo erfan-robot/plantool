@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import type { BrowserInitialState } from "./browser-foundation.ts";
 import type { CodePlan, Diagnostic, Schema } from "./planning-types.ts";
+import type { ProjectChecks } from "./project-config.ts";
 import type { ContextOmissions, ContextReadiness } from "./agent-context.ts";
 type Contract = { version: number; input: Schema; output: Schema };
 type Provider = { id: string; title: string; status: string };
@@ -38,6 +39,7 @@ type ContextView = {
   documents: unknown[];
   omitted: ContextOmissions;
   readiness: ContextReadiness;
+  checks?: ProjectChecks;
   budget: number;
   truncated: boolean;
   codePlan: unknown;
@@ -192,8 +194,26 @@ export function designPanelDecoders() {
     if (m.codePlan !== undefined && m.codePlan !== true) {
       throw new Error("Invalid omitted plan flag");
     }
+    let checks: ProjectChecks | undefined;
+    if (o.checks !== undefined) {
+      const c = obj(o.checks);
+      if (
+        !Object.keys(c).length ||
+        Object.keys(c).some((k) => k !== "quick" && k !== "full")
+      ) throw new Error("Invalid project checks");
+      checks = {};
+      for (const k of ["quick", "full"] as const) {
+        if (!Object.hasOwn(c, k)) continue;
+        const v = str(c[k]);
+        if (!v.trim() || v.length > 512 || /[\u0000-\u001f\u007f]/.test(v)) {
+          throw new Error("Invalid project check command");
+        }
+        checks[k] = v;
+      }
+    }
     return {
       ancestors: arr(o.ancestors),
+      checks,
       descendants: arr(o.descendants),
       relationships: arr(o.relationships),
       comments: arr(o.comments),
@@ -387,7 +407,14 @@ export function createDesignPanels(
           ". The full lists are in the sections above; agents can request a larger <code>--budget</code>.</p>"
         : '<p class="readiness is-ready" role="status">Complete within the ' +
           Math.round(c.budget / 1024 * 10) / 10 + " KB budget.</p>";
-      host.innerHTML = note +
+      const checks = c.checks
+        ? '<h3 class="plan-heading">Project verification commands</h3><p class="lead">Project-declared instructions; review before running. Plantool does not execute them.</p>' +
+          (["quick", "full"] as const).filter((k) => c.checks?.[k]).map((k) =>
+            "<p><strong>" + esc(k) + ":</strong> <code>" + esc(c.checks?.[k]) +
+            "</code></p>"
+          ).join("")
+        : "";
+      host.innerHTML = note + checks +
         '<table class="context-table"><thead><tr><th scope="col">Part</th><th scope="col">Included</th><th scope="col">Omitted</th></tr></thead><tbody>' +
         rows.map((r) =>
           '<tr><th scope="row">' + r[0] + "</th><td>" + r[1] + "</td><td>" +
