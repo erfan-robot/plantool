@@ -74,6 +74,7 @@ export function createTicketViews(
     openTicket,
   } = p;
   let summaryRequest = 0;
+  const renderedNext = new WeakMap<HTMLElement, string>();
   function byId(id: string) {
     const el = doc.getElementById(id);
     if (!el) throw new Error("Missing UI element: " + id);
@@ -110,7 +111,7 @@ export function createTicketViews(
   async function renderSummary() {
     const host = byId("summary-grid");
     if (!host || !state.project || state.view !== "overview") return;
-    const current = scope(), request = ++summaryRequest;
+    ++summaryRequest;
     const items = state.items;
     byId("overview-card").hidden = items.length > 0;
     if (!items.length) {
@@ -162,10 +163,10 @@ export function createTicketViews(
         '" aria-hidden="true"></span><div><strong>' + n + " " + esc(label) +
         "</strong><span>of " + total + " tickets</span></div></div>"
       ).join("") +
-      '</div><div class="summary-cols"><section class="summary-card"><h2>Status overview</h2>' +
+      '</div><section class="summary-card summary-next-card"><div class="section-heading"><h2>Ready to start · Next up</h2><button class="button button-small" type="button" id="summary-next-refresh">Refresh queue</button></div><p class="summary-sub">The same first 10 candidates as <code>plantool next --limit 10</code>, refreshed as the plan and leases change. Open a ticket for readiness, acceptance and agent context.</p><div id="summary-next" aria-live="polite"><p class="lead">Loading …</p></div><p class="summary-sub next-action-note">Reservations and verified completion use the CLI or agent MCP: <code>claim</code>, <code>release</code>, <code>done</code>. This queue does not change those permissions.</p></section><div class="summary-cols"><section class="summary-card"><h2>Status overview</h2>' +
       statuses.map((s) => bar(lozenge(s), count((t) => t.status === s), lzc(s)))
         .join("") +
-      '</section><section class="summary-card"><h2>Ready to start</h2><p class="summary-sub">The order <code>plantool next</code> gives agents.</p><div id="summary-next"><p class="lead">Loading …</p></div></section><section class="summary-card"><h2>Priority breakdown</h2>' +
+      '</section><section class="summary-card"><h2>Priority breakdown</h2>' +
       ["urgent", "high", "normal", "low"].map((pr) =>
         bar(
           priorityIcon(pr) + " " + esc(priorityLabel(pr)),
@@ -187,27 +188,56 @@ export function createTicketViews(
       ).join("") + '<p class="summary-sub">' +
       count((t) => Date.parse(t.updatedAt) > weekAgo) +
       " tickets updated in the last 7 days.</p></section></div>";
+    byId("summary-next-refresh").addEventListener(
+      "click",
+      () => void refreshNext(),
+    );
+    await refreshNext();
+  }
+  async function refreshNext() {
+    const box = doc.getElementById("summary-next");
+    if (
+      !box || !state.projectId || state.view !== "overview" ||
+      !state.items.length
+    ) return;
+    const current = scope(), request = ++summaryRequest;
+    const live = () =>
+      current() && request === summaryRequest && state.view === "overview" &&
+      doc.getElementById("summary-next") === box;
     try {
-      const raw = await api("/api/next?limit=6");
-      if (
-        !current() || request !== summaryRequest || state.view !== "overview"
-      ) return;
+      const raw = await api("/api/next?limit=10");
+      if (!live()) return;
       const next = decodeNext(raw);
-      const box = byId("summary-next");
-      box.innerHTML = next.length
-        ? '<ul class="next-list">' + next.map((n) =>
-          '<li><a href="' + appPath(state.projectId, "ticket", n.key || n.id) +
-          '" data-ticket-id="' + esc(n.id) + '">' + typeIcon(n.kind) +
-          '<span class="row-key">' + esc(n.key || "") +
-          '</span><span class="next-title">' + esc(n.title) + "</span>" +
-          priorityIcon(n.effectivePriority) + '</a><span class="next-why">' +
-          esc(n.reasons.join("; ")) + "</span></li>"
-        ).join("") + "</ul>"
-        : '<p class="lead">Nothing is ready right now. Tickets are waiting on blockers or are in progress.</p>';
+      const content = next.length
+        ? '<ol class="next-list" aria-label="Ranked candidates">' +
+          next.map((n, i) =>
+            '<li><a href="' +
+            appPath(state.projectId, "ticket", n.key || n.id) +
+            '" data-ticket-id="' + esc(n.id) + '"><span class="next-rank">' +
+            (i + 1) + "</span>" + typeIcon(n.kind) +
+            '<span class="row-key">' + esc(n.key || "") +
+            '</span><span class="next-title">' + esc(n.title) + "</span>" +
+            priorityIcon(n.effectivePriority) +
+            '<span class="next-priority-label">' +
+            esc(priorityLabel(n.effectivePriority)) +
+            (n.effectivePriority !== n.priority ? " (inherited)" : "") +
+            "</span></a>" +
+            (n.path.length
+              ? '<span class="next-path">' + esc(n.path.join(" / ")) + "</span>"
+              : "") +
+            '<span class="next-why">' + esc(n.reasons.join("; ")) +
+            "</span></li>"
+          ).join("") + "</ol>"
+        : '<p class="lead">Nothing is ready right now. Tickets are waiting on blockers, decisions, or active work.</p>';
+      if (renderedNext.get(box) === content) return;
+      box.innerHTML = content;
+      renderedNext.set(box, content);
       box.querySelectorAll<HTMLElement>("[data-ticket-id]").forEach((a) =>
         a.addEventListener("click", (e) => {
           if (
-            !current() || e.button !== 0 || e.metaKey || e.ctrlKey ||
+            !current() || state.view !== "overview" ||
+            doc.getElementById("summary-next") !== box || e.button !== 0 ||
+            e.metaKey || e.ctrlKey ||
             e.altKey || e.shiftKey
           ) return;
           const id = a.dataset.ticketId;
@@ -217,11 +247,9 @@ export function createTicketViews(
         })
       );
     } catch (error) {
-      if (
-        !current() || request !== summaryRequest || state.view !== "overview"
-      ) return;
-      const box = byId("summary-next");
+      if (!live()) return;
       if (box) {
+        renderedNext.delete(box);
         box.innerHTML = '<p class="error-box" role="alert">' +
           esc(message(error)) + "</p>";
       }
@@ -432,7 +460,14 @@ export function createTicketViews(
       );
     }
   }
-  return { renderBoard, renderSummary, boardItems, moveCard, installBoard };
+  return {
+    renderBoard,
+    renderSummary,
+    refreshNext,
+    boardItems,
+    moveCard,
+    installBoard,
+  };
 }
 export function browserTicketViewsScript() {
   return [decodeNextTickets, createTicketViews].map((fn) => fn.toString()).join(

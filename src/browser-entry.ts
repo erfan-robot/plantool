@@ -503,8 +503,9 @@ export async function startBrowserApp(boot: BrowserBoot, p: BrowserEntryPorts) {
     loadRoadmap,
     loadDesign,
     loadSemanticStatus,
+    refreshNext: () => refreshNext(),
   }, decodeProjectVersion);
-  const { renderSummary, renderBoard, installBoard }: ReturnType<
+  const { renderSummary, refreshNext, renderBoard, installBoard }: ReturnType<
     typeof createTicketViews
   > = createTicketViews(state, boot, document, {
     api,

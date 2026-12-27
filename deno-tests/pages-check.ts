@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {
   collectRoadmap,
+  collectTimeline,
   publicSnapshot,
   renderPage,
   writePublicPage,
@@ -182,6 +183,202 @@ Deno.test("public Next list follows canonical ranking and omits private candidat
       await writePublicPage(p, cwd + "/site", null, date),
       snapshot.tickets.length,
     );
+    assert.equal(await Deno.readTextFile(cwd + "/site/index.html"), page);
+  } finally {
+    await Deno.remove(cwd, { recursive: true });
+  }
+});
+
+Deno.test("public waiting categories and unblocking links reflect canonical readiness without private identities", async () => {
+  const cwd = await Deno.makeTempDir({ prefix: "plantool-public-blockers-" });
+  try {
+    await initProject({ cwd, key: "SAFE" });
+    const p = await openProject({ cwd });
+    const blocker = await p.tickets.create({ title: "Public prerequisite" });
+    const parent = await p.tickets.create({ title: "Public parent" });
+    const leaf = await p.tickets.create({
+      title: "Public leaf",
+      parentId: parent.id,
+    });
+    const privateBlocker = await p.tickets.create({
+      title: "SECRET_BLOCKER_NAME",
+      labels: ["private"],
+    });
+    await p.relations.add(blocker.id, parent.id, "blocks");
+    await p.relations.add(privateBlocker.id, leaf.id, "blocks");
+    const reserved = await p.tickets.create({ title: "Reserved" });
+    await p.tickets.update(reserved.id, {
+      status: "in_progress",
+      assignee: {
+        agent: "SECRET_AGENT_NAME",
+        claimedAt: new Date().toISOString(),
+        expiresAt: new Date(Date.now() + 3600000).toISOString(),
+      },
+    });
+    const plan = await p.tickets.create({ kind: "feature", title: "Planning" });
+    const { decision } = await p.decisions.ask("Public decision", {
+      owner: "human",
+      options: ["A"],
+    });
+    const rows = await collectRoadmap(p);
+    const snapshot = publicSnapshot(
+      rows,
+      null,
+      new Date(),
+      await p.next({ limit: Infinity, includeSharedClaims: false }),
+    );
+    const find = (id: string) =>
+      snapshot.tickets.find((t) =>
+        t.key === rows.find((r) => r.id === id)?.key
+      )!;
+    assert.equal(find(leaf.id).ready, false);
+    assert.deepEqual(find(leaf.id).reasons, ["Dependency"]);
+    assert.equal(find(leaf.id).hiddenBlockers, 1);
+    assert.deepEqual(find(blocker.id).unblocks, [
+      find(parent.id).anchor,
+      find(leaf.id).anchor,
+    ]);
+    assert.ok(find(parent.id).reasons.includes("Open child work"));
+    assert.deepEqual(find(reserved.id).reasons, ["Active reservation"]);
+    assert.deepEqual(find(plan.id).reasons, ["Planning"]);
+    assert.ok(find(decision.id).reasons.includes("Human decision required"));
+    const page = renderPage(snapshot);
+    for (
+      const forbidden of [
+        privateBlocker.id,
+        "SECRET_BLOCKER_NAME",
+        "SECRET_AGENT_NAME",
+        leaf.id,
+        decision.id,
+      ]
+    ) assert.ok(!page.includes(forbidden), forbidden);
+    assert.match(page, /Not ready: Dependency/);
+    assert.match(page, /Unblocks <a/);
+    const unknown = structuredClone(rows);
+    const row = unknown.find((r) => r.id === leaf.id)!;
+    row.readyReasons = ["UNKNOWN_PRIVATE_REASON"];
+    assert.ok(
+      renderPage(publicSnapshot(unknown, null, new Date(), [])).includes(
+        "Other readiness requirement",
+      ),
+    );
+    assert.ok(
+      !renderPage(publicSnapshot(unknown, null, new Date(), [])).includes(
+        "UNKNOWN_PRIVATE_REASON",
+      ),
+    );
+  } finally {
+    await Deno.remove(cwd, { recursive: true });
+  }
+});
+
+Deno.test("public completion timeline follows canonical chronology, labels legacy estimates and never publishes outcomes", async () => {
+  const cwd = await Deno.makeTempDir({ prefix: "plantool-public-timeline-" });
+  try {
+    await initProject({ cwd, key: "HIST" });
+    const p = await openProject({ cwd });
+    const milestone = await p.tickets.create({
+      title: "<Public milestone>",
+      kind: "feature",
+      status: "done",
+    });
+    const recent = await p.tickets.create({
+      title: "Recent delivery",
+      status: "done",
+      description: "HIDDEN_DESCRIPTION",
+    });
+    const secret = await p.tickets.create({
+      title: "HIDDEN_MILESTONE",
+      kind: "feature",
+      status: "done",
+      labels: ["confidential"],
+    });
+    const descendant = await p.tickets.create({
+      title: "HIDDEN_HISTORY_CHILD",
+      parentId: secret.id,
+      status: "done",
+    });
+    const cancelled = await p.tickets.create({
+      title: "Cancelled task",
+      status: "cancelled",
+    });
+    async function date(
+      id: string,
+      completedAt: string | null,
+      updatedAt: string,
+    ) {
+      const file = p.dir + "/tickets/" + id.slice(0, 2) + "/" + id + ".json";
+      const r = JSON.parse(await Deno.readTextFile(file));
+      if (completedAt) r.completedAt = completedAt;
+      else delete r.completedAt;
+      r.updatedAt = updatedAt;
+      r.outcome = {
+        summary: "HIDDEN_OUTCOME",
+        verifiedBy: "HIDDEN_VERIFIER",
+        changedFiles: ["HIDDEN_FILE.ts"],
+      };
+      await Deno.writeTextFile(file, JSON.stringify(r));
+    }
+    await date(milestone.id, "2026-12-20T12:00:00Z", "2026-12-24T12:00:00Z");
+    await date(recent.id, null, "2026-12-21T12:00:00Z");
+    await date(secret.id, "2026-12-23T12:00:00Z", "2026-12-23T12:00:00Z");
+    await date(descendant.id, "2026-12-24T12:00:00Z", "2026-12-24T12:00:00Z");
+    const fresh = await openProject({ cwd });
+    const rows = await collectRoadmap(fresh),
+      complete = await collectTimeline(fresh);
+    assert.deepEqual(complete.map((t) => t.id), [
+      descendant.id,
+      secret.id,
+      recent.id,
+      milestone.id,
+    ]);
+    const now = new Date("2026-12-26T12:00:00Z");
+    const snapshot = publicSnapshot(
+      rows,
+      null,
+      now,
+      await fresh.next({
+        limit: Infinity,
+        includeSharedClaims: false,
+        now: now.getTime(),
+      }),
+      complete,
+    );
+    const anchors = new Map(snapshot.tickets.map((t) => [t.anchor, t.key]));
+    assert.deepEqual(
+      snapshot.timeline.map((t) => [anchors.get(t.anchor), t.estimated]),
+      [[fresh.ticketKey(recent), true], [fresh.ticketKey(milestone), false]],
+    );
+    const page = renderPage(snapshot);
+    const panel = page.match(
+      /<section class="next-panel timeline-panel"[\s\S]*?<\/section>/,
+    )![0];
+    assert.match(panel, /Completed milestones/);
+    assert.match(panel, /&lt;Public milestone&gt;/);
+    assert.match(panel, /2026-12-21.*estimated/);
+    assert.ok(panel.includes('datetime="2026-12-20T12:00:00.000Z"'));
+    const recentPanel = panel.slice(panel.indexOf("Recent completions"));
+    assert.ok(
+      recentPanel.indexOf("Recent delivery") <
+        recentPanel.indexOf("Public milestone"),
+    );
+    for (
+      const forbidden of [
+        secret.id,
+        descendant.id,
+        milestone.id,
+        recent.id,
+        cancelled.id,
+        "HIDDEN_MILESTONE",
+        "HIDDEN_HISTORY_CHILD",
+        "HIDDEN_OUTCOME",
+        "HIDDEN_VERIFIER",
+        "HIDDEN_FILE",
+        "HIDDEN_DESCRIPTION",
+      ]
+    ) assert.ok(!page.includes(forbidden), forbidden);
+    assert.ok(!panel.includes("Cancelled task"));
+    await writePublicPage(fresh, cwd + "/site", null, now);
     assert.equal(await Deno.readTextFile(cwd + "/site/index.html"), page);
   } finally {
     await Deno.remove(cwd, { recursive: true });

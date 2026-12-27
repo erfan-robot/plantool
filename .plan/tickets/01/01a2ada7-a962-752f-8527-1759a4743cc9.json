@@ -5,7 +5,7 @@
   "title": "Bring the meaningful CLI planning workflows into the web views",
   "kind": "feature",
   "description": "Give people a clear view of what agents should work on next, what blocks progress and how the plan evolves. GitHub Pages remains a read-only safe snapshot; local web UI can edit the same Git-backed plan.",
-  "status": "todo",
+  "status": "done",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -28,5 +28,18 @@
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T14:42:55.969Z",
-  "updatedAt": "2026-12-25T14:45:15.004Z"
+  "updatedAt": "2026-12-27T00:57:12.690Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Public Next, safe readiness/impact and completion history, plus local canonical Next panel and existing detailed readiness/context; no unsupported browser workflow mutations.",
+    "verifiedBy": "Native children PLAN-98/99/100/101 complete; Pages and real HTTP/emitted browser regressions pass.",
+    "changedFiles": [
+      "tools/export-pages.ts",
+      "src/browser-ticket-views.ts",
+      "src/browser-refresh.ts",
+      "src/browser-entry.ts",
+      "src/ui.ts"
+    ]
+  },
+  "completedAt": "2026-12-27T00:57:12.690Z"
 }

@@ -77,7 +77,7 @@ deno task pages:check
 deno task pages:build
 ```
 
-Open `dist/plantool-pages/index.html` in a browser. Public data is restricted to ticket keys, titles, status, type, priority, hierarchy and blocker links. Use the labels `private`, `confidential` or `no-public` to omit a ticket and its descendants from the dashboard. Never publish sensitive requirements: the source repository itself is public. Descriptions, comments, assignees, code plans and raw records are not included. The page shows its actual Git revision and build time when produced in CI.
+Open `dist/plantool-pages/index.html` in a browser. Public data is restricted to ticket keys, titles, status, type, priority, hierarchy, safe readiness categories, blocker links and completion dates (legacy estimates labeled). Use the labels `private`, `confidential` or `no-public` to omit a ticket and its descendants from the dashboard. Never publish sensitive requirements: the source repository itself is public. Descriptions, comments, assignees, code plans and raw records are not included. The page shows its actual Git revision and build time when produced in CI.
 
 ## Use it in a project
 

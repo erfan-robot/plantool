@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b4ff-073d-7177-950e-f087cafc5d40",
+  "ticketId": "01a2ada7-ab87-707b-8b53-1e375dde59e8",
+  "body": "Public dependency and not-ready filters, allowlisted readiness categories and reverse visible unblock links from canonical roadmap rows.",
+  "author": "Dot",
+  "createdAt": "2026-12-27T00:55:42.141Z"
+}
