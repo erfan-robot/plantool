@@ -34,7 +34,7 @@ export interface SemanticSource {
   chunks: string[];
 }
 export function modelOpt(
-  p: Pick<SemanticProjectHost, "config">,
+  p: { config: Record<string, unknown> },
 ): { model?: string } {
   const semantic = p.config.semantic;
   return typeof semantic === "object" && semantic !== null &&

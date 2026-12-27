@@ -191,3 +191,52 @@ test('typed index resumes committed batches after interruption, rejects malforme
   db.exec('DROP TRIGGER reject_test_chunk');
   const recovered=await p.semantic.update({embedder:base});assert.equal(recovered.changed,2);assert.equal(recovered.sources,35);assert.equal(row().status,'ready');
 });
+
+test('typed ranking sorts equal matches deterministically and rejects corrupt vector rows', async t => {
+  const p = await setup(t);
+  const a = await p.tickets.create({title:'Identical navigation'});
+  const b = await p.tickets.create({title:'Identical navigation'});
+  const { getEmbedder } = await import('../src/embedder.ts');
+  const embedder = await getEmbedder({});
+  await p.semantic.update({embedder});
+  const result = await p.semantic.search('Identical navigation', {embedder});
+  assert.deepEqual(result.hits.map(x=>x.id), [a.id,b.id].sort());
+  const db = await openCache(p.config.projectId);
+  db.prepare('UPDATE embeddings SET vector=?').run(new Uint8Array([0,1]));
+  closeCaches();
+  await assert.rejects(()=>p.semantic.search('navigation',{embedder}), /Invalid semantic cache/);
+  const fallback=await p.semantic.hybrid('navigation',{embedder});
+  assert.equal(fallback.mode,'keyword');
+  assert.match(fallback.fallbackReason,/Invalid semantic cache/);
+  assert.deepEqual(fallback.hits.map(h=>h.id).sort(),[a.id,b.id].sort());
+  assert.equal((await p.tickets.list({limit:Infinity})).length,2);
+});
+test('ranking cache is scoped to the actual database, even with identical generations', async t => {
+  const p = await setup(t);
+  const a=await p.tickets.create({title:'Navigation'});
+  await p.semantic.update();
+  assert.equal((await p.semantic.search('Navigation')).hits[0].id,a.id);
+  const home=process.env.PLANTOOL_HOME;
+  const second=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-sem-second-'));
+  try{
+    process.env.PLANTOOL_HOME=second;
+    assert.equal((await p.semantic.search('Navigation')).hits.length,0);
+    await p.semantic.update();
+    assert.equal((await p.semantic.search('Navigation')).hits[0].id,a.id);
+    // A replacement handle at the same generation must reload rather than reuse.
+    const db=await openCache(p.config.projectId);
+    db.prepare('DELETE FROM embeddings').run();
+    closeCaches();
+    await assert.rejects(()=>p.semantic.search('Navigation'),/Invalid semantic cache/);
+  }finally{closeCaches();process.env.PLANTOOL_HOME=home;await fs.rm(second,{recursive:true,force:true})}
+});
+test('semantic query validates dimensions and finite values before scoring', async t=>{
+  const p=await setup(t);
+  await p.tickets.create({title:'Navigation'});
+  const {getEmbedder}=await import('../src/embedder.ts');
+  const base=await getEmbedder({});
+  await p.semantic.update({embedder:base});
+  const bad={...base,embed:async()=>[new Float32Array([NaN])]};
+  await assert.rejects(()=>p.semantic.search('Navigation',{embedder:bad}),/Invalid embedding vector/);
+  assert.equal((await p.semantic.hybrid('Navigation',{embedder:bad})).mode,'keyword');
+});

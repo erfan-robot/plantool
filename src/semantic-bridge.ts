@@ -1,5 +1,4 @@
 import type { SemanticApi, SemanticProjectHost } from "./semantic-api-types.ts";
-// @deno-types="./semantic-legacy.d.ts"
 import {
   hybridSearch,
   relatedByEmbedding,
@@ -8,7 +7,7 @@ import {
   similarTickets,
   similarToText,
   updateIndex,
-} from "./semantic.js";
+} from "./semantic.ts";
 
 export function semanticApi(p: SemanticProjectHost): SemanticApi {
   return {

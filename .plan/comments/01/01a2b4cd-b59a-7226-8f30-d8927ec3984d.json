@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b4cd-b59a-7226-8f30-d8927ec3984d",
+  "ticketId": "01a2b49e-cbb5-72e3-a178-c6cde8b2c1ab",
+  "body": "Canonical strict semantic.ts replaces the legacy declaration; database-scoped matrix, validated cache rows/query vectors, deterministic ranking and keyword fallback.",
+  "author": "Dot",
+  "createdAt": "2026-12-27T00:01:49.978Z"
+}
