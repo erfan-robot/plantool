@@ -5,7 +5,7 @@
   "title": "Show a compact public milestone and completion timeline",
   "kind": "task",
   "description": "Project safe milestones and completion dates from canonical timeline, with links to visible tickets; consider decision readiness only when safely public. No private context, notes or code plans.",
-  "status": "todo",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,15 +14,26 @@
   "acceptance": [
     {
       "text": "Timeline ordering and visibility match canonical data",
-      "met": false
+      "met": true
     },
     {
       "text": "No private fields or IDs published",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T14:42:56.935Z",
-  "updatedAt": "2026-12-25T14:42:56.935Z"
+  "updatedAt": "2026-12-27T00:57:12.523Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Compact public milestone and completion timeline from canonical paginated completion history, newest first, estimated legacy dates labeled; no raw outcomes or private records.",
+    "verifiedBy": "4 Pages tests including public ordered timeline, hidden parent/descendant exclusion, legacy estimate, cancelled exclusions, escaping and actual static file equality.",
+    "changedFiles": [
+      "tools/export-pages.ts",
+      "deno-tests/pages-check.ts",
+      "README.md"
+    ]
+  },
+  "completedAt": "2026-12-27T00:57:12.523Z"
 }
