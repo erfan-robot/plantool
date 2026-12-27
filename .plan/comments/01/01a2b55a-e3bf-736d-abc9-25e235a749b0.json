@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b55a-e3bf-736d-abc9-25e235a749b0",
+  "ticketId": "01a2ad4e-d80a-7450-8a27-30a81ac96d21",
+  "body": "All semantic typing, interruption audit and installation children complete. Offline runtime graph has no mandatory npm/remote packages; optional real-model provider stays isolated, external real-model opt-in not part of release.",
+  "author": "Dot",
+  "createdAt": "2026-12-27T02:36:02.367Z"
+}

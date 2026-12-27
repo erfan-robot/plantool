@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b55a-e12f-76bc-9b09-05dd5feeac3d",
+  "ticketId": "01a2adbc-854b-7688-ba5c-e04a85db2a42",
+  "body": "Exact corrected candidate e64098198b4aa0916943d7505553129274f33ec8 passed release compatibility on Linux, Windows and macOS. Pin this revision for standalone Deno/Git installation and rollback.",
+  "author": "Dot",
+  "createdAt": "2026-12-27T02:36:01.711Z"
+}

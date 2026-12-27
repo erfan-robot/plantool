@@ -5,7 +5,7 @@
   "title": "Provide a repeatable, simple Deno-first installation and project setup",
   "kind": "task",
   "description": "After TypeScript runtime migration, provide a documented pinned release installation or executable launcher, one-command smoke test and project initialization without Node/npm. Validate on clean Windows, Linux and macOS runners using only Deno and Git, document upgrade and rollback.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -14,7 +14,7 @@
   "acceptance": [
     {
       "text": "Fresh installation and --version, init, next, serve and MCP smoke pass on supported platforms",
-      "met": false
+      "met": true
     },
     {
       "text": "No mandatory npm/Node CLI or external package downloads",
@@ -28,10 +28,17 @@
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T15:05:42.987Z",
-  "updatedAt": "2026-12-27T01:03:19.278Z",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2026-12-27T01:03:19.139Z",
-    "expiresAt": "2026-12-27T02:03:19.139Z"
-  }
+  "updatedAt": "2026-12-27T02:36:01.678Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Exact corrected candidate e64098198b4aa0916943d7505553129274f33ec8 passed release compatibility on Linux, Windows and macOS. Pin this revision for standalone Deno/Git installation and rollback.",
+    "verifiedBy": "GitHub Actions run 52036446475 final attempt jobs macOS 160919378209, Windows 160919379498, Ubuntu 160919380060: all cold-cache installation smoke and full Deno typecheck, 305 core + 4 Pages tests green per platform; one optional external real-model test ignored.",
+    "changedFiles": [
+      "tools/smoke-install.ts",
+      ".github/workflows/release-check.yml",
+      "README.md",
+      "docs/evolution/RELEASE-CANDIDATE.md"
+    ]
+  },
+  "completedAt": "2026-12-27T02:36:01.678Z"
 }

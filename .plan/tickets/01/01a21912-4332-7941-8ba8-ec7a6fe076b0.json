@@ -5,7 +5,7 @@
   "title": "Improve ticket search, inline editing and checklists",
   "kind": "feature",
   "description": "A person opens the ticket list, searches by visible key or stable ID, and gets matching parent or child tickets. From a ticket detail page they change fields directly; each field saves automatically when focus leaves it or its selection changes, with clear saving and error feedback. Checks required by labels appear immediately on the ticket, and the person can add ticket-specific checks alongside them.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
   "labels": [
     "ui",
@@ -55,10 +55,16 @@
       "met": true
     },
     {
-      "text": "Re-run npm run check on a Windows runner with symlink and loopback permissions before closing",
-      "met": false
+      "text": "Re-run the full Deno check on a Windows runner with symlink and loopback permissions before closing (supersedes historical npm check)",
+      "met": true
     }
   ],
   "createdAt": "2026-11-26T18:15:56.978Z",
-  "updatedAt": "2026-11-26T18:34:26.197Z"
+  "updatedAt": "2026-12-27T02:36:02.102Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "All prior UI acceptance criteria and todo items were met; the remaining historical Windows npm gate is superseded by the successful exact Deno Windows release run.",
+    "verifiedBy": "Windows release job 160919379498 smoke and full check passed, including browser, symlink/path and loopback regression tests."
+  },
+  "completedAt": "2026-12-27T02:36:02.102Z"
 }
