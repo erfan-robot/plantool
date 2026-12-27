@@ -5,7 +5,7 @@
   "title": "Migrate remaining Plantool tests and benchmarks to checked TypeScript",
   "kind": "task",
   "description": "Migrate all 66 JavaScript test modules and three JS benchmarks to TypeScript. Retain every test and opt-in test, use explicit typed fixtures/decode boundaries, and add strict type checking for the migrated suite. No broad ts-nocheck, blanket suppression, fake success or removed cases. Work in small batches if necessary.",
-  "status": "todo",
+  "status": "done",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -14,20 +14,20 @@
   "acceptance": [
     {
       "text": "All old test and benchmark bodies have TypeScript counterparts",
-      "met": false
+      "met": true
     },
     {
       "text": "Type-check migrated tests and benchmarks, preserving intentional invalid-input coverage",
-      "met": false
+      "met": true
     },
     {
       "text": "Full Deno suite, quick selection, and Pages build remain green",
-      "met": false
+      "met": true
     }
   ],
   "createdBy": "Dot",
   "createdAt": "2026-12-27T09:19:40.344Z",
-  "updatedAt": "2026-12-27T09:54:54.200Z",
+  "updatedAt": "2026-12-27T10:01:53.791Z",
   "todos": [
     {
       "text": "Type benchmarks and foundational domain tests",
@@ -43,12 +43,17 @@
     },
     {
       "text": "Type browser UI fixtures and tests",
-      "met": false
+      "met": true
     },
     {
       "text": "Verify complete strict Deno suite and quick selection",
-      "met": false
+      "met": true
     }
   ],
-  "assignee": null
+  "assignee": null,
+  "outcome": {
+    "summary": "All 66 former JavaScript tests and three benchmarks now checked TypeScript; no test cases removed. Last 28 targeted cases and all 306 core + 4 Pages tests passed, one real-model opt-in intentionally ignored. Strict runtime + test + benchmark typecheck and Pages export passed. Remaining JS shims tracked in PLAN-207.",
+    "verifiedBy": "deno task check and deno task test:changed; 310 passed, one opt-in ignored, pages:build passed"
+  },
+  "completedAt": "2026-12-27T10:01:53.791Z"
 }
