@@ -1,3 +1,8 @@
+import { present } from './typed-fixtures.ts';
+type EventHandler = (...args: unknown[]) => unknown;
+type Api = (route: string, options?: RequestInit) => Promise<unknown>;
+type FetchOptions = RequestInit & {headers: Headers};
+type Entity = {id:string;title:string};
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -12,27 +17,40 @@ import { statusLabel,priorityLabel } from '../src/browser-workspace.ts';
 import { initProject,openProject } from '../src/index.js';
 import { serve } from '../src/server.ts';
 class Element {
- constructor(fields={}){Object.assign(this,{dataset:{},events:{},queries:new Map(),innerHTML:'',hidden:false,value:'',checked:false,style:{setProperty(){}},classList:{add(){},remove(){}}},fields);}
- querySelectorAll(s){return this.queries.get(s)||[];}querySelector(s){return this.querySelectorAll(s)[0]??null;}
- addEventListener(k,f){this.events[k]=f;}focus(){this.focused=true;}
+ declare dataset: Record<string,string>;
+ declare events: Record<string,EventHandler>;
+ declare queries: Map<string,Element[]>;
+ declare innerHTML: string;
+ declare value: string;
+ declare hidden: boolean;
+ declare checked: boolean;
+ declare focused: boolean;
+ declare id: string;
+ declare classList: {add(...names:string[]):void;remove(...names:string[]):void};
+ declare style: Record<string,unknown>;
+ declare open: boolean;
+
+ constructor(fields:Partial<Element>={}){Object.assign(this,{dataset:{},events:{},queries:new Map(),innerHTML:'',hidden:false,value:'',checked:false,style:{setProperty(){}},classList:{add(){},remove(){}}},fields);}
+ querySelectorAll(s:string){return this.queries.get(s)||[];}querySelector(s:string){return this.querySelectorAll(s)[0]??null;}
+ addEventListener(k:string,f:EventHandler){this.events[k]=f;}focus(){this.focused=true;}
 }
 function fixture(){
  const source=browserTicketViewsScript(),html=renderAppHtml('test');assert.ok(html.includes(source));assert.ok(html.replace(/\s/g,'').includes('=createTicketViews(state,boot,document'));
- const b=vm.createContext({URL,URLSearchParams,Headers,fetch,HTMLInputElement:Element,HTMLSelectElement:Element,CSS:{escape:x=>x}});
+ const b=vm.createContext({URL,URLSearchParams,Headers,fetch,HTMLInputElement:Element,HTMLSelectElement:Element,CSS:{escape:(x:string)=>x}});
  vm.runInContext(browserFoundationScript()+'\n'+source,b);const state=b.createBrowserState();
  state.projectId='a1b2c3d4e5f6';state.project={id:state.projectId,name:'<Project>',key:'P',available:true};state.view='overview';
- const nodes=new Map(),node=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id);},doc={getElementById:node},calls=[];
+ const nodes=new Map<string,Element>(),node=(id:string)=>{if(!nodes.has(id))nodes.set(id,new Element());return present(nodes.get(id));},doc={getElementById:node},calls:unknown[]=[];
  const boot={statuses:['todo','in_planning','in_progress','done']};
- const make=(api,loadTree=async()=>calls.push('load'))=>b.createTicketViews(state,boot,doc,{api,esc,statusLabel,priorityLabel,typeIcon:esc,priorityIcon:esc,lozenge:esc,avatarHtml:esc,appPath,ticketHref:t=>appPath(state.projectId,'list-ticket',t.id),keyOf:t=>t.key||'',findTicket:id=>state.items.find(t=>t.id===id),ancestorsOf:id=>{const out=[];let t=state.items.find(t=>t.id===id);while(t?.parentId){t=state.items.find(p=>p.id===t.parentId);if(!t)break;out.push(t);}return out;},flash:(...a)=>calls.push(a),loadTree,openTicket:async(id)=>calls.push(['open',id])},b.decodeNextTickets);
+ const make=(api:Api,loadTree:()=>Promise<unknown>=async()=>calls.push('load'))=>b.createTicketViews(state,boot,doc,{api,esc,statusLabel,priorityLabel,typeIcon:esc,priorityIcon:esc,lozenge:esc,avatarHtml:esc,appPath,ticketHref:(t:Entity)=>appPath(state.projectId,'list-ticket',t.id),keyOf:(t:{key?:string})=>t.key||'',findTicket:(id:string)=>state.items.find((t:Entity)=>t.id===id),ancestorsOf:(id:string)=>{const out:Entity[]=[];let t=state.items.find((t:Entity)=>t.id===id);while(t?.parentId){t=state.items.find((p:Entity)=>p.id===t.parentId);if(!t)break;out.push(t);}return out;},flash:(...a:unknown[])=>calls.push(a),loadTree,openTicket:async(id:string)=>calls.push(['open',id])},b.decodeNextTickets);
  return {b,state,node,calls,make};
 }
-const row=(id,more={})=>({id,key:'P-'+id,title:'Ticket '+id,kind:'task',status:'todo',priority:'normal',parentId:null,childCount:0,labels:[],updatedAt:new Date().toISOString(),...more});
+const row=(id:string,more={})=>({id,key:'P-'+id,title:'Ticket '+id,kind:'task',status:'todo',priority:'normal',parentId:null,childCount:0,labels:[],updatedAt:new Date().toISOString(),...more});
 
 test('emitted overview and board consume real scoped Next and revision-guarded status API',async t=>{
  const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-ticket-views-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd});
  const p=await openProject({cwd});const seed=await p.tickets.create({title:'<Ready>'});const app=await serve({cwd,port:0});t.after(()=>new Promise(r=>{app.server.close(r);app.server.closeAllConnections?.();}));
- const f=fixture();f.state.projectId=app.defaultProjectId;const raw=await(await fetch(app.url)).text(),csrf=/"csrf":"([a-f0-9]+)"/.exec(raw)[1];
- const api=f.b.createBrowserApi({csrf},()=>f.state.projectId,(u,o)=>{const headers=new Headers(o.headers);if(o.method&&o.method!=='GET')headers.set('origin',new URL(app.url).origin);return fetch(app.url+u,{...o,headers});});f.state.items=(await api('/api/tree')).items;
+ const f=fixture();f.state.projectId=app.defaultProjectId;const raw=await(await fetch(app.url)).text(),csrf=present(/"csrf":"([a-f0-9]+)"/.exec(raw))[1];
+ const api=f.b.createBrowserApi({csrf},()=>f.state.projectId,(u:string,o:FetchOptions)=>{const headers=new Headers(o.headers);if(o.method&&o.method!=='GET')headers.set('origin',new URL(app.url).origin);return fetch(app.url+u,{...o,headers});});f.state.items=(await api('/api/tree')).items;
  const views=f.make(api,async()=>{f.state.items=(await api('/api/tree')).items;});await views.renderSummary();
  assert.match(f.node('summary-grid').innerHTML,/Ready to start/);assert.match(f.node('summary-next').innerHTML,/&lt;Ready&gt;/);assert.match(f.node('summary-next').innerHTML,/next-why/);
  const n=f.b.decodeNextTickets(await api('/api/next'));assert.equal(n[0].id,seed.id);assert.throws(()=>f.b.decodeNextTickets([{id:'bad'}]),/Invalid Next/);
@@ -42,24 +60,24 @@ test('emitted overview and board consume real scoped Next and revision-guarded s
 
 test('board filters, configured columns, keyboard move and late project switch prevention',async()=>{
  const f=fixture();f.state.view='board';f.state.items=[row('a',{childCount:1,title:'<Parent>'}),row('b',{parentId:'a',title:'Child',labels:['<unsafe>']}),row('c',{kind:'bug',status:'in_progress'})];
- const requests=[];let pending=false,resolve;const views=f.make(async(u,o)=>{requests.push([u,o]);if(pending){await new Promise(r=>{resolve=r;});return {revision:'rev'};}return u.endsWith('/versioned')?{revision:'rev'}:{};});
- views.installBoard();f.node('board-parent').value='a';f.node('board-leaves').checked=true;assert.deepEqual(Array.from(views.boardItems(),x=>x.id),['b']);
+ const requests:Array<[string,RequestInit|undefined]>=[];let pending=false,resolve:(()=>void)|undefined;const views=f.make(async(u:string,o?:RequestInit)=>{requests.push([u,o]);if(pending){await new Promise<void>(r=>{resolve=r;});return {revision:'rev'};}return u.endsWith('/versioned')?{revision:'rev'}:{};});
+ views.installBoard();f.node('board-parent').value='a';f.node('board-leaves').checked=true;assert.deepEqual(Array.from(views.boardItems(),(x:unknown)=>(x as Entity).id),['b']);
  f.node('board-search').value='missing';assert.equal(views.boardItems().length,0);f.node('board-search').value='';f.node('board-parent').value='';
  const card=new Element({dataset:{cardId:'b',status:'todo'}});f.node('board').queries.set('.card',[card]);f.node('board').queries.set('[data-card-id="b"]',[card]);views.renderBoard();assert.match(f.node('board').innerHTML,/&lt;unsafe&gt;/);assert.match(f.node('board').innerHTML,/data-col-status="in_planning"/);
- card.events.keydown({key:'ArrowRight',altKey:true,preventDefault(){}});await new Promise(r=>setTimeout(r,0));assert.equal(JSON.parse(requests.at(-1)[1].body).status,'in_planning');assert.equal(card.focused,true);
- requests.length=0;pending=true;const moving=views.moveCard('b','done');f.state.projectGeneration++;f.state.projectId='a1b2c3d4e5f7';resolve();assert.equal(await moving,false);assert.equal(requests.length,1,'no PATCH may cross a project switch');
+ card.events.keydown({key:'ArrowRight',altKey:true,preventDefault(){}});await new Promise(r=>setTimeout(r,0));assert.equal(JSON.parse(String(present(requests.at(-1))[1]?.body)).status,'in_planning');assert.equal(card.focused,true);
+ requests.length=0;pending=true;const moving=views.moveCard('b','done');f.state.projectGeneration++;f.state.projectId='a1b2c3d4e5f7';present(resolve)();assert.equal(await moving,false);assert.equal(requests.length,1,'no PATCH may cross a project switch');
 });
 
 test('late Next response is ignored after another project or view is selected',async()=>{
- const f=fixture();f.state.items=[row('a')];let resolve;const views=f.make(()=>new Promise(r=>{resolve=r;}));const pending=views.renderSummary();f.state.projectGeneration++;f.state.projectId='a1b2c3d4e5f7';f.node('summary-next').innerHTML='new project';resolve([{id:'bad'}]);await pending;assert.equal(f.node('summary-next').innerHTML,'new project');
+ const f=fixture();f.state.items=[row('a')];let resolve:((value:unknown)=>void)|undefined;const views=f.make(()=>new Promise(r=>{resolve=r;}));const pending=views.renderSummary();f.state.projectGeneration++;f.state.projectId='a1b2c3d4e5f7';f.node('summary-next').innerHTML='new project';present(resolve)([{id:'bad'}]);await pending;assert.equal(f.node('summary-next').innerHTML,'new project');
 });
 
 test('Next refresh follows changed readiness without using mutation routes; stale responses cannot undo fresh queue',async t=>{
  const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-next-refresh-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd});
  const p=await openProject({cwd});const parent=await p.tickets.create({title:'<Urgent parent>',priority:'urgent'});const child=await p.tickets.create({title:'Child ready',parentId:parent.id});
  const other=await p.tickets.create({title:'Other ready'});const app=await serve({cwd,port:0});t.after(()=>new Promise(r=>{app.server.close(r);app.server.closeAllConnections?.();}));
- const f=fixture();f.state.projectId=app.defaultProjectId;const raw=await(await fetch(app.url)).text(),csrf=/"csrf":"([a-f0-9]+)"/.exec(raw)[1];
- const api=f.b.createBrowserApi({csrf},()=>f.state.projectId,(u,o)=>fetch(app.url+u,o));f.state.items=(await api('/api/tree')).items;
+ const f=fixture();f.state.projectId=app.defaultProjectId;const raw=await(await fetch(app.url)).text(),csrf=present(/"csrf":"([a-f0-9]+)"/.exec(raw))[1];
+ const api=f.b.createBrowserApi({csrf},()=>f.state.projectId,(u:string,o:FetchOptions)=>fetch(app.url+u,o));f.state.items=(await api('/api/tree')).items;
  const views=f.make(api);await views.renderSummary();
  let markup=f.node('summary-next').innerHTML;
  assert.match(markup,/Urgent \(inherited\)/);assert.match(markup,/&lt;Urgent parent&gt;/);assert.ok(markup.indexOf('Child ready')<markup.indexOf('Other ready'));
@@ -68,9 +86,9 @@ test('Next refresh follows changed readiness without using mutation routes; stal
  await views.refreshNext();markup=f.node('summary-next').innerHTML;assert.ok(!markup.includes('Child ready'));assert.match(markup,/Other ready/);
  assert.equal((await p.tickets.get(other.id)).status,'todo');
  // Two overlapping reads in the same scope: the older result cannot repaint.
- const n=await api('/api/next');let resolve;let calls=0;
+ const n=await api('/api/next');let resolve:((value:unknown)=>void)|undefined;let calls=0;
  const race=f.make(async()=>{if(++calls===1)return new Promise(r=>{resolve=r});return n});
- const old=race.refreshNext();await race.refreshNext();const fresh=f.node('summary-next').innerHTML;resolve([]);await old;assert.equal(f.node('summary-next').innerHTML,fresh);
+ const old=race.refreshNext();await race.refreshNext();const fresh=f.node('summary-next').innerHTML;present(resolve)([]);await old;assert.equal(f.node('summary-next').innerHTML,fresh);
 });
 test('overview polls Next even when the version hash is unchanged (lease expiry)',async()=>{
  const {browserRefreshScript}=await import('../src/browser-refresh.ts');

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b6f3-1592-7da4-88b5-2bc1f91455df",
+  "ticketId": "01a2b6cc-6d38-7f2d-ae96-008bccce56c0",
+  "body": "All 66 former JavaScript tests and three benchmarks now checked TypeScript; no test cases removed. Last 28 targeted cases and all 306 core + 4 Pages tests passed, one real-model opt-in intentionally ignored. Strict runtime + test + benchmark typecheck and Pages export passed. Remaining JS shims tracked in PLAN-207.",
+  "author": "Dot",
+  "createdAt": "2026-12-27T10:01:53.810Z"
+}
