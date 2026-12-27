@@ -1,3 +1,6 @@
+import { present } from './typed-fixtures.ts';
+type EventHandler = (...args: unknown[]) => unknown;
+type FetchOptions = RequestInit & {headers: Headers};
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -11,10 +14,25 @@ import { initProject, openProject } from '../src/index.js';
 import { serve } from '../src/server.ts';
 
 class Element {
-  constructor(values={}){Object.assign(this,{handlers:{},hidden:false,textContent:'',value:'',className:'',dataset:{},disabled:false,classList:{add(){}}},values);}
-  addEventListener(name,fn){this.handlers[name]=fn;}
-  querySelector(sel){return sel==='#projects-retry'?this.retry:null;}
-  querySelectorAll(sel){return sel==='[data-open-project]'?(this.anchors||[]):(this.buttons||[]);}
+ declare dataset: Record<string,string>;
+ declare handlers: Record<string,EventHandler>;
+ declare innerHTML: string;
+ declare textContent: string;
+ declare value: string;
+ declare hidden: boolean;
+ declare disabled: boolean;
+ declare focused: boolean;
+ declare id: string;
+ declare anchors: Element[];
+ declare buttons: Element[];
+ declare retry: Element;
+ declare className: string;
+ declare classList: {add(...names:string[]):void};
+
+  constructor(values:Partial<Element>={}){Object.assign(this,{handlers:{},hidden:false,textContent:'',value:'',className:'',dataset:{},disabled:false,classList:{add(){}}},values);}
+  addEventListener(name:string,fn:EventHandler){this.handlers[name]=fn;}
+  querySelector(sel:string){return sel==='#projects-retry'?this.retry:null;}
+  querySelectorAll(sel:string){return sel==='[data-open-project]'?(this.anchors||[]):(this.buttons||[]);}
   focus(){this.focused=true;}
 }
 function emitted(){
@@ -23,16 +41,16 @@ function emitted(){
  const browser=vm.createContext({URL,URLSearchParams,Headers,fetch,HTMLInputElement:Element});
  vm.runInContext(browserFoundationScript()+'\n'+source,browser);return browser;
 }
-const json=v=>JSON.parse(JSON.stringify(v));
+const json=(v:unknown)=>JSON.parse(JSON.stringify(v));
 test('emitted project registry uses real local endpoints and rejects malformed response without replacing current projects',async t=>{
   const root=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-browser-projects-'));t.after(()=>fs.rm(root,{recursive:true,force:true}));
   const home=path.join(root,'home'),old=process.env.PLANTOOL_HOME;process.env.PLANTOOL_HOME=home;t.after(()=>{if(old===undefined)delete process.env.PLANTOOL_HOME;else process.env.PLANTOOL_HOME=old;});
   const first=path.join(root,'first'),second=path.join(root,'second');await fs.mkdir(first);await fs.mkdir(second);await initProject({cwd:first,name:'First'});await initProject({cwd:second,name:'Second'});
   const app=await serve({cwd:first,port:0});t.after(()=>new Promise(r=>app.server.close(r)));
-  const csrf=/"csrf":"([a-f0-9]+)"/.exec(await(await fetch(app.url)).text())[1],browser=emitted(),state=browser.createBrowserState();
-  const api=browser.createBrowserApi({csrf},()=>state.projectId,(url,opts)=>fetch(app.url+url,{...opts,headers:new Headers([...opts.headers,['origin',app.url]])}));
+  const csrf=present(/"csrf":"([a-f0-9]+)"/.exec(await(await fetch(app.url)).text()))[1],browser=emitted(),state=browser.createBrowserState();
+  const api=browser.createBrowserApi({csrf},()=>state.projectId,(url:string,opts:FetchOptions)=>fetch(app.url+url,{...opts,headers:new Headers([...opts.headers,['origin',app.url]])}));
   const registry=browser.createProjectRegistry(state,api);
-  await registry.loadProjects();assert.ok(registry.findProject(app.project.key.toLowerCase()));assert.equal(state.defaultProjectId,app.defaultProjectId);
+  await registry.loadProjects();assert.ok(registry.findProject(present(app.project).key.toLowerCase()));assert.equal(state.defaultProjectId,app.defaultProjectId);
   state.projectId=app.defaultProjectId;
   const added=await registry.addProject(second);assert.equal(added.name,'Second');await registry.loadProjects();assert.equal(registry.findProject(added.id).name,'Second');
   await registry.removeProject(added.id);await registry.loadProjects();assert.equal(registry.findProject(added.id),null);
@@ -48,10 +66,10 @@ test('emitted registry table escapes content and typed project view binds add, o
  const html=b.renderProjectTable(state,'',ports);assert.ok(html.includes('&lt;script&gt;unsafe&lt;/script&gt;'));assert.ok(html.includes('&quot;quoted&quot;'));assert.ok(!html.includes('<script>unsafe</script>'));
  assert.ok(b.renderProjectTable(state,'no match',ports).includes('No projects match'));
  const anchor=new Element({dataset:{openProject:id}}),button=new Element({dataset:{removeProject:id}}),host=new Element({anchors:[anchor],buttons:[button]});
- const elements={'projects-table':host,'projects-filter':new Element(),'project-add-open':new Element(),'project-add-form':new Element(),'project-add-path':new Element(),'project-add-status':new Element(),'project-add-cancel':new Element()};
- const doc={getElementById:key=>elements[key]},calls=[];
- const registry={loadProjects:async()=>calls.push('load'),addProject:async path=>{calls.push(['add',path]);return {name:'New',key:'NEW'};},removeProject:async ref=>calls.push(['remove',ref])};
- const view=b.createProjectView(state,doc,{...ports,registry,selectProject:async ref=>calls.push(['select',ref]),setView:which=>calls.push(['view',which]),updateTicketUrl:(...args)=>calls.push(['url',...args])});
+ const elements:Record<string,Element>={'projects-table':host,'projects-filter':new Element(),'project-add-open':new Element(),'project-add-form':new Element(),'project-add-path':new Element(),'project-add-status':new Element(),'project-add-cancel':new Element()};
+ const doc={getElementById:(key:string)=>elements[key]},calls:unknown[]=[];
+ const registry={loadProjects:async()=>calls.push('load'),addProject:async (path:string)=>{calls.push(['add',path]);return {name:'New',key:'NEW'};},removeProject:async (ref:string)=>calls.push(['remove',ref])};
+ const view=b.createProjectView(state,doc,{...ports,registry,selectProject:async (ref:string)=>calls.push(['select',ref]),setView:(which:string)=>calls.push(['view',which]),updateTicketUrl:(...args:unknown[])=>calls.push(['url',...args])});
  view.install();view.renderProjects();assert.equal(host.innerHTML,html);
  await anchor.handlers.click({button:0,preventDefault:()=>calls.push('prevent')});
  assert.deepEqual(json(calls),['prevent',['select',id],['view','overview'],['url',null,null,'push',{view:'overview'}]]);

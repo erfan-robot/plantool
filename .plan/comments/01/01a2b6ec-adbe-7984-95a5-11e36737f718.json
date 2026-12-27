@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b6ec-adbe-7984-95a5-11e36737f718",
+  "ticketId": "01a2b6cc-6d38-7f2d-ae96-008bccce56c0",
+  "body": "Batch 5: nine emitted-browser tests and fixtures converted (decisions, design, documents/editor, foundation, method panels, projects, roadmap, search). Strict type check, 26 targeted tests, full 306 core + 4 Pages tests passed, one real-model opt-in ignored. 56 of 66 tests are now TypeScript; 10 browser modules remain.",
+  "author": "Dot",
+  "createdAt": "2026-12-27T09:54:54.014Z"
+}
