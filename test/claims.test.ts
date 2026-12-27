@@ -1,4 +1,5 @@
-import test from 'node:test';
+import test, {type TestContext} from 'node:test';
+import {present} from './typed-fixtures.ts';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -7,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { initProject, openProject } from '../src/index.js';
 import { gitCommonDir } from '../src/claims.js';
 
-const git = (cwd, ...args) => execFileSync('git', args, { cwd, stdio: 'pipe', env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' } }).toString();
+const git = (cwd:string, ...args:string[]) => execFileSync('git', args, { cwd, stdio: 'pipe', env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' } }).toString();
 let hasGit = true; try { execFileSync('git', ['--version'], { stdio: 'pipe' }); } catch { hasGit = false; }
 
 test('claims are shared between git worktrees of the same repository', { skip: !hasGit && 'git not installed' }, async t => {
@@ -19,12 +20,12 @@ test('claims are shared between git worktrees of the same repository', { skip: !
   const p1 = await openProject({ cwd: main }); const ticket = await p1.tickets.create({ title: 'Shared work' }); const other = await p1.tickets.create({ title: 'Other work' });
   git(main, 'add', '-A'); git(main, 'commit', '-qm', 'plan');
   const wt = path.join(base, 'wt'); git(main, 'worktree', 'add', '-q', wt);
-  assert.equal(await fs.realpath(await gitCommonDir(wt)), await fs.realpath(path.join(main, '.git')));
+  assert.equal(await fs.realpath(present(await gitCommonDir(wt))), await fs.realpath(path.join(main, '.git')));
   const p2 = await openProject({ cwd: wt });
   await p1.claim(ticket.id, { agent: 'alice' });
   assert.ok(!(await p2.next({ limit: 10 })).some(r => r.id === ticket.id), 'claimed elsewhere is not offered');
   assert.ok((await p2.next({ limit: 10, includeSharedClaims: false })).some(r => r.id === ticket.id), 'committed-plan snapshot ignores machine-local shared claims');
-  await assert.rejects(p2.claim(ticket.id, { agent: 'bob' }), e => e.code === 'CONFLICT' && /another worktree/.test(e.message));
+  await assert.rejects(p2.claim(ticket.id, { agent: 'bob' }), e => e instanceof Error && 'code' in e && e.code === 'CONFLICT' && /another worktree/.test(e.message));
   await p2.claim(other.id, { agent: 'bob' });
   assert.ok(!(await p1.next({ limit: 10 })).some(r => r.id === other.id));
   await p1.release(ticket.id, { agent: 'alice' });
@@ -50,10 +51,10 @@ test('registry serializes competing worktrees and fails closed on corrupt bytes 
   git(main,'add','-A');git(main,'commit','-qm','plan');
   const wt=path.join(base,'wt');git(main,'worktree','add','-q',wt);
   const p2=await openProject({cwd:wt});
-  const now=Date.now(), lease=agent=>({agent,claimedAt:new Date(now).toISOString(),expiresAt:new Date(now+60000).toISOString()});
+  const now=Date.now(), lease=(agent:string)=>({agent,claimedAt:new Date(now).toISOString(),expiresAt:new Date(now+60000).toISOString()});
   const competing=await Promise.allSettled([sharedClaim(p1,ticket.id,lease('alice'),{now}),sharedClaim(p2,ticket.id,lease('bob'),{now})]);
   assert.equal(competing.filter(x=>x.status==='fulfilled').length,1);
-  assert.equal(competing.find(x=>x.status==='rejected').reason.code,'CONFLICT');
+  assert.equal(present(competing.find(x=>x.status==='rejected')).reason.code,'CONFLICT');
   const claimDir=path.join(home,'claims',(await fs.readdir(path.join(home,'claims')))[0]);
   const file=path.join(claimDir,'claims.json'), good=await fs.readFile(file,'utf8');
   for(const corrupt of ['{',JSON.stringify({schemaVersion:2,claims:{}}),JSON.stringify({schemaVersion:1,claims:[]}),JSON.stringify({schemaVersion:1,claims:{[ticket.id]:{...lease('alice'),worktree:main,expiresAt:'invalid'}}})]){
@@ -118,20 +119,20 @@ test('workflow enforces shared lease ownership and restores only a proven failed
   try {await assert.rejects(()=>p2.claim(ticket.id,{agent:'bob',force:true}),/injected before write/);}
   finally {p2.tickets.update=update;}
   assert.deepEqual(await claimsElsewhere(p2),before,'failed takeover restores exact prior lease');
-  assert.equal((await p1.tickets.get(ticket.id)).assignee.agent,alice.assignee.agent);
+  assert.equal(present((await p1.tickets.get(ticket.id)).assignee).agent,present(alice.assignee).agent);
   const bob=await p2.claim(ticket.id,{agent:'bob',force:true});
   await assert.rejects(()=>p1.finish(ticket.id,{agent:'alice'}),{code:'CONFLICT'});
   await assert.rejects(()=>p1.release(ticket.id,{agent:'alice'}),{code:'CONFLICT'});
   assert.equal((await p1.tickets.get(ticket.id)).status,'in_progress');
-  assert.equal((await claimsElsewhere(p1)).get(ticket.id).expiresAt,bob.assignee.expiresAt);
+  assert.equal(present((await claimsElsewhere(p1)).get(ticket.id)).expiresAt,present(bob.assignee).expiresAt);
   await p2.finish(ticket.id,{agent:'bob'});
   assert.equal((await claimsElsewhere(p1)).has(ticket.id),false);
   // An error after a real ticket write must not erase the new reservation.
   p2.tickets.update=async(...args)=>{await update(...args);throw new Error('injected after write');};
   try {await assert.rejects(()=>p2.claim(uncertain.id,{agent:'bob'}),/injected after write/);}
   finally {p2.tickets.update=update;}
-  assert.equal((await claimsElsewhere(p1)).get(uncertain.id).agent,'bob');
+  assert.equal(present((await claimsElsewhere(p1)).get(uncertain.id)).agent,'bob');
   await assert.rejects(()=>p1.claim(uncertain.id,{agent:'alice'}),{code:'CONFLICT'});
-  assert.equal((await p2.tickets.get(uncertain.id)).assignee.agent,'bob');
+  assert.equal(present((await p2.tickets.get(uncertain.id)).assignee).agent,'bob');
   await p2.release(uncertain.id,{agent:'bob'});
 });

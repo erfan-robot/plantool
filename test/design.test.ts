@@ -1,14 +1,17 @@
-import test from 'node:test';
+import test, {type TestContext} from 'node:test';
+import {present,malformed} from './typed-fixtures.ts';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import type {Project} from '../src/project-api-types.ts';
+import type {CheckResult,Schema} from '../src/planning-types.ts';
 import { initProject, openProject, normalizeSchema } from '../src/index.js';
 
-async function project(t) { const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'plantool design ')); t.after(() => fs.rm(cwd, { recursive: true, force: true })); await initProject({ cwd, name: 'Shop' }); return openProject({ cwd }); }
-const codes = r => r.errors.map(e => e.code);
+async function project(t:TestContext) { const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'plantool design ')); t.after(() => fs.rm(cwd, { recursive: true, force: true })); await initProject({ cwd, name: 'Shop' }); return openProject({ cwd }); }
+const codes = (r:CheckResult) => r.errors.map(e => e.code);
 
-async function shop(p) {
+async function shop(p:Project) {
   await p.types.set('User', { email: 'string', firstName: 'string', lastName: 'string' });
   await p.components.create({ kind: 'service', name: 'UserService' });
   await p.components.create({ kind: 'method', name: 'getUser', parentId: 'UserService' });
@@ -64,7 +67,7 @@ test('contracts are central and versioned; changes list affected consumers', asy
   const change = await p.tickets.create({ title: 'Extend getUser' });
   await p.codePlan.add(change.id, 'changes', 'UserService.getUser');
   const w = (await p.check()).warnings.find(x => x.code === 'CHANGE_AFFECTS_CONSUMERS');
-  assert.deepEqual(w.consumers, [consumer.id]);
+  assert.deepEqual(present(w).consumers, [consumer.id]);
 });
 
 test('consumers wait for provider tickets in next and readiness', async t => {
@@ -85,9 +88,9 @@ test('provider/consumer cycles are reported', async t => {
 test('context packets include the resolved code plan and referenced types', async t => {
   const p = await project(t); const { consumer } = await shop(p);
   const ctx = await p.context(consumer.id, { budget: 20000 });
-  assert.equal(ctx.codePlan.consumes[0].name, 'UserService.getUser');
-  assert.deepEqual(ctx.codePlan.consumes[0].requires, ['userId', 'email:string']);
-  assert.ok(ctx.codePlan.types.User); assert.equal(ctx.readiness.ready, false);
+  assert.equal(present(present(ctx.codePlan).consumes)[0].name, 'UserService.getUser');
+  assert.deepEqual(present(present(ctx.codePlan).consumes)[0].requires, ['userId', 'email:string']);
+  assert.ok(present(ctx.codePlan).types.User); assert.equal(ctx.readiness.ready, false);
   await assert.rejects(()=>p.context(consumer.id,{budget:600}),{code:"VALIDATION"});
   const small = await p.context(consumer.id, { budget: 1800 });
   assert.ok(Buffer.byteLength(JSON.stringify(small, null, 2)) <= 1800);
@@ -121,7 +124,7 @@ test('contract changes are classified and affected consumers reported', async t 
   const input = await p.contracts.set('UserService.getUser', { input: { userId: 'string', tenant: 'string' } });
   assert.deepEqual(input.impact.changes.map(c => [c.path, c.change, c.breaking]), [['tenant', 'added-required', true]]);
   assert.deepEqual(input.impact.affectedConsumers.map(a => a.ticketId), [consumer.id], 'consumer provides only userId');
-  assert.equal(input.version, 2); assert.equal((await p.contracts.get('UserService.getUser')).history[0].version, 1);
+  assert.equal(input.version, 2); assert.equal(present((await p.contracts.get('UserService.getUser')).history)[0].version, 1);
   const widen = await p.contracts.set('UserService.getUser', { input: { userId: 'string', tenant: 'string?' } });
   assert.equal(widen.impact.breaking, false);
 });
@@ -157,7 +160,7 @@ test('a mock unblocks the consumer that needs only a mock; a full consumer still
   assert.equal((await p.context(checkout.id)).readiness.ready, false);
   await p.tickets.update(full.id, { status: 'done' }, { force: true });
   assert.equal((await p.context(checkout.id)).readiness.ready, true);
-  await assert.rejects(p.codePlan.add(cart.id, 'implements', 'UserService', { needs: 'mock' }), { code: 'VALIDATION' });
+  await assert.rejects(p.codePlan.add(cart.id, 'implements', 'UserService', malformed<{stage?:'mock'|'full'}>({needs:'mock'})), { code: 'VALIDATION' });
 });
 
 test('check warns when a full consumer has only a mock planned', async t => {
@@ -179,7 +182,7 @@ test('check suggests linking a ticket that names another ticket without a relati
   const p = await project(t);
   const pay = await p.tickets.create({ title: 'Set up payment provider' });
   const checkout = await p.tickets.create({ title: 'Checkout page', description: 'Needs the Set up payment provider work first.' });
-  const hit = r => r.warnings.some(w => w.code === 'UNLINKED_MENTION' && w.ticketId === checkout.id && w.otherId === pay.id);
+  const hit = (r:CheckResult) => r.warnings.some(w => w.code === 'UNLINKED_MENTION' && w.ticketId === checkout.id && w.otherId === pay.id);
   assert.ok(hit(await p.check()));
   await p.relations.add(pay.id, checkout.id, 'blocks');
   assert.ok(!hit(await p.check()));
@@ -190,13 +193,13 @@ test('typed schema boundary preserves own JSON property names and rejects inheri
   assert.equal(canonical.normalizeSchema,normalizeSchema);
   const own=canonical.normalizeSchema(JSON.parse('{"__proto__":"string","constructor":"number"}'));
   assert.equal(Object.getPrototypeOf(own.properties),Object.prototype);
-  assert.equal(Object.hasOwn(own.properties,"__proto__"),true);
+  assert.equal(Object.hasOwn(present(own.properties),"__proto__"),true);
   assert.deepEqual(JSON.parse(JSON.stringify(own)).properties,JSON.parse('{"__proto__":{"type":"string"},"constructor":{"type":"number"}}'));
   assert.deepEqual(canonical.schemaAt(own,["__proto__"],new Map()),{type:"string"});
   assert.equal(canonical.schemaAt(own,["toString"],new Map()),null);
   assert.throws(()=>canonical.normalizeSchema({type:"object",properties:{},required:["toString"]}),{code:"VALIDATION"});
   assert.throws(()=>canonical.normalizeSchema({type:"object",properties:42}),{code:"VALIDATION"});
-  const recursive={type:"array",items:{$ref:"Loop"}};
+  const recursive:Schema={type:"array",items:{$ref:"Loop"}};
   assert.equal(canonical.schemaAt(recursive,["value"],new Map([["Loop",{schema:recursive}]])),null);
 });
 
@@ -221,7 +224,7 @@ test('canonical design graph selects relevant stages in stable order, including 
   assert.equal(model.stageOf(await p.tickets.get(mock.id),child.id),'mock','unrelated full stage must not change mock stage');
   assert.deepEqual(model.providerEdges.filter(e=>e.targetId===consumer.id).map(e=>[e.sourceId,e.stage]),[[mock.id,'mock']]);
   assert.deepEqual(model.providerEdges.filter(e=>e.targetId===requested.id).map(e=>[e.sourceId,e.stage]),[[full.id,'full']]);
-  assert.deepEqual((await p.codePlan.get(consumer.id)).consumes[0].requires,['x','y']);
+  assert.deepEqual(present((await p.codePlan.get(consumer.id)).consumes)[0].requires,['x','y']);
   assert.deepEqual(buildDesignModel(comps,[],[],tickets.filter(t=>t.id!==mock.id)).providerEdges.filter(e=>e.targetId===consumer.id).map(e=>[e.sourceId,e.stage]),[[full.id,'full']]);
   assert.deepEqual(model.providersOf('missing'),[]);
 });
@@ -230,7 +233,7 @@ test('design shape rejects malformed direct code-plan fields and ambiguous compo
   const p=await project(t), a=await p.components.create({kind:'function',name:'a'}), b=await p.components.create({kind:'function',name:'b'}), ticket=await p.tickets.create({title:'Shape'});
   const before=await p.tickets.getVersioned(ticket.id);
   for(const entry of [{component:a.id,requires:'bad'},{component:a.id,provides:[null]},{component:a.id,stage:'mock'},{component:a.id,requires:[' ']}]){
-    await assert.rejects(()=>p.tickets.update(ticket.id,{codePlan:{consumes:[entry]}}),{code:'VALIDATION'});
+    await assert.rejects(()=>p.tickets.update(ticket.id,{codePlan:malformed<Parameters<typeof p.tickets.update>[1]["codePlan"]>({consumes:[entry]})}),{code:'VALIDATION'});
   }
   assert.equal((await p.tickets.getVersioned(ticket.id)).revision,before.revision);
   assert.throws(()=>validateCodePlanShape({implements:[null]}),{code:'VALIDATION'});
@@ -243,7 +246,7 @@ test('design shape rejects malformed direct code-plan fields and ambiguous compo
 
 test('schema impact traverses nested arrays, recursive references and own property names',async t=>{
   const {diffSchemas}=await import('../src/schema-impact.ts');
-  const empty=new Map(),output={side:'output',typesBefore:empty,typesAfter:empty};
+  const empty=new Map<string,{schema:Schema}>(),output={side:'output' as const,typesBefore:empty,typesAfter:empty};
   assert.deepEqual(diffSchemas(normalizeSchema('integer[][]'),normalizeSchema('string[][]'),output),[
     {side:'output',path:'',change:'type',breaking:true,from:'integer',to:'string'}
   ]);
@@ -251,7 +254,7 @@ test('schema impact traverses nested arrays, recursive references and own proper
   assert.equal(diffSchemas(normalizeSchema('number'),normalizeSchema('integer'),{...output,side:'input'})[0].breaking,true);
   const old=normalizeSchema({toString:'string'}), next=normalizeSchema({constructor:'string'});
   assert.deepEqual(diffSchemas(old,next,output).map(x=>[x.path,x.change,x.breaking]),[['toString','removed',true],['constructor','added-required',false]]);
-  const loop={type:'array',items:{$ref:'Loop'}};
+  const loop:Schema={type:'array',items:{$ref:'Loop'}};
   const loopTypes=new Map([['Loop',{schema:loop}]]);
   assert.deepEqual(diffSchemas({$ref:'Loop'},{$ref:'Loop'},{...output,typesBefore:loopTypes,typesAfter:loopTypes}),[]);
   const before=new Map([['Node',{schema:normalizeSchema({value:'integer',child:'Node?'})}]]);
@@ -262,8 +265,8 @@ test('schema impact traverses nested arrays, recursive references and own proper
 });
 test('schema enums compare JSON values and nested array contract impact reaches consumers',async t=>{
   const {diffSchemas}=await import('../src/schema-impact.ts');
-  const empty=new Map(),opts={side:'output',typesBefore:empty,typesAfter:empty};
-  const a={type:'object',enum:[{a:1,b:2}],properties:{}}, b={type:'object',enum:[{b:2,a:1}],properties:{}};
+  const empty=new Map<string,{schema:Schema}>(),opts={side:'output' as const,typesBefore:empty,typesAfter:empty};
+  const a:Schema={type:'object',enum:[{a:1,b:2}],properties:{}}, b:Schema={type:'object',enum:[{b:2,a:1}],properties:{}};
   assert.deepEqual(diffSchemas(a,b,opts),[]);
   assert.deepEqual(diffSchemas({type:'string',enum:['a','b']},{type:'string',enum:['b','c']},opts).map(c=>[c.change,c.breaking,c.values]),[['enum-values-added',true,['c']],['enum-values-removed',false,['a']]]);
   const p=await project(t), c=await p.components.create({kind:'function',name:'matrix'});
@@ -306,24 +309,24 @@ test('design check detects component parent cycles and resolved context preserve
   const fresh=await openProject({cwd:p.root});
   const result=await fresh.check();
   const cycle=result.errors.find(e=>e.code==='COMPONENT_PARENT_CYCLE');
-  assert.deepEqual(cycle.components,[a.id,b.id].sort());
+  assert.deepEqual(present(cycle).components,[a.id,b.id].sort());
   assert.equal(result.valid,false);
   const context=await fresh.context(consumer.id,{budget:20000});
-  assert.equal(Object.hasOwn(context.codePlan.types,'__proto__'),true);
-  assert.equal(Object.getPrototypeOf(context.codePlan.types),Object.prototype);
-  assert.equal(context.codePlan.types.__proto__.properties.next.$ref,'__proto__');
-  assert.deepEqual(JSON.parse(JSON.stringify(context.codePlan.types)),context.codePlan.types);
+  assert.equal(Object.hasOwn(present(context.codePlan).types,'__proto__'),true);
+  assert.equal(Object.getPrototypeOf(present(context.codePlan).types),Object.prototype);
+  assert.equal(present(present(context.codePlan).types.__proto__.properties).next.$ref,'__proto__');
+  assert.deepEqual(JSON.parse(JSON.stringify(present(context.codePlan).types)),present(context.codePlan).types);
 });
 
 test('typed component mutations serialize duplicate siblings and opposite parent moves between handles',async t=>{
   const p=await project(t), p2=await openProject({cwd:p.root});
   const race=await Promise.allSettled([p.components.create({kind:'module',name:'Root'}),p2.components.create({kind:'module',name:'Root'})]);
   assert.equal(race.filter(r=>r.status==='fulfilled').length,1);
-  assert.equal(race.find(r=>r.status==='rejected').reason.code,'CONFLICT');
+  assert.equal(present(race.find(r=>r.status==='rejected')).reason.code,'CONFLICT');
   const a=await p.components.create({kind:'module',name:'A'}),b=await p.components.create({kind:'module',name:'B'});
   const moves=await Promise.allSettled([p.components.update('A',{parentId:'B'}),p2.components.update(b.id,{parentId:a.id})]);
   assert.equal(moves.filter(x=>x.status==='fulfilled').length,1);
-  assert.equal(moves.find(x=>x.status==='rejected').reason.code,'VALIDATION');
+  assert.equal(present(moves.find(x=>x.status==='rejected')).reason.code,'VALIDATION');
   const aa=await p.components.get(a.id),bb=await p.components.get(b.id);
   assert.ok(!(aa.parentId===b.id&&bb.parentId===a.id));
   const edits=await Promise.all([p.components.update(a.id,{description:'First'}),p2.components.update(a.id,{name:'Renamed'})]);
@@ -340,12 +343,12 @@ test('typed component API rejects managed or malformed patches, retains extensio
   await fs.writeFile(file,JSON.stringify({...a,legacy:{flag:true},parentId:b.id},null,2)+'\n');
   const before=await fs.readFile(file,'utf8');
   for(const patch of [null,[],{id:b.id},{schemaVersion:2},{name:42},{description:42},{parentId:''},{extra:true}]){
-    await assert.rejects(()=>p.components.update(a.id,patch),{code:'VALIDATION'});
+    await assert.rejects(()=>p.components.update(a.id,malformed<Parameters<typeof p.components.update>[1]>(patch)),{code:'VALIDATION'});
   }
   assert.equal(await fs.readFile(file,'utf8'),before);
   await assert.rejects(()=>p.components.update(c.id,{parentId:a.id}),/cycle/);
   const repaired=await p.components.update(a.id,{parentId:null,description:'Repaired'});
-  assert.deepEqual(repaired.legacy,{flag:true});
+  assert.deepEqual((repaired as typeof repaired & {legacy?:unknown}).legacy,{flag:true});
   assert.equal(repaired.createdAt,a.createdAt);
   await p.components.update(c.id,{parentId:'A'});
   assert.equal((await p.components.get(c.id)).parentId,a.id);
@@ -363,11 +366,11 @@ test('versioned schema APIs serialize same-type and same-contract changes betwee
   const results=await Promise.all([p.types.set('User',{id:'string'}),p2.types.set('User',{id:'integer'})]);
   assert.deepEqual(results.map(x=>x.version).sort(),[1,2]);
   const all=await p.types.list();assert.equal(all.filter(x=>x.name==='User').length,1);
-  const stored=await p.types.get('User');assert.equal(stored.version,2);assert.equal(stored.history.length,1);assert.equal(stored.history[0].version,1);assert.notDeepEqual(stored.history[0].schema,stored.schema);
+  const stored=await p.types.get('User');assert.equal(stored.version,2);assert.equal(present(stored.history).length,1);assert.equal(present(stored.history)[0].version,1);assert.notDeepEqual(present(stored.history)[0].schema,stored.schema);
   const contracts=await Promise.all([p.contracts.set('Read',{input:{id:'string'}}),p2.contracts.set(c.id,{output:'User'})]);
   assert.deepEqual(contracts.map(x=>x.version).sort(),[1,2]);
   assert.equal((await p.contracts.list()).length,1);
-  const k=await p.contracts.get(c.id);assert.equal(k.version,2);assert.equal(k.history.length,1);assert.deepEqual(k.input,normalizeSchema({id:'string'}));assert.deepEqual(k.output,normalizeSchema('User'));
+  const k=await p.contracts.get(c.id);assert.equal(k.version,2);assert.equal(present(k.history).length,1);assert.deepEqual(k.input,normalizeSchema({id:'string'}));assert.deepEqual(k.output,normalizeSchema('User'));
   const preview=await p.contracts.set(c.id,{output:'string',dryRun:true});
   assert.equal(preview.version,3);assert.equal((await p.contracts.get(c.id)).version,2);
 });
@@ -380,11 +383,11 @@ test('schema record validation preserves legacy version defaults, rejects corrup
   const typeFile=path.join(p.dir,'types',raw.id.slice(0,2),raw.id+'.json');
   await fs.writeFile(typeFile,JSON.stringify({...raw,legacy:{flag:true}},null,2)+'\n');
   const next=await p.types.set('Legacy','integer');
-  assert.equal(next.version,2);assert.deepEqual(next.history,[{version:1,schema:raw.schema,updatedAt:raw.updatedAt}]);assert.deepEqual(next.legacy,{flag:true});
+  assert.equal(next.version,2);assert.deepEqual(next.history,[{version:1,schema:raw.schema,updatedAt:raw.updatedAt}]);assert.deepEqual((next as typeof next & {legacy?:unknown}).legacy,{flag:true});
   const before=await fs.readFile(typeFile,'utf8');
-  for(const options of [null,[],{dryRun:'false'},{description:42},{version:9}])await assert.rejects(()=>p.types.set('Legacy','string',options),{code:'VALIDATION'});
+  for(const options of [null,[],{dryRun:'false'},{description:42},{version:9}])await assert.rejects(()=>p.types.set('Legacy','string',malformed<Parameters<typeof p.types.set>[2]>(options)),{code:'VALIDATION'});
   assert.equal(await fs.readFile(typeFile,'utf8'),before);
-  await assert.rejects(()=>p.contracts.set(c.id,{dryRun:'false'}),{code:'VALIDATION'});
+  await assert.rejects(()=>p.contracts.set(c.id,malformed<Parameters<typeof p.contracts.set>[1]>({dryRun:'false'})),{code:'VALIDATION'});
   const contract=await p.contracts.set(c.id,{output:'Legacy'});const {impact:ignored,...persisted}=contract;
   const contractFile=path.join(p.dir,'contracts',contract.id.slice(0,2),contract.id+'.json');
   const corrupt=JSON.stringify({...persisted,history:[{version:1,input:{type:'string'},output:'bad',updatedAt:contract.updatedAt}]},null,2)+'\n';
@@ -402,15 +405,15 @@ test('schema record validation preserves legacy version defaults, rejects corrup
 test('typed code-plan mutations serialize alias-key writers and reject malformed keys or options',async t=>{
   const p=await project(t), p2=await openProject({cwd:p.root});
   const a=await p.components.create({kind:'function',name:'A'}),b=await p.components.create({kind:'function',name:'B'}),ticket=await p.tickets.create({title:'Concurrent plan'});
-  const key=p.ticketKey(ticket);
+  const key=present(p.ticketKey(ticket));
   const added=await Promise.all([p.codePlan.add(key,'implements',a.id,{stage:'mock'}),p2.codePlan.add(ticket.id,'consumes',b.id,{needs:'full',requires:['id','id']})]);
   assert.equal(added.length,2);
   assert.deepEqual(await p.codePlan.get(key),{implements:[{component:a.id,stage:'mock'}],consumes:[{component:b.id,requires:['id'],needs:'full'}]});
   const before=await p.tickets.getVersioned(ticket.id);
   for(const [kind,opts] of [['__proto__',{}],['bad',{}],['implements',{component:b.id}],['implements',{requires:['x']}],['consumes',{stage:'mock'}],['consumes',{needs:'wrong'}],['changes',null]]){
-    await assert.rejects(()=>p.codePlan.add(key,kind,a.id,opts),{code:'VALIDATION'});
+    await assert.rejects(()=>p.codePlan.add(key,malformed<Parameters<typeof p.codePlan.add>[1]>(kind),a.id,malformed<Parameters<typeof p.codePlan.add>[3]>(opts)),{code:'VALIDATION'});
   }
-  await assert.rejects(()=>p.codePlan.remove(key,'__proto__',a.id),{code:'VALIDATION'});
+  await assert.rejects(()=>p.codePlan.remove(key,malformed<Parameters<typeof p.codePlan.remove>[1]>('__proto__'),a.id),{code:'VALIDATION'});
   assert.equal((await p.tickets.getVersioned(ticket.id)).revision,before.revision);
   await Promise.all([p.codePlan.remove(key,'implements',a.id),p2.codePlan.add(ticket.id,'changes',a.id)]);
   assert.deepEqual(await p.codePlan.get(key),{consumes:[{component:b.id,requires:['id'],needs:'full'}],changes:[{component:a.id}]});
@@ -423,8 +426,8 @@ test('code-plan CLI preserves stage and needs flags and rejects options on the w
   const ticket=await p.tickets.create({title:'CLI actor'});
   const {spawnSync}=await import('node:child_process');const {fileURLToPath}=await import('node:url');
   const cli=fileURLToPath(new URL('../bin/plantool.js',import.meta.url));
-  const run=(...args)=>spawnSync(process.execPath,[cli,...args],{cwd:p.root,env:{...process.env,PLANTOOL_NO_REGISTER:'1'},encoding:'utf8'});
-  const key=p.ticketKey(ticket);
+  const run=(...args:string[])=>spawnSync(process.execPath,[cli,...args],{cwd:p.root,env:{...process.env,PLANTOOL_NO_REGISTER:'1'},encoding:'utf8'});
+  const key=present(p.ticketKey(ticket));
   const add=run('codeplan','add',key,'implements','Service','--stage','mock','--format','json');
   assert.equal(add.status,0,add.stderr);
   assert.deepEqual(JSON.parse(add.stdout).implements,[{component:component.id,stage:'mock'}]);

@@ -1,4 +1,5 @@
-import test from 'node:test';
+import test, {type TestContext} from 'node:test';
+import {present} from './typed-fixtures.ts';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -14,9 +15,9 @@ import { createMcpHandler } from '../src/mcp.ts';
 import { openProject as open } from '../src/project.ts';
 
 const bin=fileURLToPath(new URL('../bin/plantool.js',import.meta.url));
-async function snapshot(dir) {
-  const result={};
-  async function visit(root) {
+async function snapshot(dir:string) {
+  const result:Record<string,string>={};
+  async function visit(root:string) {
     for(const entry of (await fs.readdir(root,{withFileTypes:true})).sort((a,b)=>a.name.localeCompare(b.name))){
       const p=path.join(root,entry.name);
       if(entry.isDirectory())await visit(p);
@@ -32,7 +33,7 @@ test('real Deno onboarding and setup guide work inside and outside a plan withou
   await fs.mkdir(project);await fs.mkdir(outside);
   await initProject({cwd:project,name:'Onboarding'});
   const before=await snapshot(project);
-  const cli=(cwd,...args)=>spawnSync(process.execPath,['run','--no-config','--no-lock','--no-npm','--no-remote','--allow-read','--allow-env','--allow-sys',bin,...args],{cwd,env:{...process.env,PLANTOOL_HOME:home,PLANTOOL_NO_REGISTER:''},encoding:'utf8'});
+  const cli=(cwd:string,...args:string[])=>spawnSync(process.execPath,['run','--no-config','--no-lock','--no-npm','--no-remote','--allow-read','--allow-env','--allow-sys',bin,...args],{cwd,env:{...process.env,PLANTOOL_HOME:home,PLANTOOL_NO_REGISTER:''},encoding:'utf8'});
   for(const cwd of [project,outside]){
     const onboard=cli(cwd,'agent','onboard');assert.equal(onboard.status,0,onboard.stderr);assert.equal(onboard.stdout,onboardText()+'\n');
     assert.match(onboard.stdout,/deno task plan/);assert.doesNotMatch(onboard.stdout,/pnpm exec|npm install/);
@@ -49,13 +50,13 @@ test('MCP setup, version and topic list reuse the typed read-only metadata',asyn
   const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-onboard-mcp-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));
   await initProject({cwd,name:'MCP'});
   const p=await open({cwd}),before=await snapshot(cwd),handle=createMcpHandler(p,{agent:'Dot'});
-  const request=(id,method,params)=>handle({jsonrpc:'2.0',id,method,params});
+  const request=(id:number,method:string,params:Record<string,unknown>)=>handle({jsonrpc:'2.0',id,method,params});
   const initialized=await request(1,'initialize',{});
-  assert.equal(initialized.result.serverInfo.version,packageMetadata().version);
+  assert.ok(initialized&&"result" in initialized);assert.equal((initialized.result as {serverInfo:{version:string}}).serverInfo.version,packageMetadata().version);
   const topics=await request(2,'tools/call',{name:'plantool_guide',arguments:{}});
-  assert.deepEqual(JSON.parse(topics.result.content[0].text).topics,GUIDE_TOPICS);
+  assert.deepEqual(JSON.parse((present(topics) as {result:{content:{text:string}[]}}).result.content[0].text).topics,GUIDE_TOPICS);
   const setup=await request(3,'tools/call',{name:'plantool_guide',arguments:{topic:'setup'}});
-  assert.equal(JSON.parse(setup.result.content[0].text).text,GUIDE.setup);
+  assert.equal(JSON.parse((present(setup) as {result:{content:{text:string}[]}}).result.content[0].text).text,GUIDE.setup);
   assert.deepEqual(await snapshot(cwd),before);
 });
 test('version metadata rejects malformed manifests and browser commands are safe platform-specific values',()=>{

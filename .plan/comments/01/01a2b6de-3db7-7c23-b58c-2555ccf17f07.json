@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b6de-3db7-7c23-b58c-2555ccf17f07",
+  "ticketId": "01a2b6cc-6d38-7f2d-ae96-008bccce56c0",
+  "body": "Batch 3: 14 more domain/workflow/CLI/roadmap tests strictly typed. 41/66 test modules converted, 25 legacy JS modules remain (19 browser, MCP, server/semantic, UI). Quick changed selection 121 green; independent full check 306 core +4 Pages green, one opt-in ignored, 207-ticket export, no removed tests. Benchmarks and core/CLI checklist steps complete. Remaining server/MCP/semantic then browser fixtures.",
+  "author": "Dot",
+  "createdAt": "2026-12-27T09:39:07.831Z"
+}
