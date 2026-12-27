@@ -1,6 +1,6 @@
 # Architecture proposal
 
-> Historical baseline, 2026-10-29. This proposal records the original design options, not the complete current architecture. Decisions in `docs/implementation-decisions.md` supersede the initial single-project UI, no-registry, no-embedding, and no-MCP assumptions. The shipped implementation includes a local project registry, optional semantic index, multi-project loopback UI, and MCP stdio adapter.
+> Historical baseline, 2026-10-29. This proposal records the original design options, not the complete current architecture. Decisions in `docs/implementation-decisions.md` supersede the initial single-project UI, no-registry, no-embedding, and no-MCP assumptions. The shipped implementation includes a local project registry, optional semantic index, multi-project loopback UI, and MCP stdio adapter. The fork now uses strict TypeScript and Deno instead of the original Node/npm packaging; see [the current release policy](evolution/CI-POLICY.md).
 
 ## Recommendation
 

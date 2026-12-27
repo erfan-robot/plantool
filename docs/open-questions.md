@@ -1,11 +1,11 @@
 # Open questions
 
-Product decisions and release checks. The original design questions are retained with their recorded outcomes; unresolved first-release questions are identified explicitly.
+Product decisions and release checks. This fork uses Deno and Git, not the original npm distribution. The upstream decisions below remain historical; the [Deno CI policy](evolution/CI-POLICY.md) defines current release gates. The original design questions are retained with their recorded outcomes; unresolved first-release questions are identified explicitly.
 
 | Question | Recommended default | Rationale / revisit |
 |---|---|---|
-| Product/CLI name | Settled 2026-11-20: product/project `Plan`, package `@mmilad/plantool`, command `plantool`. Owner confirmed control of the `@mmilad` scope. | Before publishing, check the current published versions and choose a version that has not been used. The historic registry lookup is not current package-version evidence. |
-| Minimum Node? | Settled: Node.js 22 or newer (`package.json` engines and README); CI matrix targets 22, 24 and 26 per `implementation-decisions.md`. Revisit only when changing the supported-runtime policy. | Keeps published runtime requirements, CI and the optional local ONNX feature aligned; release support can be reviewed when the matrix changes. |
+| Product/CLI name | Settled 2026-11-20: product/project `Plan`, package `@mmilad/plantool`, command `plantool`. Owner confirmed control of the `@mmilad` scope. | Upstream package identity is historical. The fork is private for npm and distributed via a pinned Git revision; do not publish under the upstream scope. |
+| Runtime? | This fork: Deno 2.9.10 and Git, no required Node/npm CLI. Upstream: Node 22+. | Deno Linux CI on every PR, three-platform Deno verification for release candidates. Optional embeddings stay isolated. |
 | JSON, YAML or Markdown ticket fields? | Canonical JSON for structured records; Markdown for long-form docs; publish JSON Schema. | Avoid permissive YAML ambiguities while keeping prose human-editable. |
 | ID scheme | UUIDv7 from Node crypto; IDs remain independent from title/path/parent. | Owner approved UUIDv7. Keep sibling sorting explicit rather than relying on the ID's timestamp portion. |
 | Statuses global or project-level? | Settled: ordered project-level catalog; defaults todo, in_planning, in_progress, done, cancelled; preserve unknown status on read. New feature tickets start in_planning and move to todo when ready for implementation. | Project-level configuration permits local variation. Existing projects add the new status with `plantool status add in_planning`; existing tickets are unchanged. |

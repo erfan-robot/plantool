@@ -38,8 +38,13 @@ export interface WorkReadiness {
   blockers: string[];
 }
 export const isFinished = (
-  t: Pick<Ticket, "status"> | null | undefined,
-): boolean => t?.status === "done" || t?.status === "cancelled";
+  t:
+    | (Pick<Ticket, "status"> & Partial<Pick<Ticket, "decision">>)
+    | null
+    | undefined,
+): boolean =>
+  !t?.decision?.pendingTransition &&
+  (t?.status === "done" || t?.status === "cancelled");
 export const leaseActive = (
   t: Pick<Ticket, "assignee">,
   now: number,
@@ -143,6 +148,9 @@ function inheritedReasons(g: WorkGraph, id: string): readonly string[] {
   if (cached) return cached;
   const extra = (t: Ticket): string[] => {
     const reasons: string[] = [];
+    if (t.decision?.pendingTransition) {
+      reasons.push(`ancestor ${t.id} decision transition requires recovery`);
+    }
     if (t.status === "in_planning") {
       reasons.push(`ancestor ${t.id} is in planning`);
     }

@@ -7,7 +7,7 @@ Plan is a Git-native planning tool for projects and coding agents. It stores goa
 
 Follow the current tickets, priorities, blockers and shipped progress directly in your browser. The public dashboard is rebuilt automatically from the Git-tracked plan after changes to main. It is read-only; the CLI, MCP and local web UI are the editing interfaces.
 
-This fork is migrating Plantool incrementally toward a dependency-free Deno and TypeScript core. The JSON files in Git remain the single source of truth; SQLite is a derived, rebuildable search cache. See the [evolution roadmap](docs/evolution/ROADMAP.md) and [Deno CI policy](docs/evolution/CI-POLICY.md).
+This fork uses a strict TypeScript and Deno core without mandatory external runtime packages. The JSON files in Git remain the single source of truth; SQLite is a derived, rebuildable search cache. See the [evolution roadmap](docs/evolution/ROADMAP.md) and [Deno CI policy](docs/evolution/CI-POLICY.md).
 
 ## Install
 
@@ -146,9 +146,13 @@ For all available commands, run `plantool --help`. For an introduction to the pl
 
 `plantool context PLAN-1 --budget 24000 --format json` returns the ticket and related planning records. The budget limits UTF-8 bytes of the pretty-printed JSON packet (not the transport envelope). The default is 24,000 bytes. Omission counters identify removed content; only the first 20 descendants are eligible. If essential metadata cannot fit even after trimming optional sections and text, the command returns a validation error with a suggested larger budget instead of returning oversized JSON. No tracked records are modified by context reads.
 
+## Interrupted decisions
+
+If `plantool validate` reports a pending decision transition, stop affected work and inspect the Git changes. Follow the [decision recovery guide](docs/evolution/DECISION-RECOVERY.md); the tool deliberately does not silently roll back concurrent edits.
+
 ## Legacy upstream package
 
-Milad's original published `@mmilad/plantool` npm package targets Node.js 22 or newer. It is not required for this fork's Deno workflow. A native Deno distribution is planned as the migration progresses.
+Milad's original published `@mmilad/plantool` npm package targets Node.js 22 or newer. It is not required for this fork's Deno workflow. Use a pinned Git checkout and Deno as described above; the fork manifest is private to prevent accidental npm publication under Milad’s package name. The manifest retains historical package identity and the optional model-provider declaration, not a required npm runtime. A stable Deno release still requires the exact-candidate three-platform gate.
 
 ## Acknowledgements
 

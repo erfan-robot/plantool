@@ -50,7 +50,7 @@ Tested: the acceptance run with the Pokémon example through the CLI (as an agen
 
 ### Status of items from this review (checked 2026-11-20)
 
-The bullets above are historical notes from November 2026, not a current open-work list. Plan records PLAN-3, PLAN-4, PLAN-7, PLAN-8 and PLAN-13 as done, and the schema filename mismatch was fixed on 2026-11-12. PLAN-9 (MCP) and PLAN-21 (editable ticket fields) are also done. The current plan has no todo or in-progress tickets and no open decisions. Remaining npm release checks are listed in `implementation-decisions.md`.
+The bullets above are historical notes from November 2026, not a current open-work list. Plan records PLAN-3, PLAN-4, PLAN-7, PLAN-8 and PLAN-13 as done, and the schema filename mismatch was fixed on 2026-11-12. PLAN-9 (MCP) and PLAN-21 (editable ticket fields) are also done. At that historical checkpoint the plan had no todo or in-progress tickets and no open decisions. Current fork work lives in the native backlog; Deno release gates supersede the historical npm release checks.
 
 ## Blueprints and checklists (2026-11-12)
 

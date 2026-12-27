@@ -1,4 +1,5 @@
 // Canonical decision payload and readiness contracts. No IO or external dependencies.
+import { checkId } from "./storage-primitives.ts";
 import { ValidationError } from "./errors.ts";
 import type { Ticket } from "./planning-types.ts";
 
@@ -22,6 +23,16 @@ export interface DecisionRecommendation extends Record<string, unknown> {
   by: string;
   at: string;
 }
+/** Durable interruption marker, stored in the canonical decision record before
+ * the first child write. It describes intended writes, not a transaction log. */
+export interface DecisionTransition {
+  operation: "decide" | "reopen";
+  option: string;
+  startedAt: string;
+  writes: Array<
+    { id: string; before: string; after: string; revision: string }
+  >;
+}
 export interface DecisionMetadata extends Record<string, unknown> {
   owner?: DecisionOwner;
   criteria?: StoredDecisionCriterion[];
@@ -33,6 +44,7 @@ export interface DecisionMetadata extends Record<string, unknown> {
   decidedBy?: string | null;
   decidedAt?: string | null;
   cancelled?: string[];
+  pendingTransition?: DecisionTransition;
 }
 export interface OptionMetadata extends Record<string, unknown> {
   pros?: string[];
@@ -110,6 +122,35 @@ export function validatePlanningFields(
       throw new ValidationError("decision.decidedAt must be a date");
     }
     strList(d.cancelled, "decision.cancelled");
+    if (d.pendingTransition !== undefined) {
+      const m = d.pendingTransition;
+      if (
+        !isRecord(m) ||
+        (m.operation !== "decide" && m.operation !== "reopen") ||
+        !isDate(m.startedAt) || !Array.isArray(m.writes)
+      ) {
+        throw new ValidationError("Invalid decision.pendingTransition");
+      }
+      checkId(m.option);
+      const seen = new Set<string>();
+      for (const w of m.writes) {
+        if (
+          !isRecord(w) || !isText(w.before) ||
+          !isText(w.after) ||
+          !["cancelled", "done", "todo"].includes(w.after) ||
+          !isText(w.revision) || !/^[a-f0-9]{64}$/.test(w.revision)
+        ) {
+          throw new ValidationError("Invalid decision.pendingTransition write");
+        }
+        checkId(w.id);
+        if (seen.has(w.id)) {
+          throw new ValidationError(
+            "Duplicate decision.pendingTransition write",
+          );
+        }
+        seen.add(w.id);
+      }
+    }
     if (d.recommendation != null) {
       const r = d.recommendation;
       if (
@@ -180,6 +221,9 @@ export function decisionReasons(
   ticket: DecisionNode,
 ): string[] {
   const reasons: string[] = [];
+  if (ticket.decision?.pendingTransition) {
+    reasons.push("decision transition requires recovery (plantool validate)");
+  }
   if (ticket.kind === "option") {
     reasons.push("options are answers to a decision, not work items");
   }

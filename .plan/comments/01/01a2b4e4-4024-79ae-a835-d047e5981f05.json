@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b4e4-4024-79ae-a835-d047e5981f05",
+  "ticketId": "01a2aed2-6027-7b6b-96e6-c7c616928f21",
+  "body": "Durable canonical pending decision-transition marker before child writes, optimistic revisions and post-write checks, validation and readiness refuse uncertain affected work; explicit selective Git recovery without auto rollback.",
+  "author": "Dot",
+  "createdAt": "2026-12-27T00:26:27.236Z"
+}

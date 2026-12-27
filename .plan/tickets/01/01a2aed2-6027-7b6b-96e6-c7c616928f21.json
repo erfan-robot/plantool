@@ -5,7 +5,7 @@
   "title": "Audit interrupted multi-record decision changes before stable release",
   "kind": "task",
   "description": "Decision API serializes same-checkout decision mutations, but its Git JSON writes are not a cross-record transaction and direct ticket edits are not covered by the decision lock. Verify interruption and conflicting generic edits through fault-injection, and design safe detection/recovery without pretending distributed transactions exist.",
-  "status": "todo",
+  "status": "done",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -14,15 +14,29 @@
   "acceptance": [
     {
       "text": "Interrupted decision changes can be diagnosed safely",
-      "met": false
+      "met": true
     },
     {
       "text": "Recovery strategy is documented and regression-tested",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T20:09:12.486Z",
-  "updatedAt": "2026-12-25T20:09:12.486Z"
+  "updatedAt": "2026-12-27T00:26:27.205Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Durable canonical pending decision-transition marker before child writes, optimistic revisions and post-write checks, validation and readiness refuse uncertain affected work; explicit selective Git recovery without auto rollback.",
+    "verifiedBy": "29 targeted domain/workflow tests, 41 targeted CLI/HTTP/MCP decision tests including fault injection before later child write, competing generic edits, interrupted reopen and final parent conflict; selective Git restoration preserves unrelated work.",
+    "changedFiles": [
+      "src/decision-api.ts",
+      "src/decision-model.ts",
+      "src/work-graph.ts",
+      "src/project-validation.ts",
+      "test/decision-api.test.js",
+      "docs/evolution/DECISION-RECOVERY.md"
+    ]
+  },
+  "completedAt": "2026-12-27T00:26:27.205Z"
 }

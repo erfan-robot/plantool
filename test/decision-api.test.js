@@ -68,3 +68,96 @@ test('human choice, settlement, declined plan restoration and recommendation sta
   assert.equal((await p.decisions.evaluate(d.id)).recommendation.option,b.id);
   assert.equal((await p.validate()).valid,true);
 });
+
+test('interrupted choice persists recovery marker, blocks affected Next and supports selective Git recovery',async t=>{
+  const p=await project(t);
+  const {decision:d,options:[a,b]}=await p.decisions.ask('Choose safely',{options:['A','B']});
+  const buildA=await p.tickets.create({title:'Build A',parentId:a.id});
+  const buildB=await p.tickets.create({title:'Build B',parentId:b.id});
+  const outside=await p.tickets.create({title:'Unrelated work'});
+  const downstream=await p.tickets.create({title:'Depends on choice'});
+  await p.relations.add(d.id,downstream.id,'blocks');
+  const {spawnSync}=await import('node:child_process');
+  const git=(...args)=>{const r=spawnSync('git',['-C',p.root,...args],{encoding:'utf8'});assert.equal(r.status,0,r.stderr);return r.stdout};
+  git('init','--quiet');git('add','.plan');git('-c','user.name=Test','-c','user.email=test@example.invalid','commit','-qm','Before decision');
+  const original=p.tickets.update;
+  p.tickets.update=async(id,patch,opts)=>{
+    if(id===buildB.id&&patch.status==='cancelled')throw new Error('injected child write failure');
+    return original(id,patch,opts);
+  };
+  await assert.rejects(()=>p.decisions.decide(d.id,a.id,{why:'Test'}),/injected child write failure/);
+  p.tickets.update=original;
+  const fresh=await openProject({cwd:p.root,cache:true});
+  const marker=(await fresh.tickets.get(d.id)).decision.pendingTransition;
+  assert.equal(marker.operation,'decide');assert.equal(marker.option,a.id);
+  assert.deepEqual(marker.writes.map(w=>[w.id,w.before,w.after]),[[b.id,'todo','cancelled'],[buildB.id,'todo','cancelled']]);
+  assert.equal((await fresh.tickets.get(b.id)).status,'cancelled');
+  assert.equal((await fresh.tickets.get(buildB.id)).status,'todo');
+  const validation=await fresh.validate();assert.equal(validation.valid,false);assert.ok(validation.errors.some(x=>x.includes('decision transition')));
+  const ready=(await fresh.next({limit:Infinity})).map(x=>x.id);
+  assert.ok(ready.includes(outside.id));assert.ok(!ready.includes(buildA.id)&&!ready.includes(buildB.id)&&!ready.includes(downstream.id));
+  await assert.rejects(()=>fresh.decisions.decide(d.id,a.id,{why:'Retry'}),{code:'CONFLICT'});
+  await fresh.tickets.update(outside.id,{description:'Preserve unrelated work'});
+  // Only restore the inspected affected decision and child files from the
+  // known pre-operation Git commit, not the full project.
+  const rel=id=>'.plan/tickets/'+id.slice(0,2)+'/'+id+'.json';
+  git('restore','--source=HEAD','--',rel(d.id),rel(b.id),rel(buildB.id));
+  const recovered=await openProject({cwd:p.root,cache:true});
+  assert.equal((await recovered.validate()).valid,true);
+  assert.equal((await recovered.tickets.get(outside.id)).description,'Preserve unrelated work');
+  const outcome=await recovered.decisions.decide(d.id,a.id,{why:'Reviewed retry'});
+  assert.equal(outcome.chosen,a.id);assert.equal((await recovered.tickets.get(d.id)).decision.pendingTransition,undefined);
+});
+
+test('generic child edit is preserved by optimistic transition revisions, and interrupted reopen blocks dependents',async t=>{
+  const p=await project(t), q=await openProject({cwd:p.root,cache:true});
+  const {decision:d,options:[a,b]}=await p.decisions.ask('Choose safely',{options:['A','B']});
+  const buildB=await p.tickets.create({title:'Build B',parentId:b.id});
+  const original=p.tickets.update;
+  p.tickets.update=async(id,patch,opts)=>{
+    if(id===buildB.id&&patch.status==='cancelled') await q.tickets.update(id,{status:'in_progress',description:'Concurrent work'});
+    return original(id,patch,opts);
+  };
+  await assert.rejects(()=>p.decisions.decide(d.id,a.id,{why:'Test'}),{code:'CONFLICT'});
+  p.tickets.update=original;
+  assert.equal((await q.tickets.get(buildB.id)).status,'in_progress');
+  assert.equal((await q.tickets.get(buildB.id)).description,'Concurrent work');
+  assert.equal((await q.tickets.get(d.id)).decision.pendingTransition.operation,'decide');
+  assert.equal((await q.validate()).valid,false);
+
+  const {decision:e,options:[x,y]}=await p.decisions.ask('Reopen safely',{options:['X','Y']});
+  const other=await p.tickets.create({title:'Build Y',parentId:y.id});
+  const downstream=await p.tickets.create({title:'After E'});
+  await p.relations.add(e.id,downstream.id,'blocks');
+  await p.decisions.decide(e.id,x.id,{why:'Test'});
+  assert.ok((await p.next({limit:Infinity})).some(r=>r.id===downstream.id));
+  p.tickets.update=async(id,patch,opts)=>{
+    if(id===other.id&&patch.status==='todo')throw new Error('injected reopen write failure');
+    return original(id,patch,opts);
+  };
+  await assert.rejects(()=>p.decisions.reopen(e.id),/injected reopen write failure/);
+  p.tickets.update=original;
+  assert.equal((await q.tickets.get(e.id)).decision.pendingTransition.operation,'reopen');
+  assert.equal((await q.tickets.get(e.id)).status,'done');
+  assert.ok(!(await q.next({limit:Infinity})).some(r=>r.id===downstream.id||r.id===other.id));
+  await assert.rejects(()=>q.decisions.reopen(e.id),{code:'CONFLICT'});
+});
+
+test('failed final decision write preserves marker and concurrent parent edit',async t=>{
+  const p=await project(t),q=await openProject({cwd:p.root,cache:true});
+  const {decision:d,options:[a,b]}=await p.decisions.ask('Choose safely',{options:['A','B']});
+  const original=p.tickets.update;
+  p.tickets.update=async(id,patch,opts)=>{
+    if(id===d.id&&patch.status==='done')await q.tickets.update(d.id,{description:'Concurrent parent edit'});
+    return original(id,patch,opts);
+  };
+  await assert.rejects(()=>p.decisions.decide(d.id,a.id,{why:'Test'}),{code:'CONFLICT'});
+  p.tickets.update=original;
+  const stored=await q.tickets.get(d.id);
+  assert.equal(stored.description,'Concurrent parent edit');
+  assert.equal(stored.decision.chosen,null);
+  assert.equal(stored.decision.pendingTransition.option,a.id);
+  assert.equal((await q.tickets.get(b.id)).status,'cancelled');
+  assert.equal((await q.tickets.get(a.id)).status,'done');
+  assert.equal((await q.validate()).valid,false);
+});

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b4e4-4250-726d-9afe-760bc89fdbe6",
+  "ticketId": "01a1f922-960c-706d-8d69-5b7806e86552",
+  "body": "Reconciled current product docs and generated onboarding with Deno runtime, Git source of truth, public Pages and decision recovery. Upstream npm history retained; private manifest avoids accidental publication; obsolete Node CLI scripts removed.",
+  "author": "Dot",
+  "createdAt": "2026-12-27T00:26:27.792Z"
+}
