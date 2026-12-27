@@ -1,12 +1,12 @@
 # Roadmap
 
-> Status 2026-11-20: the core, CLI, public API, local multi-project UI, optional semantic search, planning tools, roadmap views, and MCP stdio adapter are implemented. The milestone text below is the historical design and acceptance baseline; superseded assumptions are explicitly identified and are not current release blockers. Current unfinished work is tracked in plantool; release readiness is summarized in `implementation-decisions.md`.
+> Historical status 2026-11-20: the core, CLI, public API, local multi-project UI, optional semantic search, planning tools, roadmap views, and MCP stdio adapter are implemented. The milestone text below is the historical design and acceptance baseline; superseded assumptions are explicitly identified and are not current release blockers. Current unfinished work is tracked in plantool; release readiness is summarized in `implementation-decisions.md`.
 
 This roadmap records the broader product direction and is maintained passively while the first usable release is implemented. It is not a prerequisite checklist for each UI increment. Work proceeds in small, visible slices; only the current slice is actively planned, and implementation findings are recorded here when they change scope or sequencing.
 
 ## MVP boundary
 
-The shipped product includes a CLI, public TypeScript API, Git-tracked canonical project data, optional local semantic search, a loopback-only multi-project `plantool serve` UI, and an MCP stdio adapter. Core project data stays usable offline; semantic indexing is optional and rebuildable. The UI defaults to `127.0.0.1:4000` and fails clearly if occupied unless the caller supplies `--port`. The repository contains CI coverage for Windows, macOS, and Linux on Node 22, 24, and 26; inspect actual CI runs before claiming the release matrix passed.
+The shipped product includes a CLI, public TypeScript API, Git-tracked canonical project data, optional local semantic search, a loopback-only multi-project `plantool serve` UI, and an MCP stdio adapter. Core project data stays usable offline; semantic indexing is optional and rebuildable. The UI defaults to `127.0.0.1:4000` and fails clearly if occupied unless the caller supplies `--port`. The upstream Node matrix was replaced in this fork by pinned Deno Linux CI and a separate Linux/macOS/Windows release gate. See [the current policy](evolution/CI-POLICY.md) and native roadmap; historical npm milestones below are not requirements for this fork.
 
 Out of scope: hosted sharing, credentials/auth/invites, live locks, agent execution/session management, arbitrary extensions/hooks, desktop app, binary asset hosting, time tracking, and auto-update. MCP and semantic search were added after the original scope was written.
 

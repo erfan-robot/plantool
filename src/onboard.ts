@@ -62,7 +62,7 @@ Ticket status: ${
 Move a feature to \`todo\` when its behavior, scope and acceptance criteria are planned well enough to implement. \`plantool next\` lists ready \`todo\` work (and eligible work with an expired lease) that is not blocked, has no open children, has made its decisions, and has finished providers for consumed contracts. Planning tickets stay out of \`next\`; list them with \`plantool ticket list --status in_planning\`.
 Projects created before this status was added can enable it with \`plantool status add in_planning\`. Existing tickets are not changed automatically; move features that are still being planned with \`plantool ticket update KEY --status in_planning\`.
 Blueprint completeness is advisory: missing fields appear in ticket context and \`plantool check\`, but do not automatically block a move to \`todo\`. Treat that move as the explicit readiness decision.
-Claims are leases (default 60 minutes), shared between git worktrees. Decisions have a status of their own (open, decided, cancelled) and an owner (human or agent).
+Claims are leases (default 60 minutes), shared between git worktrees. Decisions have a status of their own (open, decided, cancelled) and an owner (human or agent). If \`plantool validate\` reports an interrupted decision transition, stop affected work and review the Git changes with the owner; do not blindly retry or clear the recovery marker.
 
 ## Roadmap
 

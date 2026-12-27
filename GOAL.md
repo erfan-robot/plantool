@@ -1,10 +1,14 @@
 # Goal: first usable Plan release
 
-## Status (updated 2026-11-20)
+## Status (fork, 2026-12-27)
 
-The first usable release is implemented and merged to `main`: npm package `@mmilad/plantool` (not published), CLI `plantool`, public TypeScript API, Git-tracked `.plan/` files, tickets of arbitrary depth, planning documents, keyword and optional semantic search, context, validation, a local multi-project web UI, and an MCP stdio adapter.
-
-The plan that led here was finished and reset on 2026-11-08 to make room for new work. Open work lives in plantool itself: run `plantool next`, or `plantool agent onboard` for a briefing.
+The original usable Plan release and its published npm package are Milad's work.
+This fork retains its Git-native planning model, CLI, public typed API, MCP stdio adapter,
+local multi-project UI and optional search. Its standalone runtime now uses strict
+TypeScript on Deno, with Git as the only other tool prerequisite. The public
+[roadmap](https://erfan-robot.github.io/plantool/) is read-only and automatically
+deployed from the repository. The native `.plan/` backlog records the remaining
+release gates; use `deno task plan next` or `deno task plan agent onboard`.
 
 ## What changed against the original contract
 
@@ -20,12 +24,16 @@ The original contract was the planning baseline of 2026-10-29 (`docs/product-vis
 
 - Canonical project state stays in `.plan/`; `plantool init` does not ignore it. The registry and the cache are derived, local data.
 - No FP dependency, native executable, hosted service, agent launching or executable extensions.
-- IDs are UUIDv7; statuses are `todo`, `in_progress`, `done` and `cancelled` by default.
+- IDs are UUIDv7; statuses are `todo`, `in_planning`, `in_progress`, `done` and `cancelled` by default.
 - Ticket parent links have arbitrary depth. Parent rollups are derived views; status edits never cascade to children.
 - `plantool serve` is foreground, loopback-only and without auth, uses the same validators and storage as the CLI, has Host/Origin/CSRF protections and loads no external assets.
 
-## Not done
+## Remaining release gates
 
-- Publication to npm: a separate owner action. Confirm ownership of the `@mmilad` scope first.
-- npm release remains pending: confirm the publishing account controls `@mmilad`, recheck package availability, and choose the release version.
-- Cross-platform CI: the workflow covers Windows, macOS and Linux on Node 22, 24 and 26. Inspect successful runs for the exact release commit before calling a release validated.
+- Stable Deno release: native plan validation, full Deno typecheck/tests and
+  clean installation smoke on Linux, Windows and macOS for the exact candidate.
+  See [release policy](docs/evolution/CI-POLICY.md).
+- No npm publication or change to Milad's published package. The fork manifest
+  is private; its legacy name/version identify the existing compatibility surface.
+- A coding-model runner or experiment is outside the standalone product.
+  Reusable read-only Pages integration for other projects follows the stable release.

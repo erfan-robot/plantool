@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "01a1f922-960c-706d-8d69-5b7806e86552",
   "number": 69,
-  "title": "Align product docs with shipped features and audit npm readiness",
+  "title": "Align product docs with shipped features and Deno release readiness",
   "kind": "task",
   "description": "Update product, architecture, roadmap, README and generated agent onboarding to describe the implementation accurately. Reconcile historical research/review notes and identify any remaining work or owner decisions required before the first npm release.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -44,12 +44,8 @@
     ".plan/tickets/01/01a1cbd8-4be9-7349-a9a7-56f756e93e89.json"
   ],
   "createdAt": "2026-11-20T13:25:55.852Z",
-  "updatedAt": "2026-11-24T19:17:52.094Z",
-  "assignee": {
-    "agent": "codex",
-    "claimedAt": "2026-11-20T14:51:55.810Z",
-    "expiresAt": "2026-11-20T15:51:55.810Z"
-  },
+  "updatedAt": "2026-12-27T00:26:27.770Z",
+  "assignee": null,
   "todos": [
     {
       "text": "Align current docs and generated onboarding with shipped integrations",
@@ -71,5 +67,23 @@
       "text": "After the owner pushes the renamed commit, confirm fresh cross-platform CI and recheck @mmilad/plantool version availability and npm publishing authentication.",
       "met": true
     }
-  ]
+  ],
+  "outcome": {
+    "summary": "Reconciled current product docs and generated onboarding with Deno runtime, Git source of truth, public Pages and decision recovery. Upstream npm history retained; private manifest avoids accidental publication; obsolete Node CLI scripts removed.",
+    "verifiedBy": "Fresh Deno-only install smoke, actual agent onboard, checked offline runtime graph, canonical manifest has no required dependencies. No publication or npm authentication.",
+    "changedFiles": [
+      "GOAL.md",
+      "README.md",
+      "docs/architecture-proposal.md",
+      "docs/evolution/ROADMAP.md",
+      "docs/implementation-decisions.md",
+      "docs/open-questions.md",
+      "docs/product-vision.md",
+      "docs/review-notes.md",
+      "docs/roadmap.md",
+      "package.json",
+      "src/onboard.ts"
+    ]
+  },
+  "completedAt": "2026-12-27T00:26:27.770Z"
 }

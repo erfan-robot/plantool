@@ -1,5 +1,14 @@
 # Implementation decisions
 
+> **Fork update (2026-12-27):** The recorded upstream Node/npm decisions remain
+> historical evidence. This fork is Deno-first, strict TypeScript, Git-native and
+> distribution is by pinned revision. Linux CI and the separate three-platform
+> Deno release check supersede the original Node matrix; the private fork manifest
+> prevents accidental npm publication. See [CI policy](evolution/CI-POLICY.md),
+> [installation](../README.md#pin-verify-upgrade-and-roll-back) and the native plan.
+> The optional semantic provider remains separate from the offline core.
+
+
 This file records material choices made while implementing the first usable release against the merged planning contract.
 
 ## Deno migration baseline (2026-12-25)
