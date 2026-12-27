@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b55a-e2cd-7c5f-97b1-c9dfb2e633f6",
+  "ticketId": "01a21912-4332-7941-8ba8-ec7a6fe076b0",
+  "body": "All prior UI acceptance criteria and todo items were met; the remaining historical Windows npm gate is superseded by the successful exact Deno Windows release run.",
+  "author": "Dot",
+  "createdAt": "2026-12-27T02:36:02.125Z"
+}

@@ -5,7 +5,7 @@
   "title": "Isolate optional semantic embeddings and audit dependency-free release",
   "kind": "task",
   "description": "Type SQLite index, isolate optional embedding adapter, preserve offline keyword search. Audit package/import graph, TypeScript completion, clean Deno-only offline setup and rollback; split before implementation.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -28,5 +28,11 @@
   "size": "l",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T13:05:55.210Z",
-  "updatedAt": "2026-12-25T13:05:55.210Z"
+  "updatedAt": "2026-12-27T02:36:02.339Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "All semantic typing, interruption audit and installation children complete. Offline runtime graph has no mandatory npm/remote packages; optional real-model provider stays isolated, external real-model opt-in not part of release.",
+    "verifiedBy": "Release matrix 52036446475 all three green, proven runtime graph 98 first-party files and 11 Deno built-ins before final view changes; Deno --no-npm --no-remote and cold-cache smoke; deterministic semantic hash/injected provider regression tests."
+  },
+  "completedAt": "2026-12-27T02:36:02.339Z"
 }

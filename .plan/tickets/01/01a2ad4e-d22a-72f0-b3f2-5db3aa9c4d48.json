@@ -5,7 +5,7 @@
   "title": "Migrate Plantool to dependency-free Deno and strict TypeScript",
   "kind": "feature",
   "description": "Owner-prioritized E01/E02: Deno and Git only for offline core, strict TypeScript source incrementally, preserve CLI/MCP/.plan compatibility. Optional semantic model integrations remain separately installable.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -32,5 +32,11 @@
   "size": "xl",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T13:05:53.705Z",
-  "updatedAt": "2026-12-25T13:05:55.419Z"
+  "updatedAt": "2026-12-27T02:36:02.585Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Standalone Deno 2.9.10 strict TypeScript runtime migration complete, exact tested stable revision e64098198b4aa0916943d7505553129274f33ec8. Git JSON authoritative; optional model adapter and SQLite derived cache separate. No npm publication or coding-model experiment.",
+    "verifiedBy": "All dependent milestones and PLAN109/81/89 done; exact candidate full typecheck, 305 core + 4 Pages tests on Linux/macOS/Windows, fresh install smoke on each. See release verification note."
+  },
+  "completedAt": "2026-12-27T02:36:02.585Z"
 }
