@@ -12,7 +12,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),cli=path.join(root,'bin','plantool.js');
-function run(cwd,...args){return spawnSync(process.execPath,[cli,...args],{cwd,encoding:'utf8'});}
+function run(cwd:string,...args:string[]){return spawnSync(process.execPath,[cli,...args],{cwd,encoding:'utf8'});}
 test('CLI init, create, tree, JSON and validation work from a path with spaces',async t=>{
   const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plan '));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));
   assert.equal(run(cwd,'init','--name','CLI test').status,0);
@@ -25,11 +25,11 @@ test('CLI init, create, tree, JSON and validation work from a path with spaces',
 test('existing projects can add in_planning without changing existing tickets', async t => {
   const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'plantool status ')); t.after(() => fs.rm(cwd, { recursive: true, force: true }));
   const env = { ...process.env, PLANTOOL_NO_REGISTER: '1', PLANTOOL_SIMILAR: 'off' };
-  const cli = (...args) => spawnSync(process.execPath, [path.join(root, 'bin', 'plantool.js'), ...args], { cwd, env, encoding: 'utf8' });
+  const cli = (...args:string[]) => spawnSync(process.execPath, [path.join(root, 'bin', 'plantool.js'), ...args], { cwd, env, encoding: 'utf8' });
   assert.equal(cli('init', '--name', 'Status test', '--key', 'STA').status, 0);
   const existing = cli('ticket', 'create', '--title', 'Existing'); assert.equal(existing.status, 0, existing.stderr);
   const configPath = path.join(cwd, '.plan', 'config.json');
-  const config = JSON.parse(await fs.readFile(configPath, 'utf8')); config.statuses = config.statuses.filter(status => status !== 'in_planning');
+  const config = JSON.parse(await fs.readFile(configPath, 'utf8')); config.statuses = config.statuses.filter((status:string) => status !== 'in_planning');
   await fs.writeFile(configPath, JSON.stringify(config, null, 2) + '\n');
   const added = cli('status', 'add', 'in_planning'); assert.equal(added.status, 0, added.stderr); assert.match(added.stdout, /Added status in_planning/);
   assert.deepEqual(JSON.parse(cli('status', 'list', '--format', 'json').stdout), ['todo', 'in_planning', 'in_progress', 'done', 'cancelled']);
@@ -41,7 +41,7 @@ test('existing projects can add in_planning without changing existing tickets', 
 test('ticket create points at possibly related tickets by title', async t => {
   const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'plantool related ')); t.after(() => fs.rm(cwd, { recursive: true, force: true }));
   const bin = path.resolve('bin/plantool.js'); const env = { ...process.env, PLANTOOL_NO_REGISTER: '1' };
-  const cli = (...a) => spawnSync(process.execPath, [bin, ...a], { cwd, env, encoding: 'utf8' });
+  const cli = (...a:string[]) => spawnSync(process.execPath, [bin, ...a], { cwd, env, encoding: 'utf8' });
   assert.equal(cli('init', '--name', 'shop').status, 0);
   for (const flag of ['--version', '-v', 'version']) assert.match(cli(flag).stdout, /^@mmilad\/plantool \d+\.\d+\.\d+\n$/);
   cli('ticket', 'create', '--title', 'Trade offer flow');
@@ -81,10 +81,10 @@ test('ticket create and update link tickets with --blocked-by, --blocks and --re
   const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'plantool links '));
   t.after(() => fs.rm(cwd, { recursive: true, force: true }));
   const env = { ...process.env, PLANTOOL_NO_REGISTER: '1', PLANTOOL_SIMILAR: 'off' };
-  const plantool = (...a) => spawnSync(process.execPath, [cli, ...a], { cwd, env, encoding: 'utf8' });
-  const idOf = key => JSON.parse(plantool('ticket', 'show', key, '--format', 'json').stdout).id;
+  const plantool = (...a:string[]) => spawnSync(process.execPath, [cli, ...a], { cwd, env, encoding: 'utf8' });
+  const idOf = (key:string) => JSON.parse(plantool('ticket', 'show', key, '--format', 'json').stdout).id;
   const relations = () => JSON.parse(plantool('relation', 'list', '--format', 'json').stdout);
-  const linked = (type, source, target) => relations().some(r => r.type === type && r.sourceId === source && r.targetId === target);
+  const linked = (type:string, source:string, target:string) => relations().some((r:{type:string;sourceId:string;targetId:string}) => r.type === type && r.sourceId === source && r.targetId === target);
   assert.equal(plantool('init', '--name', 'links', '--key', 'LNK').status, 0);
   assert.equal(plantool('ticket', 'create', '--title', 'Base one').status, 0);
   assert.equal(plantool('ticket', 'create', '--title', 'Base two').status, 0);
@@ -119,7 +119,7 @@ test('context prints one stderr line for a cut packet and keeps stdout as JSON',
   const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'plantool cut ')); t.after(() => fs.rm(cwd, { recursive: true, force: true }));
   const env = { ...process.env, PLANTOOL_NO_REGISTER: '1' };
   const cliBin = path.resolve('bin/plantool.js');
-  const cli = (...a) => spawnSync(process.execPath, [cliBin, ...a], { cwd, encoding: 'utf8', env });
+  const cli = (...a:string[]) => spawnSync(process.execPath, [cliBin, ...a], { cwd, encoding: 'utf8', env });
   assert.equal(cli('init', '--name', 'Cut test').status, 0);
   const made = cli('ticket', 'create', '--title', 'Long', '--description', 'x'.repeat(5000));
   assert.equal(made.status, 0, made.stderr);
@@ -140,7 +140,7 @@ test('ticket todo renames a to-do with --text and keeps its state; empty text is
   const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'plantool todo '));
   t.after(() => fs.rm(cwd, { recursive: true, force: true }));
   const env = { ...process.env, PLANTOOL_NO_REGISTER: '1', PLANTOOL_SIMILAR: 'off' };
-  const plantool = (...a) => spawnSync(process.execPath, [cli, ...a], { cwd, env, encoding: 'utf8' });
+  const plantool = (...a:string[]) => spawnSync(process.execPath, [cli, ...a], { cwd, env, encoding: 'utf8' });
   assert.equal(plantool('init', '--name', 'todo', '--key', 'TDO').status, 0);
   assert.equal(plantool('ticket', 'create', '--title', 'Steps', '--todo', 'first;second').status, 0);
   assert.equal(plantool('ticket', 'todo', 'TDO-1', '1').status, 0);

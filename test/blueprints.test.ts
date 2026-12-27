@@ -1,11 +1,12 @@
-import test from 'node:test';
+import test, {type TestContext} from 'node:test';
+import {present} from './typed-fixtures.ts';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { initProject, openProject } from '../src/index.js';
 
-async function project(t) {
+async function project(t:TestContext) {
   const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'plantool-blueprint-')); t.after(() => fs.rm(cwd, { recursive: true, force: true }));
   await initProject({ cwd, name: 'shop' }); return openProject({ cwd });
 }
@@ -25,9 +26,9 @@ test('blueprints say what a ticket of a kind should have and what is still empty
   await p.tickets.create({ title: 'Payment form', description: 'Card fields.', parentId: parent.id, why: 'Card data', todos: [{ text: 'Build the form', met: false }], refs: ['PR 4'], acceptance: [{ text: 'A card can be entered', met: false }] });
   assert.deepEqual((await p.blueprints.expected(parent.id)).missing, []);
   // views get the values in blueprint order, then filled fields the blueprint does not name
-  const form = (await p.tickets.list({ limit: Infinity })).find(x => x.title === 'Payment form'); const view = await p.blueprints.expected(form.id);
+  const form = (await p.tickets.list({ limit: Infinity })).find(x => x.title === 'Payment form'); const view = await p.blueprints.expected(present(form).id);
   assert.deepEqual(view.items.filter(i => i.value !== undefined).map(i => i.field), ['description', 'why', 'todos', 'acceptance']);
-  assert.equal(view.items.find(i => i.field === 'todos').type, 'checklist'); assert.deepEqual(view.others.map(o => o.field), ['refs']);
+  assert.equal(present(view.items.find(i => i.field === 'todos')).type, 'checklist'); assert.deepEqual(view.others.map(o => o.field), ['refs']);
   // done tickets are left alone; check reports the rest in one warning
   const loose = await p.tickets.create({ title: 'Loose end' });
   assert.deepEqual((await p.blueprints.check()).map(r => r.ticketId), [loose.id]);
@@ -70,10 +71,10 @@ test('blueprints are changed through the API: sections, a new project field, tem
   assert.ok((await p.blueprints.expected(bug.id)).missing.includes('severity'));
   await p.tickets.update(bug.id, { properties: { severity: 'high' } });
   const view = await p.blueprints.expected(bug.id);
-  assert.ok(!view.missing.includes('severity')); assert.equal(view.items.find(i => i.field === 'severity').value, 'high');
-  assert.equal(view.editable.find(f => f.field === 'severity').custom, true);
+  assert.ok(!view.missing.includes('severity')); assert.equal(present(view.items.find(i => i.field === 'severity')).value, 'high');
+  assert.equal(present(view.editable.find(f => f.field === 'severity')).custom, true);
   // change an existing section, drop one, set a template
-  assert.equal((await p.blueprints.expect('bug', 'why', { optional: false, hint: 'Who suffers' })).expects.find(e => e.field === 'why').optional, false);
+  assert.equal(present((await p.blueprints.expect('bug', 'why', { optional: false, hint: 'Who suffers' })).expects.find(e => e.field === 'why')).optional, false);
   await assert.rejects(p.blueprints.expect('bug', 'why', { type: 'list' }), { code: 'VALIDATION' });
   await assert.rejects(p.blueprints.expect('bug', '9lives'), { code: 'VALIDATION' });
   await assert.rejects(p.blueprints.expect('bug', 'why', { before: 'nope' }), { code: 'VALIDATION' });
@@ -108,7 +109,7 @@ test('typed blueprint boundary rejects malformed project metadata, preserves val
   const ticket = await p.tickets.create({ title: 'Bug', kind: 'bug', description: 'Reported' });
   let expected = await p.blueprints.expected(ticket.id);
   assert.ok(expected.missing.includes('constructor'));
-  assert.equal(expected.items.find(i => i.field === 'constructor').flag, '--set constructor=VALUE');
+  assert.equal(present(expected.items.find(i => i.field === 'constructor')).flag, '--set constructor=VALUE');
   await p.tickets.update(ticket.id, { properties: { constructor: 'explicit' } });
   expected = await p.blueprints.expected(ticket.id);
   assert.ok(!expected.missing.includes('constructor'));

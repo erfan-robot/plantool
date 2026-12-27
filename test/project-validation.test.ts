@@ -1,4 +1,5 @@
-import test from 'node:test';
+import test, {type TestContext} from 'node:test';
+import {present} from './typed-fixtures.ts';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -7,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { initProject, openProject, uuidv7 } from '../src/index.js';
 
-async function project(t) {
+async function project(t:TestContext) {
   const temp=await fs.mkdtemp(path.join(os.tmpdir(),'plantool validation '));
   t.after(()=>fs.rm(temp,{recursive:true,force:true}));
   // macOS temp paths may be /var aliases to /private/var; the spawned CLI's
@@ -16,8 +17,9 @@ async function project(t) {
   await initProject({cwd,key:'VAL'});
   return openProject({cwd,cache:true});
 }
-const fileOf=(p,folder,id,ext='.json')=>path.join(p.dir,folder,id.slice(0,2),id+ext);
-const set=async(p,folder,record)=>{const file=fileOf(p,folder,record.id);await fs.mkdir(path.dirname(file),{recursive:true});await fs.writeFile(file,JSON.stringify(record));};
+import type {Project} from '../src/project-api-types.ts';
+const fileOf=(p:Project,folder:string,id:string,ext='.json')=>path.join(p.dir,folder,id.slice(0,2),id+ext);
+const set=async(p:Project,folder:string,record:{id:string;[key:string]:unknown})=>{const file=fileOf(p,folder,record.id);await fs.mkdir(path.dirname(file),{recursive:true});await fs.writeFile(file,JSON.stringify(record));};
 test('validation collects malformed records without rewriting them or abandoning independent checks',async t=>{
   const p=await project(t),a=await p.tickets.create({title:'A'}),b=await p.tickets.create({title:'B'}),c=await p.tickets.create({title:'C'}),d=await p.tickets.create({title:'D'});
   const comment=await p.comments.add(d.id,{body:'Good'});

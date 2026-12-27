@@ -1,5 +1,6 @@
 // Acceptance: an agent plans the Pokemon trading card app, asks the person, and builds on the answers.
-import test from 'node:test';
+import test, {type TestContext} from 'node:test';
+import {present} from './typed-fixtures.ts';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -13,7 +14,7 @@ test('agent plans the Pokemon trading card app end to end', async t => {
   // 1. The product starts from a single sentence.
   const root = await p.tickets.create({ title: 'Pokemon trading card app' });
   const bp = await p.checklists.apply(root.id, 'product');
-  const item = name => bp.created.find(c => c.item === name);
+  const item = (name:string) => present(bp.created.find(c => c.item === name));
   const goal = item('goal'), accounts = item('accounts'), platform = item('platform'), stack = item('stack');
   assert.ok(goal && accounts && platform && stack);
 
@@ -40,7 +41,7 @@ test('agent plans the Pokemon trading card app end to end', async t => {
   const login = await p.tickets.create({ title: 'Login and account creation', parentId: root.id });
   await p.relations.add(accounts.id, login.id, 'blocks');
   assert.ok(!(await p.next({ limit: 100 })).some(x => x.id === login.id));
-  await p.decisions.decide(accounts.id, yes.id, { why: 'the person said email and password', by: 'human' });
+  await p.decisions.decide(accounts.id, present(yes).id, { why: 'the person said email and password', by: 'human' });
   assert.ok((await p.next({ limit: 100 })).some(x => x.id === login.id));
 
   // 6. A contract with a stand-in: the trade screen works against the mock, the real service comes later.

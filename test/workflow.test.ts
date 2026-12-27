@@ -1,4 +1,5 @@
-import test from 'node:test';
+import test, {type TestContext} from 'node:test';
+import {present,malformed} from './typed-fixtures.ts';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -16,13 +17,13 @@ import { onboardText } from '../src/onboard.js';
 
 const run = promisify(execFile);
 const bin = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'plantool.js');
-async function project(t) { const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'plantool wf ')); t.after(() => fs.rm(cwd, { recursive: true, force: true })); await initProject({ cwd, name: 'WF' }); return openProject({ cwd }); }
+async function project(t:TestContext) { const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'plantool wf ')); t.after(() => fs.rm(cwd, { recursive: true, force: true })); await initProject({ cwd, name: 'WF' }); return openProject({ cwd }); }
 
 test('ticket kind defaults to task and rejects unknown kinds', async t => {
   const p = await project(t);
   assert.equal((await p.tickets.create({ title: 'a' })).kind, 'task');
   assert.equal((await p.tickets.create({ title: 'b', kind: 'bug' })).kind, 'bug');
-  await assert.rejects(() => p.tickets.create({ title: 'c', kind: 'service' }), { code: 'VALIDATION' });
+  await assert.rejects(() => p.tickets.create(malformed<Parameters<typeof p.tickets.create>[0]>({title:'c',kind:'service'})), { code: 'VALIDATION' });
 });
 
 test('new features stay in planning until they are moved to todo', async t => {
@@ -36,7 +37,7 @@ test('new features stay in planning until they are moved to todo', async t => {
   assert.match((await p.tickets.readiness(feature.id)).reasons.join('; '), /still in planning/);
   assert.equal((await p.tickets.readiness(child.id)).ready, false);
   assert.match((await p.tickets.readiness(child.id)).reasons.join('; '), /ancestor .* is in planning/);
-  assert.deepEqual((await p.next()).map(x => x.id), [task.id]);
+  assert.deepEqual((await p.next()).map((x:{id:string}) => x.id), [task.id]);
   await assert.rejects(() => p.claim(feature.id, { agent: 'agent' }), { code: 'CONFLICT' });
   await assert.rejects(() => p.claim(child.id, { agent: 'agent' }), { code: 'CONFLICT' });
   await p.tickets.update(feature.id, { status: 'todo' });
@@ -65,7 +66,7 @@ test('next ranks ready leaves and respects inherited blockers and priorities', a
   const cart = await p.tickets.create({ title: 'Cart' }), addItem = await p.tickets.create({ title: 'addItem', parentId: cart.id });
   await p.relations.add(api.id, cart.id, 'blocks');
   const other = await p.tickets.create({ title: 'Footer' });
-  const ids = (await p.next({ limit: 10 })).map(x => x.id);
+  const ids = (await p.next({ limit: 10 })).map((x:{id:string}) => x.id);
   assert.equal(ids[0], getUser.id, 'urgent inherited and unblocks the cart subtree');
   assert.ok(ids.includes(other.id) && ids.includes(low.id));
   assert.ok(!ids.includes(addItem.id) && !ids.includes(cart.id) && !ids.includes(api.id), 'blocked ancestor and open-children parents are not ready');
@@ -80,18 +81,18 @@ test('claim, lease expiry, release and done report newly ready tickets', async t
   await p.relations.add(a.id, b.id, 'blocks');
   await assert.rejects(() => p.claim(b.id, { agent: 'one' }), { code: 'CONFLICT' });
   const claimed = await p.claim(a.id, { agent: 'one' });
-  assert.equal(claimed.status, 'in_progress'); assert.equal(claimed.assignee.agent, 'one');
+  assert.equal(claimed.status, 'in_progress'); assert.equal(present(claimed.assignee).agent, 'one');
   await assert.rejects(() => p.claim(a.id, { agent: 'two' }), { code: 'CONFLICT' });
   assert.ok(!(await p.next()).some(x => x.id === a.id));
   const later = Date.now() + 2 * 3600_000;
   assert.ok((await p.next({ now: later })).some(x => x.id === a.id), 'expired lease is offered again');
-  assert.equal((await p.claim(a.id, { agent: 'two', now: later })).assignee.agent, 'two');
+  assert.equal(present((await p.claim(a.id, { agent: 'two', now: later })).assignee).agent, 'two');
   await assert.rejects(() => p.release(a.id, { agent: 'one' }), { code: 'CONFLICT' });
   assert.equal((await p.release(a.id, { agent: 'two' })).status, 'todo');
   await p.claim(a.id, { agent: 'two' });
   const r = await p.finish(a.id, { agent: 'two', note: 'Implemented and tested' });
   assert.equal(r.ticket.status, 'done'); assert.equal(r.ticket.assignee, null);
-  assert.deepEqual(r.unblocked.map(x => x.id), [b.id]);
+  assert.deepEqual(r.unblocked.map((x:{id:string}) => x.id), [b.id]);
   assert.equal((await p.comments.list(a.id))[0].author, 'two');
 });
 
@@ -110,15 +111,15 @@ test('agent onboard prints the briefing and writes nothing', async t => {
 });
 
 test('CLI exposes next, claim, done and relation remove', async t => {
-  const p = await project(t); const cwd = p.root; const cli = (...a) => run(process.execPath, [bin, ...a], { cwd, env: { ...process.env, PLANTOOL_AGENT: 'cli-agent' } });
+  const p = await project(t); const cwd = p.root; const cli = (...a:string[]) => run(process.execPath, [bin, ...a], { cwd, env: { ...process.env, PLANTOOL_AGENT: 'cli-agent' } });
   const a = JSON.parse((await cli('ticket', 'create', '--title', 'A', '--kind', 'feature', '--status', 'todo', '--priority', 'high', '--labels', 'x,y', '--format', 'json')).stdout);
   assert.equal(a.kind, 'feature'); assert.deepEqual(a.labels, ['x', 'y']);
   const b = JSON.parse((await cli('ticket', 'create', '--title', 'B', '--format', 'json')).stdout);
   await cli('relation', 'add', a.id, b.id, 'blocks');
-  assert.deepEqual(JSON.parse((await cli('next', '--format', 'json')).stdout).map(x => x.id), [a.id]);
+  assert.deepEqual(JSON.parse((await cli('next', '--format', 'json')).stdout).map((x:{id:string}) => x.id), [a.id]);
   await cli('claim', a.id);
   const done = JSON.parse((await cli('done', a.id, '--note', 'ok', '--format', 'json')).stdout);
-  assert.deepEqual(done.unblocked.map(x => x.id), [b.id]);
+  assert.deepEqual(done.unblocked.map((x:{id:string}) => x.id), [b.id]);
   await cli('relation', 'remove', a.id, b.id, 'blocks');
   assert.equal((await p.relations.list()).length, 0);
 });
@@ -151,9 +152,8 @@ test('workflow key and UUID share one canonical lock across separate project han
   const p=await project(t), a=await p.tickets.create({title:'Canonical lock'});
   const p2=await openProject({cwd:p.root});
   const {checkoutLockPath,withTicketLock}=await import('../src/checkout-lock.ts');
-  const key=p.ticketKey(a), lock=await checkoutLockPath(p,'ticket-workflow-'+a.id);
-  let unblock, entered;
-  const gate=new Promise(r=>unblock=r), ready=new Promise(r=>entered=r);
+  const key=present(p.ticketKey(a)), lock=await checkoutLockPath(p,'ticket-workflow-'+a.id);
+  const {promise:gate,resolve:unblock}=Promise.withResolvers<void>(),{promise:ready,resolve:entered}=Promise.withResolvers<void>();
   const held=withTicketLock(p,key,async id=>{assert.equal(id,a.id);entered();await gate;});
   await ready;
   let secondEntered=false;
@@ -166,8 +166,8 @@ test('workflow key and UUID share one canonical lock across separate project han
   assert.equal(secondEntered,true);
   const race=await Promise.allSettled([p.claim(key,{agent:'alice'}),p2.claim(a.id,{agent:'bob'})]);
   assert.equal(race.filter(r=>r.status==='fulfilled').length,1);
-  assert.equal(race.find(r=>r.status==='rejected').reason.code,'CONFLICT');
-  const owner=(await p.tickets.get(a.id)).assignee.agent;
+  assert.equal(present(race.find(r=>r.status==='rejected')).reason.code,'CONFLICT');
+  const owner=present((await p.tickets.get(a.id)).assignee).agent;
   assert.equal((await p.release(key,{agent:owner})).status,'todo');
   await p2.claim(a.id,{agent:owner});
   assert.equal((await p.finish(key,{agent:owner,note:'Key-based completion'})).ticket.status,'done');
@@ -178,18 +178,17 @@ test('checkout lock refuses traversal and never steals an old live lock', async 
   const p=await project(t);
   const {checkoutLockPath,withLock,withTicketLock}=await import('../src/checkout-lock.ts');
   let ran=false;
-  for(const key of ['../other','a/b','a\\b','',null]) await assert.rejects(()=>withLock(p,key,()=>{ran=true;}),{code:'VALIDATION'});
+  for(const key of ['../other','a/b','a\\b','',null]) await assert.rejects(()=>withLock(p,malformed<string>(key),()=>{ran=true;}),{code:'VALIDATION'});
   await assert.rejects(()=>withTicketLock(p,'../other',()=>{ran=true;}),{code:'VALIDATION'});
   assert.equal(ran,false);
   const key='ticket-number', lock=await checkoutLockPath(p,key);
-  let unblock,entered;
-  const gate=new Promise(r=>unblock=r),ready=new Promise(r=>entered=r);
+  const {promise:gate,resolve:unblock}=Promise.withResolvers<void>(),{promise:ready,resolve:entered}=Promise.withResolvers<void>();
   const held=withLock(p,key,async()=>{entered();await gate;});
   await ready;
   const past=new Date(Date.now()-60000);
   try {
     await fs.utimes(lock,past,past);
-    await assert.rejects(()=>withLock(p,key,()=>{ran=true;}),{code:'CONFLICT'});
+    await assert.rejects(()=>withLock(p,malformed<string>(key),()=>{ran=true;}),{code:'CONFLICT'});
     assert.equal(ran,false);
     assert.ok((await fs.stat(lock)).isDirectory());
   } finally {unblock();await held;}
@@ -201,15 +200,15 @@ test('typed workflow rejects malformed options before mutation and normalizes ag
   const p=await project(t), a=await p.tickets.create({title:'Validated'});
   const before=await p.tickets.getVersioned(a.id);
   for(const options of [null, [], {}, {agent:' '},{agent:'a',force:'false'},{agent:'a',now:Infinity},{agent:'a',now:'1'},{agent:'a',leaseMinutes:0},{agent:'a',leaseMinutes:1e100}])
-    await assert.rejects(()=>p.claim(a.id,options),{code:'VALIDATION'});
-  for(const options of [null,[],{force:'false'},{agent:42}]) await assert.rejects(()=>p.release(a.id,options),{code:'VALIDATION'});
-  for(const options of [null,[],{force:'false'},{note:42},{outcome:'bad'},{outcome:{changedFiles:'bad'}}]) await assert.rejects(()=>p.finish(a.id,options),{code:'VALIDATION'});
+    await assert.rejects(()=>p.claim(a.id,malformed<Parameters<typeof p.claim>[1]>(options)),{code:'VALIDATION'});
+  for(const options of [null,[],{force:'false'},{agent:42}]) await assert.rejects(()=>p.release(a.id,malformed<Parameters<typeof p.release>[1]>(options)),{code:'VALIDATION'});
+  for(const options of [null,[],{force:'false'},{note:42},{outcome:'bad'},{outcome:{changedFiles:'bad'}}]) await assert.rejects(()=>p.finish(a.id,malformed<Parameters<typeof p.finish>[1]>(options)),{code:'VALIDATION'});
   assert.equal((await p.tickets.getVersioned(a.id)).revision,before.revision);
   await p.claim(a.id,{agent:' Alice '});
   await p.claim(a.id,{agent:'Alice'});
   const result=await p.finish(a.id,{agent:' Alice ',note:'Done',outcome:{verifiedBy:'test',changedFiles:['a.ts']}});
   assert.equal(result.ticket.status,'done');
-  assert.equal(result.comment.author,'Alice');
+  assert.equal(present(result.comment).author,'Alice');
 });
 
 test('typed workflow adapters preserve legacy entry points and actual project behavior', async t => {
@@ -217,7 +216,7 @@ test('typed workflow adapters preserve legacy entry points and actual project be
   const legacy = await import('../src/workflow.js');
   const { dependencies } = await import('../src/roadmap-deps.js');
   const { relationGraph } = await import('../src/relation-graph.js');
-  for (const name of ['workGraph','nextTickets','claimTicket','releaseTicket','finishTicket','withLock','isFinished','readinessOf','TICKET_KINDS','PRIORITY_RANK']) {
+  for (const name of ['workGraph','nextTickets','claimTicket','releaseTicket','finishTicket','withLock','isFinished','readinessOf','TICKET_KINDS','PRIORITY_RANK'] as const) {
     assert.equal(legacy[name], typed[name], name);
   }
   assert.equal(dependencies, typed.dependencies);
@@ -232,12 +231,12 @@ test('typed workflow adapters preserve legacy entry points and actual project be
   assert.deepEqual(await typed.nextTickets(p, options), await p.next(options));
   assert.deepEqual(await typed.dependencies(p), await p.deps());
   assert.deepEqual(await typed.relationGraph(p), await p.relationGraph());
-  await typed.claimTicket(p, p.ticketKey(a), { agent: 'adapter' });
-  assert.equal((await p.tickets.get(a.id)).assignee.agent, 'adapter');
+  await typed.claimTicket(p, present(p.ticketKey(a)), { agent: 'adapter' });
+  assert.equal(present((await p.tickets.get(a.id)).assignee).agent, 'adapter');
   assert.equal((await typed.releaseTicket(p, a.id, { agent: 'adapter' })).status, 'todo');
   await p.claim(a.id, { agent: 'adapter' });
-  const result = await typed.finishTicket(p, p.ticketKey(a), { agent: 'adapter', note: 'Verified' });
+  const result = await typed.finishTicket(p, present(p.ticketKey(a)), { agent: 'adapter', note: 'Verified' });
   assert.equal(result.ticket.status, 'done');
   assert.deepEqual(result.unblocked.map(t => t.id), [b.id]);
-  assert.equal(result.comment.body, 'Verified');
+  assert.equal(present(result.comment).body, 'Verified');
 });

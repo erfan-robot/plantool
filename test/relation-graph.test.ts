@@ -1,4 +1,5 @@
-import test from 'node:test';
+import test, {type TestContext} from 'node:test';
+import {present,malformed,graphEdge} from './typed-fixtures.ts';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -9,15 +10,17 @@ import { initProject, openProject, RELATION_TYPES } from '../src/index.js';
 import { serve } from '../src/server.js';
 
 const cli = fileURLToPath(new URL('../bin/plantool.js', import.meta.url));
-async function project(t) {
+async function project(t:TestContext) {
   const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'plantool-graph-'));
   t.after(() => fs.rm(cwd, { recursive: true, force: true }));
   await initProject({ cwd, name: 'Graph', key: 'GRF' });
   const p = await openProject({ cwd });
-  const run = (...args) => spawnSync(process.execPath, [cli, ...args], { cwd, env: { ...process.env, PLANTOOL_NO_REGISTER: '1', PLANTOOL_HOME: path.join(cwd, 'local-home') }, encoding: 'utf8' });
+  const run = (...args:string[]) => spawnSync(process.execPath, [cli, ...args], { cwd, env: { ...process.env, PLANTOOL_NO_REGISTER: '1', PLANTOOL_HOME: path.join(cwd, 'local-home') }, encoding: 'utf8' });
   return { cwd, p, run };
 }
-const byKey = (result, id) => result.nodes.find(n => n.id === id);
+import type {RelationGraphResult} from '../src/planning-types.ts';
+import type {RelationGraphHost} from '../src/graph-projections.ts';
+const byKey = (result:RelationGraphResult,id:string) => present(result.nodes.find(n => n.id === id));
 
 test('a blocks chain gives layers 0, 1, 2 and rows inside each layer', async t => {
   const { p } = await project(t);
@@ -130,7 +133,7 @@ test('an invalid limit throws and an unknown root is not found', async t => {
   const a = await p.tickets.create({ title: 'A' });
   const b = await p.tickets.create({ title: 'B' });
   await p.relations.add(a.id, b.id, 'blocks');
-  for (const limit of [0, 201, 1.5, '2']) await assert.rejects(() => p.relationGraph({ limit }), { code: 'VALIDATION' }, String(limit));
+  for (const limit of [0, 201, 1.5, '2']) await assert.rejects(() => p.relationGraph(malformed<Parameters<typeof p.relationGraph>[0]>({limit})), { code: 'VALIDATION' }, String(limit));
   await assert.rejects(() => p.relationGraph({ root: 'GRF-999' }), { code: 'NOT_FOUND' });
   assert.notEqual(run('graph', '--limit', '0').status, 0);
   assert.notEqual(run('graph', '--root', 'GRF-999').status, 0);
@@ -163,14 +166,14 @@ test('graph validates envelopes and missing UUIDs, tolerates legacy cycles and d
   const {p}=await project(t);
   const {uuidv7}=await import('../src/index.js');
   const {relationGraphFrom}=await import('../src/graph-projections.ts');
-  for(const options of [null, [], 12, 'not options']) await assert.rejects(()=>p.relationGraph(options),{code:'VALIDATION'});
+  for(const options of [null, [], 12, 'not options']) await assert.rejects(()=>p.relationGraph(malformed<Parameters<typeof p.relationGraph>[0]>(options)),{code:'VALIDATION'});
   await assert.rejects(()=>p.relationGraph({root:uuidv7()}),{code:'NOT_FOUND'});
   const a=await p.tickets.create({title:'A'});
   const b=await p.tickets.create({title:'B'});
   const c=await p.tickets.create({title:'C'});
-  const edge=(sourceId,targetId)=>({sourceId,targetId,type:'blocks'});
+  const edge=graphEdge;
   const relations=[edge(a.id,b.id),edge(b.id,a.id),edge(c.id,a.id),edge(a.id,uuidv7())];
-  const host={tickets:()=>Promise.resolve([a,b,c]),relations:()=>Promise.resolve(relations),resolveTicket:ref=>Promise.resolve(ref),ticketKey:t=>p.ticketKey(t)};
+  const host:RelationGraphHost={tickets:()=>Promise.resolve([a,b,c]),relations:()=>Promise.resolve(relations),resolveTicket:ref=>Promise.resolve(ref),ticketKey:t=>p.ticketKey(t)};
   const result=await relationGraphFrom(host);
   assert.equal(result.totalNodes,3);
   assert.equal(result.edges.length,3);

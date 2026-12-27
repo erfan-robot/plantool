@@ -27,15 +27,15 @@
   ],
   "createdBy": "Dot",
   "createdAt": "2026-12-27T09:19:40.344Z",
-  "updatedAt": "2026-12-27T09:30:15.018Z",
+  "updatedAt": "2026-12-27T09:39:07.975Z",
   "todos": [
     {
       "text": "Type benchmarks and foundational domain tests",
-      "met": false
+      "met": true
     },
     {
       "text": "Type workflow and CLI tests",
-      "met": false
+      "met": true
     },
     {
       "text": "Type server and MCP tests",

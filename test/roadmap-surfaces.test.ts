@@ -1,4 +1,5 @@
-import test from 'node:test';
+import test, {type TestContext} from 'node:test';
+import {present} from './typed-fixtures.ts';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -9,7 +10,7 @@ import { initProject, openProject } from '../src/index.js';
 import { serve } from '../src/server.js';
 
 const cli = fileURLToPath(new URL('../bin/plantool.js', import.meta.url));
-async function fixture(t) {
+async function fixture(t:TestContext) {
   const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'plantool-roadmap-surfaces-'));
   t.after(() => fs.rm(cwd, {recursive:true, force:true}));
   await initProject({cwd, name:'Roadmap', key:'RM'});
@@ -20,7 +21,7 @@ async function fixture(t) {
   const waiting = await p.tickets.create({title:'Waiting', parentId:parent.id});
   const blocker = await p.tickets.create({title:'Blocker'});
   await p.relations.add(blocker.id, waiting.id, 'blocks');
-  const run = (...args) => spawnSync(process.execPath, [cli,...args], {cwd, env:{...process.env, PLANTOOL_NO_REGISTER:'1', PLANTOOL_HOME:path.join(cwd,'local-home')}, encoding:'utf8'});
+  const run = (...args:string[]) => spawnSync(process.execPath, [cli,...args], {cwd, env:{...process.env, PLANTOOL_NO_REGISTER:'1', PLANTOOL_HOME:path.join(cwd,'local-home')}, encoding:'utf8'});
   return {cwd,p,parent,first,second,waiting,blocker,run};
 }
 
@@ -48,7 +49,7 @@ test('roadmap HTTP routes preserve parity, project scoping, filters and stale-pa
   const {cwd,p,first,waiting,blocker}=await fixture(t);
   const app=await serve({cwd,port:0});
   t.after(()=>new Promise(resolve=>{app.server.close(resolve);app.server.closeAllConnections?.();}));
-  const get=async route=>{const res=await fetch(app.url+route,{signal:AbortSignal.timeout(10000),headers:{connection:'close'}});return {status:res.status,body:await res.json()};};
+  const get=async (route:string)=>{const res=await fetch(app.url+route,{signal:AbortSignal.timeout(10000),headers:{connection:'close'}});return {status:res.status,body:await res.json()};};
   const route='/api/roadmap/timeline?limit=1&order=desc';
   const page=await get(route);assert.equal(page.status,200);
   assert.deepEqual(page.body,await p.timeline({limit:1,order:'desc'}));
@@ -56,7 +57,7 @@ test('roadmap HTTP routes preserve parity, project scoping, filters and stale-pa
   assert.deepEqual(scoped.body,page.body);
   const structure=await get('/api/roadmap/structure?blocked=true');
   assert.equal(structure.status,200);assert.deepEqual(structure.body,await p.roadmap.structure(null,{blocked:true}));
-  assert.equal(structure.body.items.at(-1).id,waiting.id);
+  assert.equal(present(structure.body.items.at(-1) as {id:string}|undefined).id,waiting.id);
   const textFilter=await get('/api/roadmap/structure?q=Waiting');
   assert.equal(textFilter.body.items.length,2);assert.equal(textFilter.body.items[0].contextOnly,true);
   const deps=await get('/api/roadmap/deps');
@@ -78,13 +79,13 @@ test('typed project projection adapters share canonical API exports and preserve
   const {p,first,waiting}=await fixture(t);
   const api=await import('../src/index.js');
   const typed=await import('../src/project-projections.ts');
-  for(const name of ['buildTree','timeline','validateProject','searchProject','searchPage','contextFor'])assert.equal(api[name],typed[name],name);
+  for(const name of ['buildTree','timeline','validateProject','searchProject','searchPage','contextFor'] as const)assert.equal(api[name],typed[name],name);
   assert.deepEqual(await typed.buildTree(p),await p.tree());
   assert.deepEqual(await typed.roadmapStructure(p,null,{fields:'plan'}),await p.roadmap.structure(null,{fields:'plan'}));
   assert.deepEqual(await typed.timeline(p),await p.timeline());
   assert.deepEqual(await typed.searchProject(p,'First'),await p.search('First'));
   assert.deepEqual(await typed.searchPage(p,'Waiting'),await p.searchPage('Waiting'));
-  assert.deepEqual(await typed.contextFor(p,p.ticketKey(waiting)),await p.context(waiting.id));
+  assert.deepEqual(await typed.contextFor(p,present(p.ticketKey(waiting))),await p.context(waiting.id));
   assert.deepEqual(await typed.backfillCompletion(p,{dryRun:true}),await p.roadmap.backfillCompletion({dryRun:true}));
   // A malformed record is not silently projected as a valid Ticket.
   const file=path.join(p.dir,'tickets',first.id.slice(0,2),first.id+'.json');
