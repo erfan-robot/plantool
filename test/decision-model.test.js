@@ -57,3 +57,13 @@ test('ticket validation and project diagnostics share the canonical model withou
   assert.equal(result.valid,false);
   assert.ok(result.errors.some(e=>e.includes(d.id)&&e.includes('decision.criteria')));
 });
+
+test('decision recovery metadata validates ids, exact status scalars, revisions and unique writes',()=>{
+  const id='01a2b4e4-4024-79ae-a835-d047e5981f05';
+  const write={id,before:'todo',after:'cancelled',revision:'a'.repeat(64)};
+  const marker={operation:'decide',option:id,startedAt:'2026-12-27T00:00:00Z',writes:[write]};
+  validatePlanningFields({decision:{pendingTransition:marker}});
+  for(const cursor of [{...marker,operation:'other'},{...marker,option:'bad'},{...marker,writes:[write,write]},{...marker,writes:[{...write,after:['done']}]},{...marker,writes:[{...write,revision:'bad'}]}]){
+    assert.throws(()=>validatePlanningFields({decision:{pendingTransition:cursor}}),{code:'VALIDATION'});
+  }
+});

@@ -136,7 +136,8 @@ export function validatePlanningFields(
       for (const w of m.writes) {
         if (
           !isRecord(w) || !isText(w.before) ||
-          !["cancelled", "done", "todo"].includes(String(w.after)) ||
+          !isText(w.after) ||
+          !["cancelled", "done", "todo"].includes(w.after) ||
           !isText(w.revision) || !/^[a-f0-9]{64}$/.test(w.revision)
         ) {
           throw new ValidationError("Invalid decision.pendingTransition write");
