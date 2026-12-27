@@ -8,7 +8,7 @@ Every pull request and push to main runs the complete `deno task check` pipeline
 
 ## Release compatibility gate
 
-Before producing a release, manually run **Deno release compatibility** on the exact candidate revision. Linux, macOS and Windows all run the same comprehensive Deno checks. Version tag pushes reverify the exact release revision. A failing or pending cross-platform release job is not a successful release. Do not publish a release or compiled binary until the appropriate checks pass. The workflow does not itself publish packages or releases.
+Before producing a release, run **Deno release compatibility** on the exact candidate revision: manually dispatch, or deliberately update [the release-candidate declaration](RELEASE-CANDIDATE.md) in a reviewed main-branch change. Only that specific path triggers the three-platform workflow on main; ordinary pushes do not. Linux, macOS and Windows all run the cold-cache installation smoke and comprehensive Deno checks. Version tag pushes reverify the exact release revision. A failing or pending cross-platform release job is not a successful release. Do not publish a release or compiled binary until the appropriate checks pass. The workflow does not itself publish packages or releases.
 
 The eventual portable CLI can be built with Deno's compiler and the static browser view emitted as HTML/JS; add and test those artifacts as separate release tasks after the TypeScript migration. Do not add a second database for code generation.
 

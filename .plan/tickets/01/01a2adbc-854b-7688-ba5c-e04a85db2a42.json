@@ -5,7 +5,7 @@
   "title": "Provide a repeatable, simple Deno-first installation and project setup",
   "kind": "task",
   "description": "After TypeScript runtime migration, provide a documented pinned release installation or executable launcher, one-command smoke test and project initialization without Node/npm. Validate on clean Windows, Linux and macOS runners using only Deno and Git, document upgrade and rollback.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -28,5 +28,10 @@
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T15:05:42.987Z",
-  "updatedAt": "2026-12-27T00:03:04.327Z"
+  "updatedAt": "2026-12-27T01:03:19.278Z",
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2026-12-27T01:03:19.139Z",
+    "expiresAt": "2026-12-27T02:03:19.139Z"
+  }
 }

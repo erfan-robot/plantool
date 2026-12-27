@@ -3,13 +3,16 @@ name: Deno release compatibility
 on:
   workflow_dispatch:
   push:
+    branches: [main]
+    paths: ['docs/evolution/RELEASE-CANDIDATE.md']
     tags: ['v*']
 
 permissions:
   contents: read
 
-# Run manually on the intended release candidate before tagging. Re-run on
-# the published tag to verify the exact revision. This workflow never publishes.
+# Opt in on main by updating the candidate declaration, or manually dispatch.
+# Ordinary pushes stay on the single Linux CI gate; tags reverify releases.
+# This workflow never publishes.
 jobs:
   deno:
     timeout-minutes: 10
