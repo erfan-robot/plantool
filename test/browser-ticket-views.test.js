@@ -53,3 +53,31 @@ test('board filters, configured columns, keyboard move and late project switch p
 test('late Next response is ignored after another project or view is selected',async()=>{
  const f=fixture();f.state.items=[row('a')];let resolve;const views=f.make(()=>new Promise(r=>{resolve=r;}));const pending=views.renderSummary();f.state.projectGeneration++;f.state.projectId='a1b2c3d4e5f7';f.node('summary-next').innerHTML='new project';resolve([{id:'bad'}]);await pending;assert.equal(f.node('summary-next').innerHTML,'new project');
 });
+
+test('Next refresh follows changed readiness without using mutation routes; stale responses cannot undo fresh queue',async t=>{
+ const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-next-refresh-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd});
+ const p=await openProject({cwd});const parent=await p.tickets.create({title:'<Urgent parent>',priority:'urgent'});const child=await p.tickets.create({title:'Child ready',parentId:parent.id});
+ const other=await p.tickets.create({title:'Other ready'});const app=await serve({cwd,port:0});t.after(()=>new Promise(r=>{app.server.close(r);app.server.closeAllConnections?.();}));
+ const f=fixture();f.state.projectId=app.defaultProjectId;const raw=await(await fetch(app.url)).text(),csrf=/"csrf":"([a-f0-9]+)"/.exec(raw)[1];
+ const api=f.b.createBrowserApi({csrf},()=>f.state.projectId,(u,o)=>fetch(app.url+u,o));f.state.items=(await api('/api/tree')).items;
+ const views=f.make(api);await views.renderSummary();
+ let markup=f.node('summary-next').innerHTML;
+ assert.match(markup,/Urgent \(inherited\)/);assert.match(markup,/&lt;Urgent parent&gt;/);assert.ok(markup.indexOf('Child ready')<markup.indexOf('Other ready'));
+ assert.match(f.node('summary-grid').innerHTML,/Reservations and verified completion use the CLI or agent MCP/);
+ await p.tickets.update(child.id,{status:'in_progress'});
+ await views.refreshNext();markup=f.node('summary-next').innerHTML;assert.ok(!markup.includes('Child ready'));assert.match(markup,/Other ready/);
+ assert.equal((await p.tickets.get(other.id)).status,'todo');
+ // Two overlapping reads in the same scope: the older result cannot repaint.
+ const n=await api('/api/next');let resolve;let calls=0;
+ const race=f.make(async()=>{if(++calls===1)return new Promise(r=>{resolve=r});return n});
+ const old=race.refreshNext();await race.refreshNext();const fresh=f.node('summary-next').innerHTML;resolve([]);await old;assert.equal(f.node('summary-next').innerHTML,fresh);
+});
+test('overview polls Next even when the version hash is unchanged (lease expiry)',async()=>{
+ const {browserRefreshScript}=await import('../src/browser-refresh.ts');
+ const f=fixture();vm.runInContext(browserRefreshScript(),f.b);const parts={tree:'tree',documents:'docs',comments:'comments',config:'config'};
+ // Use the canonical version decoder with the actual expected shape.
+ const version={version:'same',parts:{...parts}};
+ f.state.version='same';f.state.versionParts=version.parts;let next=0,tree=0;
+ const ref=f.b.createBrowserRefresh(f.state,{visibilityState:'visible',getElementById:f.node},{api:async()=>version,loadTree:async()=>{tree++},refreshNext:async()=>{next++}},f.b.decodeProjectVersion);
+ await ref.pollVersion();assert.equal(next,1);assert.equal(tree,0);await ref.pollVersion();assert.equal(next,1,'unchanged queue poll is throttled');
+});

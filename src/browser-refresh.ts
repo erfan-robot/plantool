@@ -37,6 +37,7 @@ interface RefreshPorts {
   loadRoadmap(): unknown;
   loadDesign(): unknown;
   loadSemanticStatus(): unknown;
+  refreshNext?(): unknown;
 }
 export function createBrowserRefresh(
   state: BrowserInitialState & { semantic?: unknown },
@@ -45,6 +46,7 @@ export function createBrowserRefresh(
   decode: typeof decodeProjectVersion,
 ) {
   let polling = false;
+  let lastNextPoll = 0;
   function get(id: string) {
     const e = doc.getElementById(id);
     if (!e) throw new Error("Missing UI element: " + id);
@@ -192,6 +194,12 @@ export function createBrowserRefresh(
         if (property(state.semantic, "generation")) p.loadSemanticStatus();
       }
       state.version = v.version;
+      // Leases can expire (or be claimed in another worktree) without changing
+      // this project's record-version hash. Refresh the visible queue separately.
+      if (state.view === "overview" && Date.now() - lastNextPoll >= 15000) {
+        lastNextPoll = Date.now();
+        await p.refreshNext?.();
+      }
     } catch {
       /* Retry at the next visible poll. */
     } finally {

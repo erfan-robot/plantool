@@ -5,7 +5,7 @@
   "title": "Improve the local Next and agent workflow view",
   "kind": "task",
   "description": "Review existing summary/next, context, readiness and verification surfaces. Provide a clear local Next panel, selection details, reason/priority and relevant claim, release and finish actions only if supported by the local API; reuse the canonical engine rather than duplicating CLI logic.",
-  "status": "todo",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,15 +14,28 @@
   "acceptance": [
     {
       "text": "Local Next is consistent with the CLI and refreshes on changes",
-      "met": false
+      "met": true
     },
     {
       "text": "Readiness, context and action permissions stay correct",
-      "met": false
+      "met": true
     }
   ],
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T14:42:56.735Z",
-  "updatedAt": "2026-12-25T14:42:56.735Z"
+  "updatedAt": "2026-12-27T00:56:37.220Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Prominent ordered local Next panel, canonical limit-10 priority/path/reason and selection detail, manual refresh and throttled overview refresh even without tree-version change. Claim/release/done remain CLI/MCP only; no unsupported browser mutations.",
+    "verifiedBy": "12 real HTTP/emitted browser VM tests; readiness changes, stale scope/sequence, active queue refresh without version change, existing plan/context read and permissions.",
+    "changedFiles": [
+      "src/browser-ticket-views.ts",
+      "src/browser-refresh.ts",
+      "src/browser-entry.ts",
+      "src/ui.ts",
+      "test/browser-ticket-views.test.js"
+    ]
+  },
+  "completedAt": "2026-12-27T00:56:37.220Z"
 }
