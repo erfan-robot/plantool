@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 // Runs the real embedding model. Off by default because it needs the optional package
 // @huggingface/transformers and downloads the model (~120 MB) on first use:
-//   PLANTOOL_TEST_REAL_MODEL=1 node --test test/semantic-real.test.js
+//   PLANTOOL_TEST_REAL_MODEL=1 deno test --allow-read --allow-write --allow-env --allow-sys --allow-run=git --allow-net test/semantic-real.test.ts
 const enabled = process.env.PLANTOOL_TEST_REAL_MODEL === '1';
 
 const unrelated = [
@@ -25,7 +25,7 @@ test('real model: related tickets stand out among unrelated ones', { skip: enabl
   const ticket = { title: 'Burger menu on mobile', description: 'On phones the navigation collapses behind a menu button.' };
   const twin = { id: 'twin', title: 'Hamburger navigation for small screens', description: 'Hide the nav links behind a toggle on narrow viewports.' };
   const sibling = { id: 'sibling', title: 'Desktop navigation bar', description: 'Horizontal nav links in the header on wide screens.' };
-  const show = rows => rows.slice(0, 4).map(h => `${h.ticket.id} ${h.score.toFixed(3)}/${h.strength.toFixed(1)}`).join(', ');
+  const show = (rows:{ticket:{id:string};score:number;strength:number}[]) => rows.slice(0, 4).map(h => `${h.ticket.id} ${h.score.toFixed(3)}/${h.strength.toFixed(1)}`).join(', ');
   for (const related of [[twin], [twin, sibling]]) {
     const all = await relatedByEmbedding(p, ticket, [...unrelated, ...related], { embedder, minStrength: -Infinity, limit: 100 });
     const hits = await relatedByEmbedding(p, ticket, [...unrelated, ...related], { embedder });

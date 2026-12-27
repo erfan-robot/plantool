@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b6e5-6ff6-7a8f-9960-928882c6aa24",
+  "ticketId": "01a2b6cc-6d38-7f2d-ae96-008bccce56c0",
+  "body": "Batch 4: MCP, server, server-semantic, semantic, semantic-real and UI shell tests migrated to checked TypeScript; typed HTTP/RPC transport and SQLite row boundaries, opt-in real-model case still ignored. 47/66 test modules converted, 19 browser fixture modules remain. Quick selected 57 green, 1 opt-in ignored; independent full check 306 core +4 Pages green, 207-ticket export. Server/MCP step complete. Continue browser fixture migration, then final full verification.",
+  "author": "Dot",
+  "createdAt": "2026-12-27T09:46:59.446Z"
+}
