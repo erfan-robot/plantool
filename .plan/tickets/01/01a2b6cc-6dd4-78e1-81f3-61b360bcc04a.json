@@ -5,7 +5,7 @@
   "title": "Remove legacy JavaScript entry points after TypeScript migration",
   "kind": "task",
   "description": "After the remaining suite is typed, migrate imports to canonical TS entrypoints, remove all 19 JS forwarders and the JS CLI shim, update package metadata/docs/AGENTS/scripts and project installation/smoke tests. Maintain exported API behavior; existing projects pinned to previous revisions remain valid. Verify all platforms, CLI, MCP, Web, Pages; no JS runtime source files remain.",
-  "status": "todo",
+  "status": "done",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -22,11 +22,16 @@
     },
     {
       "text": "Linux Windows macOS release verification and public Pages green",
-      "met": false
+      "met": true
     }
   ],
   "createdBy": "Dot",
   "createdAt": "2026-12-27T09:19:40.500Z",
-  "updatedAt": "2026-12-27T10:08:58.743Z",
-  "assignee": null
+  "updatedAt": "2026-12-27T12:02:53.444Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Exact revision b47b021c2d45a4ecd752d6f4403d66bac2bf40f8: no tracked JS/MJS/CJS; final Deno release compatibility run 52093131324 succeeded on macOS, Windows, Linux after runner capacity delay.",
+    "verifiedBy": "macOS job 161110536211, Ubuntu 161110537417, Windows 161110538003 all green; 306 core + 4 Pages tests, installed Deno global launcher smoke; original exact CI and Pages 52093131285 / 52093131362 green."
+  },
+  "completedAt": "2026-12-27T12:02:53.444Z"
 }
