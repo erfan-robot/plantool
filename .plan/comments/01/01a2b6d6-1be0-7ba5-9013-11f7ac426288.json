@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b6d6-1be0-7ba5-9013-11f7ac426288",
+  "ticketId": "01a2b6cc-6d38-7f2d-ae96-008bccce56c0",
+  "body": "Batch 2: 15 more tests (CLI, decisions, ticket/document/comment/record APIs) migrated to strict TypeScript using explicit fixture/result types and deliberately malformed input helper. 27/66 converted, 39 legacy tests remain. Quick changed selection ran 33 tests successfully; independent full check 306 core +4 Pages green, one opt-in ignored, 207-ticket export. Next remaining core/workflow/domain tests, semantic/server/MCP and browser UI. Acceptance still open.",
+  "author": "Dot",
+  "createdAt": "2026-12-27T09:30:14.880Z"
+}

@@ -5,10 +5,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-const entry=ext=>fileURLToPath(new URL('../bin/plantool.'+ext,import.meta.url));
+const entry=(ext:"js"|"ts")=>fileURLToPath(new URL('../bin/plantool.'+ext,import.meta.url));
 const flags=['run','--no-config','--no-lock','--no-npm','--no-remote','--allow-read','--allow-write','--allow-env','--allow-sys','--allow-run=git','--allow-net=127.0.0.1,localhost'];
-function run(cwd,home,ext,args,input){return spawnSync(process.execPath,[...flags,entry(ext),...args],{cwd,encoding:'utf8',input,env:{...process.env,PLANTOOL_HOME:home,PLANTOOL_NO_REGISTER:'',PLANTOOL_SIMILAR:'off',PLANTOOL_AGENT:''}});}
-function ok(cwd,home,ext,...args){const result=run(cwd,home,ext,args);assert.equal(result.status,0,result.stderr);return result;}
+function run(cwd:string,home:string,ext:"js"|"ts",args:string[],input?:string){return spawnSync(process.execPath,[...flags,entry(ext),...args],{cwd,encoding:'utf8',input,env:{...process.env,PLANTOOL_HOME:home,PLANTOOL_NO_REGISTER:'',PLANTOOL_SIMILAR:'off',PLANTOOL_AGENT:''}});}
+function ok(cwd:string,home:string,ext:"js"|"ts",...args:string[]){const result=run(cwd,home,ext,args);assert.equal(result.status,0,result.stderr);return result;}
 test('canonical Deno TS CLI and JS compatibility entry agree on help, onboarding, registry, status, keys and errors',async t=>{
   const root=await fs.mkdtemp(path.join(os.tmpdir(),'cli entry '));t.after(()=>fs.rm(root,{recursive:true,force:true,maxRetries:5,retryDelay:100}));
   const cwd=path.join(root,'project'),outside=path.join(root,'outside'),home=path.join(root,'registry');await fs.mkdir(cwd);await fs.mkdir(outside);

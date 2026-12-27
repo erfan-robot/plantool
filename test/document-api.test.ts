@@ -1,17 +1,19 @@
-import test from 'node:test';
+import test, {type TestContext} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { initProject, openProject, uuidv7 } from '../src/index.js';
 
-async function project(t) {
+async function project(t:TestContext) {
   const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool typed doc '));
   t.after(()=>fs.rm(cwd,{recursive:true,force:true}));
   await initProject({cwd});
   return openProject({cwd,cache:true});
 }
-const fileOf=(p,kind,id)=>path.join(p.dir,kind,id.slice(0,2),id+'.md');
+import type {Project} from '../src/project-api-types.ts';
+import {present,malformed} from './typed-fixtures.ts';
+const fileOf=(p:Project,kind:string,id:string)=>path.join(p.dir,kind,id.slice(0,2),id+'.md');
 
 test('typed documents preserve canonical header bytes, legacy extensions and body on metadata edits', async t=>{
   const p=await project(t),doc=await p.documents.create('plans',{title:'Übersicht',body:'Line 1\nLine 2'});
@@ -43,7 +45,7 @@ test('document mutations serialize and detect external changes during the atomic
     q.documents.update('goals',doc.id,{title:'Two'},{expectedRevision:revision})
   ]);
   assert.equal(results.filter(x=>x.status==='fulfilled').length,1);
-  assert.equal(results.find(x=>x.status==='rejected').reason.code,'CONFLICT');
+  assert.equal(present(results.find(x=>x.status==='rejected')).reason.code,'CONFLICT');
   await Promise.all([
     p.documents.update('goals',doc.id,{title:'New title'}),
     q.documents.update('goals',doc.id,{body:'New body'})
@@ -72,15 +74,15 @@ test('malformed document input and conflicting header IDs fail before writes',as
   const p=await project(t),doc=await p.documents.create('decisions',{title:'Question'});
   const file=fileOf(p,'decisions',doc.id),before=await fs.readFile(file,'utf8');
   for(const input of [null,[],{title:42},{title:'Bad',links:null},{title:'Bad',body:3},{title:'Bad',id:doc.id}]){
-    await assert.rejects(()=>p.documents.create('plans',input),{code:'VALIDATION'});
+    await assert.rejects(()=>p.documents.create('plans',malformed<Parameters<typeof p.documents.create>[1]>(input)),{code:'VALIDATION'});
   }
   for(const patch of [null,[],{title:42},{body:null},{schemaVersion:2}]) {
-    await assert.rejects(()=>p.documents.update('decisions',doc.id,patch),{code:'VALIDATION'});
+    await assert.rejects(()=>p.documents.update('decisions',doc.id,malformed<Parameters<typeof p.documents.update>[2]>(patch)),{code:'VALIDATION'});
   }
   for(const options of [null,{expectedRevision:''},{expectedRevision:1}]){
-    await assert.rejects(()=>p.documents.update('decisions',doc.id,{title:'No'},options),{code:'VALIDATION'});
+    await assert.rejects(()=>p.documents.update('decisions',doc.id,{title:'No'},malformed<Parameters<typeof p.documents.update>[3]>(options)),{code:'VALIDATION'});
   }
-  await assert.rejects(()=>p.documents.list('decisions',{body:'false'}),{code:'VALIDATION'});
+  await assert.rejects(()=>p.documents.list('decisions',{body:malformed<boolean>('false')}),{code:'VALIDATION'});
   assert.equal(await fs.readFile(file,'utf8'),before);
   await fs.writeFile(file,before.replace(doc.id,uuidv7()));
   await assert.rejects(()=>p.documents.get('decisions',doc.id),{code:'VALIDATION'});
