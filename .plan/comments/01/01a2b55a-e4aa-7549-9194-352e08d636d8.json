@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b55a-e4aa-7549-9194-352e08d636d8",
+  "ticketId": "01a2ad4e-d22a-72f0-b3f2-5db3aa9c4d48",
+  "body": "Standalone Deno 2.9.10 strict TypeScript runtime migration complete, exact tested stable revision e64098198b4aa0916943d7505553129274f33ec8. Git JSON authoritative; optional model adapter and SQLite derived cache separate. No npm publication or coding-model experiment.",
+  "author": "Dot",
+  "createdAt": "2026-12-27T02:36:02.602Z"
+}
