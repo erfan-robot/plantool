@@ -7,6 +7,9 @@
 > prevents accidental npm publication. See [CI policy](evolution/CI-POLICY.md),
 > [installation](../README.md#pin-verify-upgrade-and-roll-back) and the native plan.
 > The optional semantic provider remains separate from the offline core.
+> PLAN-206/207 complete the TypeScript-only source, tests and benchmarks.
+> Historical JS paths below refer to earlier revisions; the canonical entry
+> points are now `src/index.ts` and `bin/plantool.ts`.
 
 
 This file records material choices made while implementing the first usable release against the merged planning contract.

@@ -1,5 +1,5 @@
 import { type ComponentApi, componentApi } from "../src/component-api.ts";
-import type { Component, Project, ProjectState } from "../src/index.d.ts";
+import type { Component, Project, ProjectState } from "../src/index.ts";
 async function check(p: ProjectState, project: Project) {
   const api: ComponentApi = componentApi(p);
   const c: Component = await api.create({ kind: "service", name: "Service" });

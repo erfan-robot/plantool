@@ -7,9 +7,9 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { initProject, openProject } from '../src/index.js';
-import { getEmbedder, DEFAULT_MODEL } from '../src/embedder.js';
-import { closeCaches, updateIndex, semanticSearch, hybridSearch, similarTickets, relatedByEmbedding, OVERLAP_Z, HINT_STRENGTH } from '../src/semantic.js';
+import { initProject, openProject } from '../src/index.ts';
+import { getEmbedder, DEFAULT_MODEL } from '../src/embedder.ts';
+import { closeCaches, updateIndex, semanticSearch, hybridSearch, similarTickets, relatedByEmbedding, OVERLAP_Z, HINT_STRENGTH } from '../src/semantic.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 interface EvaluationFixture {tickets:{ref:string;title:string;description:string}[]; queries:{q:string;lang:string;relevant:string[]}[];}

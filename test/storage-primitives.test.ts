@@ -3,19 +3,19 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import * as legacy from '../src/index.js';
+import * as publicApi from '../src/index.ts';
 import * as errors from '../src/errors.ts';
 import { uuidv7, deriveKey, ticketKey, canonical, stableJson, hash, validIsoDate, checkId, idPath, exists, assertSafePath } from '../src/storage-primitives.ts';
 
 test('strict storage primitives preserve historic public error/ID identities and canonical bytes',()=>{
   const codes={PlanError:'PLANTOOL_ERROR',NotFoundError:'NOT_FOUND',ValidationError:'VALIDATION',CycleError:'CYCLE',ConflictError:'CONFLICT',UnsupportedSchemaVersionError:'UNSUPPORTED_SCHEMA_VERSION',StorageError:'STORAGE',OpenWorkError:'OPEN_WORK'};
   for(const [name,code] of Object.entries(codes) as [keyof typeof codes,string][]){
-    assert.equal(legacy[name],errors[name]);
+    assert.equal(publicApi[name],errors[name]);
     const e=new errors[name]('message');
     assert.equal(e.code,code);assert.equal(e.name,name);assert.deepEqual(e.details,{});
-    assert.ok(e instanceof legacy.PlanError);
+    assert.ok(e instanceof publicApi.PlanError);
   }
-  assert.equal(legacy.uuidv7,uuidv7);assert.equal(legacy.deriveKey,deriveKey);assert.equal(legacy.ticketKey,ticketKey);
+  assert.equal(publicApi.uuidv7,uuidv7);assert.equal(publicApi.deriveKey,deriveKey);assert.equal(publicApi.ticketKey,ticketKey);
   const ts=1780000000000,id=uuidv7(ts);checkId(id);
   assert.equal(parseInt(id.replaceAll('-','').slice(0,12),16),ts);
   assert.match(id,/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);

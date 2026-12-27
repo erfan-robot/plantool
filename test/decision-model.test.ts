@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { initProject, openProject } from '../src/index.js';
+import { initProject, openProject } from '../src/index.ts';
 import { decisionReasons, parseCriteria, validatePlanningFields, type DecisionMetadata } from '../src/decision-model.ts';
 
 test('decision criteria and option scores reject malformed fields with domain errors',()=>{

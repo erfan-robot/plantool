@@ -4,7 +4,7 @@ import type {
   Project,
   TypeRecord,
   TypeSetResult,
-} from "../src/index.d.ts";
+} from "../src/index.ts";
 import {
   contractApi,
   type SchemaRecordHost,

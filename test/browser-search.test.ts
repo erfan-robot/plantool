@@ -14,7 +14,7 @@ import { browserSharedUiScript } from '../src/browser-shared-ui.ts';
 import { browserSearchScript } from '../src/browser-search.ts';
 import { esc,avatarColor } from '../src/browser-projects.ts';
 import { statusLabel,priorityLabel } from '../src/browser-workspace.ts';
-import { initProject,openProject } from '../src/index.js';
+import { initProject,openProject } from '../src/index.ts';
 import { serve } from '../src/server.ts';
 class Element {
  declare dataset: Record<string,string>;

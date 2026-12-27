@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { appPath, parseAppRoute, renderAppHtml } from '../src/ui.js';
+import { appPath, parseAppRoute, renderAppHtml } from '../src/ui.ts';
 import vm from 'node:vm';
 
 test('application paths resolve projects, views, tickets and documents', () => {

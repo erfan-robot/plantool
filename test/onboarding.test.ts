@@ -14,7 +14,7 @@ import { browserCommand } from '../src/browser-platform.ts';
 import { createMcpHandler } from '../src/mcp.ts';
 import { openProject as open } from '../src/project.ts';
 
-const bin=fileURLToPath(new URL('../bin/plantool.js',import.meta.url));
+const bin=fileURLToPath(new URL('../bin/plantool.ts',import.meta.url));
 async function snapshot(dir:string) {
   const result:Record<string,string>={};
   async function visit(root:string) {

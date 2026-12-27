@@ -2,7 +2,7 @@ import type {
   DependencyResult,
   Project,
   RelationGraphResult,
-} from "../src/index.d.ts";
+} from "../src/index.ts";
 import {
   dependenciesFrom,
   type DependencyHost,

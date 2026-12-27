@@ -16,8 +16,8 @@ const unrelated = [
 
 test('real model: related tickets stand out among unrelated ones', { skip: enabled ? false : 'set PLANTOOL_TEST_REAL_MODEL=1 to run' }, async () => {
   delete process.env.PLANTOOL_EMBEDDER;
-  const { getEmbedder, DEFAULT_MODEL } = await import('../src/embedder.js');
-  const { relatedByEmbedding, HINT_STRENGTH } = await import('../src/semantic.js');
+  const { getEmbedder, DEFAULT_MODEL } = await import('../src/embedder.ts');
+  const { relatedByEmbedding, HINT_STRENGTH } = await import('../src/semantic.ts');
   const embedder = await getEmbedder();
   assert.equal(embedder.model, process.env.PLANTOOL_EMBED_MODEL || DEFAULT_MODEL);
   assert.ok(embedder.dim > 0);

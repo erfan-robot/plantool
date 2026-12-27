@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { initProject, openProject } from '../src/index.js';
+import { initProject, openProject } from '../src/index.ts';
 
 async function project(t:TestContext) { const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'plantool-bp-')); t.after(() => fs.rm(cwd, { recursive: true, force: true })); await initProject({ cwd }); return openProject({ cwd }); }
 
@@ -71,8 +71,8 @@ test('product checklist orders its items: the stack waits for the platform, the 
   assert.ok(!has('ui-structure', 'stack'));
 });
 
-test('typed checklist model validates persisted shapes and legacy import identity', async t => {
-  const { BUILTIN_CHECKLISTS, validateTicketChecklist, validateTicketOrigin } = await import('../src/checklists.js');
+test('typed checklist model validates persisted shapes and canonical import identity', async t => {
+  const { BUILTIN_CHECKLISTS, validateTicketChecklist, validateTicketOrigin } = await import('../src/checklists.ts');
   const model = await import('../src/checklist-model.ts');
   assert.equal(BUILTIN_CHECKLISTS, model.BUILTIN_CHECKLISTS);
   assert.equal(validateTicketChecklist, model.validateTicketChecklist);
@@ -106,8 +106,8 @@ test('typed checklist model validates persisted shapes and legacy import identit
 test('typed checklist API keeps override precedence, cycle errors, and dry-run semantics', async t => {
   const p = await project(t);
   const api = await import('../src/checklists.ts');
-  const legacy = await import('../src/checklists.js');
-  assert.equal(legacy.attachChecklistApi, api.attachChecklistApi);
+  const publicApi = await import('../src/index.ts');
+  assert.equal(publicApi.attachChecklistApi, api.attachChecklistApi);
   await p.checklists.init('typed-parent');
   await p.checklists.init('typed-child');
   const dir = path.join(p.dir, 'checklists');

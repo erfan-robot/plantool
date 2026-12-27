@@ -1,5 +1,5 @@
 import { createMcpHandler, type RpcResponse } from "../src/mcp.ts";
-import type { Project } from "../src/index.d.ts";
+import type { Project } from "../src/index.ts";
 async function check(p: Project) {
   const handle = createMcpHandler(p, { agent: "Dot" });
   const result: RpcResponse | null = await handle({

@@ -10,7 +10,7 @@ import path from 'node:path';
 import { renderAppHtml, appPath } from '../src/ui.ts';
 import { browserFoundationScript } from '../src/browser-foundation.ts';
 import { browserProjectsScript } from '../src/browser-projects.ts';
-import { initProject, openProject } from '../src/index.js';
+import { initProject, openProject } from '../src/index.ts';
 import { serve } from '../src/server.ts';
 
 class Element {

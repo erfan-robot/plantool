@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import { performance } from 'node:perf_hooks';
-import { initProject, openProject, uuidv7 } from '../src/index.js';
+import { initProject, openProject, uuidv7 } from '../src/index.ts';
 
 // Disposable fixtures only: never register or alter the user's project.
 const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'plantool-roadmap-bench-'));
@@ -54,8 +54,8 @@ try {
   assert.ok(scoped.edges.some(e=>e.inherited));
   console.log(JSON.stringify({records:2000,completed:998,...measurements},null,2));
   if(preview) {
-    const {serve}=await import('../src/server.js');
-    const {registerProject}=await import('../src/registry.js');
+    const {serve}=await import('../src/server.ts');
+    const {registerProject}=await import('../src/registry.ts');
     await registerProject(project);
     const second=path.join(cwd,'empty-project');await fs.mkdir(second);
     await initProject({cwd:second,name:'Empty roadmap verification',key:'EMPTY'});

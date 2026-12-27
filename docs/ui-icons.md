@@ -1,6 +1,6 @@
 # UI icon inventory
 
-All icons are inline SVG in `src/ui.js`; nothing is loaded from outside. Each meaning has exactly one icon, and icons never carry meaning alone: status, priority and type always come with text or an accessible name.
+All icons are inline SVG in `src/ui.ts` and `src/browser-shared-ui.ts`; nothing is loaded from outside. Each meaning has exactly one icon, and icons never carry meaning alone: status, priority and type always come with text or an accessible name.
 
 | Meaning | Icon | Size | Where | Accessible name |
 |---|---|---|---|---|

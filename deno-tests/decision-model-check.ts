@@ -3,7 +3,7 @@ import type {
   OptionMetadata,
   Ticket,
   TicketPatch,
-} from "../src/index.d.ts";
+} from "../src/index.ts";
 import {
   decisionReasons,
   parseCriteria,

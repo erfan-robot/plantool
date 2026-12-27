@@ -4,7 +4,7 @@ import {
   type WorkGraph,
   type WorkReadiness,
 } from "../src/work-graph.ts";
-import type { RelationshipRecord, Ticket } from "../src/index.d.ts";
+import type { RelationshipRecord, Ticket } from "../src/index.ts";
 function check(tickets: Ticket[], relations: RelationshipRecord[]) {
   const g: WorkGraph = buildWorkGraph(tickets, relations, {
     names: new Map(),

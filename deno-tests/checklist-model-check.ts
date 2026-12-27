@@ -10,7 +10,7 @@ import type {
   Ticket,
   TicketChecklist,
   TicketOrigin,
-} from "../src/index.d.ts";
+} from "../src/index.ts";
 
 const record: unknown = {
   name: "test",

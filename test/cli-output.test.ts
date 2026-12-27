@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { createCliOutput, renderOutput, withKeys, renderImpact, ticketText, contextCutLine } from '../src/cli-output.ts';
 import { openProject } from '../src/project.ts';
-const bin=fileURLToPath(new URL('../bin/plantool.js',import.meta.url));
+const bin=fileURLToPath(new URL('../bin/plantool.ts',import.meta.url));
 function run(cwd:string,...args:string[]){return spawnSync(process.execPath,['run','--no-config','--no-lock','--no-npm','--no-remote','--allow-read','--allow-write','--allow-env','--allow-sys','--allow-run=git',bin,...args],{cwd,encoding:'utf8',env:{...process.env,PLANTOOL_NO_REGISTER:'1',PLANTOOL_SIMILAR:'off'}});}
 function ok(cwd:string,...args:string[]){const result=run(cwd,...args);assert.equal(result.status,0,result.stderr);return result;}
 test('CLI output preserves record, list, validation and JSON formatting with isolated project keys',()=>{

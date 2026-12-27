@@ -2,7 +2,7 @@ import {
   type Project,
   type ProjectValidationResult,
   validateProject,
-} from "../src/index.d.ts";
+} from "../src/index.ts";
 async function check(p: Project) {
   const result: ProjectValidationResult = await p.validate();
   const warnings: string[] = (await validateProject(p)).warnings;

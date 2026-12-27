@@ -25,6 +25,9 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - name: Require TypeScript-only tracked source
+        shell: bash
+        run: test -z "$(git ls-files -- '*.js' '*.mjs' '*.cjs')"
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.9.10

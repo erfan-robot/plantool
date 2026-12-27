@@ -15,7 +15,7 @@ import { browserTicketDetailScript } from '../src/browser-ticket-detail.ts';
 import { ticketPanelDecoders } from '../src/browser-ticket-panels.ts';
 import { esc,avatarColor,relTime } from '../src/browser-projects.ts';
 import { statusLabel,priorityLabel } from '../src/browser-workspace.ts';
-import { initProject,openProject } from '../src/index.js';
+import { initProject,openProject } from '../src/index.ts';
 import { serve } from '../src/server.ts';
 class Element {
  declare dataset: Record<string,string>;

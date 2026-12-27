@@ -4,7 +4,7 @@ import type {
   DocumentVersion,
   PlanningDocument,
   Project,
-} from "../src/index.d.ts";
+} from "../src/index.ts";
 import { documentApi, type DocumentLock } from "../src/document-api.ts";
 import type { ProjectState } from "../src/project-config.ts";
 

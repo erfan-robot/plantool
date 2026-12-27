@@ -53,7 +53,7 @@ The working directory selects the project, not the location of the tool. Replace
 
 For MCP stdio, configure the agent host with command deno and the same run arguments, replacing next with mcp --agent NAME. Use an absolute tool path and the target project as cwd. The host must configure MCP; it is not automatically installed, and the CLI remains the fallback.
 
-Import openProject from the cloned tool's src/project.ts for TypeScript scripts; src/index.js remains a compatibility entry point. The local web interface edits the same Git-tracked JSON; public Pages is read-only. Semantic embeddings are optional and are not needed for the planning workflow.`,
+Import openProject and public types from the cloned tool's src/index.ts for TypeScript scripts. The local web interface edits the same Git-tracked JSON; public Pages is read-only. Semantic embeddings are optional and are not needed for the planning workflow.`,
 
   decisions: `# Decisions
 

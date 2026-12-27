@@ -4,7 +4,7 @@ import {
   type ResolvedCodePlan,
   resolvedCodePlanFrom,
 } from "../src/design-diagnostics.ts";
-import type { CheckResult, Ticket } from "../src/index.d.ts";
+import type { CheckResult, Ticket } from "../src/index.ts";
 async function check(p: DesignDiagnosticsHost, t: Ticket) {
   const result: CheckResult = await checkDesignFrom(p);
   const context: ResolvedCodePlan | null = resolvedCodePlanFrom(

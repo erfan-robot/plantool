@@ -3,7 +3,7 @@ import {
   type FullTreeRow,
   type Project,
   type TreeRow,
-} from "../src/index.d.ts";
+} from "../src/index.ts";
 import {
   buildTreeFrom,
   type RoadmapHost,

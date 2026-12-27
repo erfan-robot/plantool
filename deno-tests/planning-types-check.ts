@@ -9,7 +9,7 @@ import type {
   TicketCreateInput,
   TicketKind,
 } from "../src/planning-types.ts";
-import type { Project, Ticket as PublicTicket } from "../src/index.d.ts";
+import type { Project, Ticket as PublicTicket } from "../src/index.ts";
 import {
   DEFAULT_STATUSES,
   PRIORITY_RANK,

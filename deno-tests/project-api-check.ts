@@ -4,7 +4,7 @@ import {
   openProject as publicOpen,
   type Project as PublicProject,
   type Ticket,
-} from "../src/index.d.ts";
+} from "../src/index.ts";
 import type { SemanticReadApi } from "../src/semantic-read-types.ts";
 async function check() {
   const p: Project = await openProject({ cache: true });

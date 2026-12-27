@@ -5,8 +5,8 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { initProject, openProject } from '../src/index.js';
-import { gitCommonDir } from '../src/claims.js';
+import { initProject, openProject } from '../src/index.ts';
+import { gitCommonDir } from '../src/shared-claims.ts';
 
 const git = (cwd:string, ...args:string[]) => execFileSync('git', args, { cwd, stdio: 'pipe', env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' } }).toString();
 let hasGit = true; try { execFileSync('git', ['--version'], { stdio: 'pipe' }); } catch { hasGit = false; }
@@ -78,7 +78,7 @@ test('registry serializes competing worktrees and fails closed on corrupt bytes 
 
 test('disabled and non-Git registries do not create local coordination state', async t => {
   const {sharedClaim,sharedRelease,claimsElsewhere}=await import('../src/shared-claims.ts');
-  const {uuidv7}=await import('../src/index.js');
+  const {uuidv7}=await import('../src/index.ts');
   const base=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-claim-disabled-')); t.after(()=>fs.rm(base,{recursive:true,force:true}));
   const prevHome=process.env.PLANTOOL_HOME, prevFlag=process.env.PLANTOOL_SHARED_CLAIMS;
   process.env.PLANTOOL_HOME=path.join(base,'home');

@@ -2,7 +2,7 @@ import type {
   DecisionEvaluation,
   DecisionOutcome,
   Project,
-} from "../src/index.d.ts";
+} from "../src/index.ts";
 async function check(p: Project) {
   const { decision, options } = await p.decisions.ask("Which?", {
     owner: "human",

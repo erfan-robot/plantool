@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { initProject, openProject } from '../src/index.js';
+import { initProject, openProject } from '../src/index.ts';
 
 test('agent plans the Pokemon trading card app end to end', async t => {
   const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'plantool acceptance ')); t.after(() => fs.rm(cwd, { recursive: true, force: true }));

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { _store as legacyStore, initProject, openProject } from '../src/index.js';
+import { _store as legacyStore, initProject, openProject } from '../src/index.ts';
 import { _store, readJson, writeJson, listJson, folderStamp } from '../src/record-storage.ts';
 import { canonical, hash, idPath, uuidv7 } from '../src/storage-primitives.ts';
 import { ValidationError, ConflictError, NotFoundError, UnsupportedSchemaVersionError } from '../src/errors.ts';

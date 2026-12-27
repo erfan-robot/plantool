@@ -5,9 +5,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { initProject, openProject } from '../src/index.js';
-import { closeCaches } from '../src/semantic.js';
-import { createMcpHandler, MCP_PROTOCOL } from '../src/mcp.js';
+import { initProject, openProject } from '../src/index.ts';
+import { closeCaches } from '../src/semantic.ts';
+import { createMcpHandler, MCP_PROTOCOL } from '../src/mcp.ts';
 
 process.env.PLANTOOL_EMBEDDER = 'hash';
 async function setup(t:TestContext) {
@@ -146,7 +146,7 @@ test('MCP validates envelopes and arguments, rejects spoofed agent identity, and
 test('MCP stdio CLI keeps parsing after malformed JSON and emits only protocol lines',async t=>{
   const p=await setup(t);
   const {spawnSync}=await import('node:child_process');const {fileURLToPath}=await import('node:url');
-  const cli=fileURLToPath(new URL('../bin/plantool.js',import.meta.url));
+  const cli=fileURLToPath(new URL('../bin/plantool.ts',import.meta.url));
   const input=['not json',JSON.stringify(null),JSON.stringify({jsonrpc:'2.0',id:1,method:'initialize'}),JSON.stringify({jsonrpc:'2.0',method:'notifications/initialized'}),JSON.stringify({jsonrpc:'2.0',id:2,method:'ping'})].join('\n')+'\n';
   const child=spawnSync(process.execPath,[cli,'mcp','--agent','stdio-test'],{cwd:p.root,env:{...process.env,PLANTOOL_NO_REGISTER:'1'},encoding:'utf8',input,timeout:10000});
   assert.equal(child.status,0,child.stderr);

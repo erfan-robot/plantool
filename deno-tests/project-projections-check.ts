@@ -4,7 +4,7 @@ import type {
   KeywordSearchPage,
   Project,
   TreeRow,
-} from "../src/index.d.ts";
+} from "../src/index.ts";
 import {
   buildTree,
   contextFor,

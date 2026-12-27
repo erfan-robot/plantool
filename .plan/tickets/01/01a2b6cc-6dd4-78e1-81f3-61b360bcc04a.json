@@ -14,11 +14,11 @@
   "acceptance": [
     {
       "text": "No tracked JS/MJS/CJS source, test or benchmark files",
-      "met": false
+      "met": true
     },
     {
       "text": "Canonical TypeScript CLI and entry imports work from fresh checkout",
-      "met": false
+      "met": true
     },
     {
       "text": "Linux Windows macOS release verification and public Pages green",
@@ -27,5 +27,6 @@
   ],
   "createdBy": "Dot",
   "createdAt": "2026-12-27T09:19:40.500Z",
-  "updatedAt": "2026-12-27T09:19:40.500Z"
+  "updatedAt": "2026-12-27T10:08:58.743Z",
+  "assignee": null
 }

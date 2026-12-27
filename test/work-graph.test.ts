@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { buildWorkGraph, readinessOf, type ProviderEdge } from '../src/work-graph.ts';
-import { initProject, openProject } from '../src/index.js';
+import { initProject, openProject } from '../src/index.ts';
 
 import type {Ticket} from '../src/planning-types.ts';
 import {graphTicket,graphEdge as relation,present} from './typed-fixtures.ts';

@@ -69,6 +69,34 @@ try {
     await run(["--version"]) === versionText(),
     "Wrong installed CLI version",
   );
+  // Install into a disposable root outside the real user's PATH. Test the
+  // actual platform launcher, including the space in the installation path.
+  const installRoot = path.join(root, "global install");
+  const installation = await new Deno.Command(Deno.execPath(), {
+    args: ["install", "--global", "--root", installRoot, "--name", "plantool",
+      ...args.slice(1)],
+    cwd,
+    env,
+    stdin: "null",
+    stdout: "piped",
+    stderr: "piped",
+    signal: AbortSignal.timeout(30_000),
+  }).output();
+  ensure(installation.success, decoder.decode(installation.stderr));
+  const windows = Deno.build.os === "windows";
+  const launcher = path.join(installRoot, "bin", windows ? "plantool.cmd" : "plantool");
+  const launch = await new Deno.Command(windows ? "cmd.exe" : "sh", {
+    args: windows ? ["/d", "/s", "/c", `""${launcher}" --version"`] : [launcher, "--version"],
+    ...(windows ? { windowsRawArguments: true } : {}),
+    cwd,
+    env,
+    stdin: "null",
+    stdout: "piped",
+    stderr: "piped",
+    signal: AbortSignal.timeout(30_000),
+  }).output();
+  ensure(launch.success, "Installed launcher: " + decoder.decode(launch.stderr));
+  ensure(decoder.decode(launch.stdout).trim() === versionText(), "Wrong global launcher version");
   await run(["init", "--name", "Fresh project", "--key", "SMOKE"]);
   await run([
     "ticket",
@@ -136,7 +164,7 @@ try {
     "No canonical plan",
   );
   console.log(
-    "Fresh Deno-only install smoke passed: version, init, next, MCP, HTTP/UI.",
+    "Fresh Deno-only install smoke passed: global launcher, version, init, next, MCP, HTTP/UI.",
   );
 } finally {
   await Deno.remove(root, { recursive: true });

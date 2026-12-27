@@ -6,8 +6,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { initProject, openProject } from '../src/index.js';
-import { splitText, cacheDir, openCache, closeCaches } from '../src/semantic.js';
+import { initProject, openProject } from '../src/index.ts';
+import { splitText, cacheDir, openCache, closeCaches } from '../src/semantic.ts';
 
 process.env.PLANTOOL_EMBEDDER = 'hash';
 async function setup(t:TestContext) {
@@ -83,7 +83,7 @@ test('a non-database open failure is propagated without quarantining the cache p
 });
 
 test('relatedByEmbedding flags tickets that stand out, also in groups, needs enough tickets and returns nothing when the model is missing', async t => {
-  const { relatedByEmbedding, robustStrengths, HINT_STRENGTH, MIN_HINT_POPULATION } = await import('../src/semantic.js');
+  const { relatedByEmbedding, robustStrengths, HINT_STRENGTH, MIN_HINT_POPULATION } = await import('../src/semantic.ts');
   // Titles about trading point the same way as the new ticket; every other title is a little off, each by a different amount.
   const fake = { async embed(texts:string[]) { return texts.map(x => { const n = Number(/\d+/.exec(x)?.[0] ?? 0); return x.toLocaleLowerCase().includes('trade') ? Float32Array.from([1, 0.05]) : Float32Array.from([1, 1 + n / 40]); }); } };
   const p = { config: {} };
@@ -105,8 +105,8 @@ test('relatedByEmbedding flags tickets that stand out, also in groups, needs eno
 });
 
 test('with an index the create hint embeds only the new ticket and reuses the stored title vectors', async t => {
-  const { getEmbedder } = await import('../src/embedder.js');
-  const { relatedByEmbedding } = await import('../src/semantic.js');
+  const { getEmbedder } = await import('../src/embedder.ts');
+  const { relatedByEmbedding } = await import('../src/semantic.ts');
   const p = await setup(t);
   const base = await getEmbedder({});
   const calls:number[] = []; const counting:Embedder = { id: base.id, model:base.model, dim: base.dim, embed: async (texts, o) => { calls.push(texts.length); return base.embed(texts, o); } };

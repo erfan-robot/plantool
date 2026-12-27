@@ -2,7 +2,7 @@ import type {
   KeywordSearchHit,
   KeywordSearchPage,
   Project,
-} from "../src/index.d.ts";
+} from "../src/index.ts";
 import {
   type KeywordSearchHost,
   searchPageFrom,

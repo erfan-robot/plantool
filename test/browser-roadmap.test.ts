@@ -12,7 +12,7 @@ import { renderAppHtml } from '../src/ui.ts';
 import { browserFoundationScript } from '../src/browser-foundation.ts';
 import { browserRoadmapScript } from '../src/browser-roadmap.ts';
 import { browserRefreshScript } from '../src/browser-refresh.ts';
-import { initProject, openProject } from '../src/index.js';
+import { initProject, openProject } from '../src/index.ts';
 import { serve } from '../src/server.ts';
 class Element {
  declare events: Record<string,EventHandler>;

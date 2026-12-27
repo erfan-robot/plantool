@@ -12,11 +12,11 @@ import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
-import { initProject, openProject } from '../src/index.js';
-import { onboardText } from '../src/onboard.js';
+import { initProject, openProject } from '../src/index.ts';
+import { onboardText } from '../src/onboard.ts';
 
 const run = promisify(execFile);
-const bin = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'plantool.js');
+const bin = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'plantool.ts');
 async function project(t:TestContext) { const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'plantool wf ')); t.after(() => fs.rm(cwd, { recursive: true, force: true })); await initProject({ cwd, name: 'WF' }); return openProject({ cwd }); }
 
 test('ticket kind defaults to task and rejects unknown kinds', async t => {
@@ -135,8 +135,8 @@ test('finishing a ticket with an active claim needs the claimant or force', asyn
 
 test('runtime planning constants have one immutable TypeScript source', async () => {
   const canonical = await import('../src/planning-types.ts');
-  const publicApi = await import('../src/index.js');
-  const workflow = await import('../src/workflow.js');
+  const publicApi = await import('../src/index.ts');
+  const workflow = await import('../src/workflow.ts');
   assert.equal(publicApi.DEFAULT_STATUSES, canonical.DEFAULT_STATUSES);
   assert.equal(publicApi.RELATION_TYPES, canonical.RELATION_TYPES);
   assert.equal(publicApi.TICKET_KINDS, canonical.TICKET_KINDS);
@@ -211,13 +211,12 @@ test('typed workflow rejects malformed options before mutation and normalizes ag
   assert.equal(present(result.comment).author,'Alice');
 });
 
-test('typed workflow adapters preserve legacy entry points and actual project behavior', async t => {
+test('typed workflow adapters preserve the public entry and actual project behavior', async t => {
   const typed = await import('../src/workflow.ts');
-  const legacy = await import('../src/workflow.js');
-  const { dependencies } = await import('../src/roadmap-deps.js');
-  const { relationGraph } = await import('../src/relation-graph.js');
+  const publicApi = await import('../src/index.ts');
+  const { dependencies, relationGraph } = publicApi;
   for (const name of ['workGraph','nextTickets','claimTicket','releaseTicket','finishTicket','withLock','isFinished','readinessOf','TICKET_KINDS','PRIORITY_RANK'] as const) {
-    assert.equal(legacy[name], typed[name], name);
+    assert.equal(publicApi[name], typed[name], name);
   }
   assert.equal(dependencies, typed.dependencies);
   assert.equal(relationGraph, typed.relationGraph);

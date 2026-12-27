@@ -10,9 +10,9 @@ interface HttpReply {status:number|undefined;body:string;headers?:IncomingHttpHe
 process.env.PLANTOOL_EMBEDDER = 'hash';
 const home = await fs.mkdtemp(path.join(os.tmpdir(), 'plantool-home-sem-'));
 process.env.PLANTOOL_HOME = home;
-const { initProject, openProject } = await import('../src/index.js');
-const { serve } = await import('../src/server.js');
-const { closeCaches } = await import('../src/semantic.js');
+const { initProject, openProject } = await import('../src/index.ts');
+const { serve } = await import('../src/server.ts');
+const { closeCaches } = await import('../src/semantic.ts');
 
 function send(url:string, method:string, headers:OutgoingHttpHeaders = {}, body:string = ''):Promise<HttpReply> { return new Promise((resolve, reject) => { const u = new URL(url); const req = request({ hostname: u.hostname, port: u.port, path: u.pathname + u.search, method, headers }, res => { let b = ''; res.on('data', c => b += c); res.on('end', () => resolve({ status: res.statusCode, body: b })); }); req.on('error', reject); req.end(body); }); }
 
