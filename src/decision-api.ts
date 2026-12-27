@@ -6,6 +6,7 @@ import {
   type DecisionMetadata,
   type DecisionOwner,
   type DecisionRecommendation,
+  type DecisionTransition,
   parseCriteria,
   SIZE_POINTS,
   slug,
@@ -17,6 +18,7 @@ import {
 import type { Priority, Ticket, TicketPatch } from "./planning-types.ts";
 import type { TicketOrigin } from "./checklist-model.ts";
 import type { TicketApi, TicketVersion } from "./ticket-api.ts";
+import { stableJson } from "./storage-primitives.ts";
 import type { RelationshipApi } from "./comment-relation-api.ts";
 
 export interface DecisionOptionInput {
@@ -233,7 +235,16 @@ export function decisionApi(p: DecisionHost, lock: DecisionLock): DecisionApi {
     fn: (current: TicketVersion) => Promise<T>,
   ): Promise<T> {
     const id = (await getDecision(ref)).ticket.id;
-    return lock(`decision-${id}`, async () => fn(await getDecision(id)));
+    return lock(`decision-${id}`, async () => {
+      const current = await getDecision(id);
+      if (current.ticket.decision?.pendingTransition) {
+        throw new ConflictError(
+          "Decision transition requires recovery; run plantool validate",
+          { id },
+        );
+      }
+      return fn(current);
+    });
   }
   async function writeDecision(
     current: TicketVersion,
@@ -244,6 +255,78 @@ export function decisionApi(p: DecisionHost, lock: DecisionLock): DecisionApi {
       expectedRevision: current.revision,
       force,
     });
+  }
+  type Write = {
+    current: TicketVersion;
+    status: "cancelled" | "done" | "todo";
+  };
+  async function snapshot(
+    ticket: Ticket,
+    status: Write["status"],
+  ): Promise<Write> {
+    const current = await p.tickets.getVersioned(ticket.id);
+    if (
+      stableJson(current.ticket) !== stableJson(ticket) ||
+      current.ticket.decision?.pendingTransition
+    ) {
+      throw new ConflictError(
+        "Decision plan changed or needs recovery; retry after inspecting Git",
+        { id: ticket.id },
+      );
+    }
+    return { current, status };
+  }
+  async function applyTransition(
+    current: TicketVersion,
+    operation: DecisionTransition["operation"],
+    option: string,
+    writes: Write[],
+    patch: TicketPatch,
+  ) {
+    const d = current.ticket;
+    const pendingTransition: DecisionTransition = {
+      operation,
+      option,
+      startedAt: new Date().toISOString(),
+      writes: writes.map((w) => ({
+        id: w.current.ticket.id,
+        before: w.current.ticket.status,
+        after: w.status,
+        revision: w.current.revision,
+      })),
+    };
+    // Persist the recovery marker before touching other canonical records.
+    const marked = await writeDecision(current, {
+      decision: { ...d.decision, pendingTransition },
+    }, true);
+    const markedVersion = await getDecision(d.id);
+    if (stableJson(markedVersion.ticket) !== stableJson(marked)) {
+      throw new ConflictError(
+        "Decision changed while marking transition; inspect Git",
+        { id: d.id },
+      );
+    }
+    const written: Ticket[] = [];
+    for (const w of writes) {
+      written.push(
+        await p.tickets.update(w.current.ticket.id, { status: w.status }, {
+          force: true,
+          expectedRevision: w.current.revision,
+        }),
+      );
+    }
+    // Do not silently overwrite an ordinary edit to a previously written child.
+    for (const w of written) {
+      if (stableJson(await p.tickets.get(w.id)) !== stableJson(w)) {
+        throw new ConflictError(
+          "Decision child changed during transition; inspect Git",
+          { id: w.id },
+        );
+      }
+    }
+    // Clear the marker only with the final decision commit, using the revision
+    // of the exact marked record. Failures deliberately leave it visible.
+    await writeDecision(markedVersion, patch, true);
   }
   async function child(ref: string, decision: Ticket): Promise<TicketVersion> {
     const current = await p.tickets.getVersioned(ref);
@@ -529,17 +612,12 @@ export function decisionApi(p: DecisionHost, lock: DecisionLock): DecisionApi {
           t.parentId === d.id && t.kind === "option" && t.id !== o.id
         ).flatMap((t) => [t, ...subtree(tickets, t.id)]).filter(isOpen);
         const plan = subtree(tickets, o.id).filter(isOpen);
-        const cancelled: string[] = [];
-        for (const t of toCancel) {
-          await p.tickets.update(t.id, { status: "cancelled" }, {
-            force: true,
-          });
-          cancelled.push(t.id);
-        }
-        if (!plan.length) {
-          await p.tickets.update(o.id, { status: "done" }, { force: true });
-        }
-        await writeDecision(current, {
+        const writes = await Promise.all(
+          toCancel.map((t) => snapshot(t, "cancelled")),
+        );
+        if (!plan.length) writes.push(await snapshot(o, "done"));
+        const cancelled = toCancel.map((t) => t.id);
+        await applyTransition(current, "decide", o.id, writes, {
           status: "done",
           decision: {
             ...(d.decision ?? {}),
@@ -549,7 +627,7 @@ export function decisionApi(p: DecisionHost, lock: DecisionLock): DecisionApi {
             decidedAt: new Date().toISOString(),
             cancelled,
           },
-        }, true);
+        });
         return {
           ...await evaluate(d.id),
           cancelled,
@@ -573,23 +651,16 @@ export function decisionApi(p: DecisionHost, lock: DecisionLock): DecisionApi {
             { owner: "human", by: input.by ?? "unknown" },
           );
         }
-        for (const id of decision.cancelled ?? []) {
-          const t = await p.tickets.getVersioned(id).catch(() => null);
-          if (t?.ticket.status === "cancelled") {
-            await p.tickets.update(id, { status: "todo" }, {
-              force: true,
-              expectedRevision: t.revision,
-            });
+        const writes: Write[] = [];
+        for (const id of new Set(decision.cancelled ?? [])) {
+          const t = await p.tickets.getVersioned(id);
+          if (t.ticket.status === "cancelled") {
+            writes.push({ current: t, status: "todo" });
           }
         }
-        const chosen = await p.tickets.getVersioned(decision.chosen).catch(() =>
-          null
-        );
-        if (chosen?.ticket.status === "done") {
-          await p.tickets.update(chosen.ticket.id, { status: "todo" }, {
-            force: true,
-            expectedRevision: chosen.revision,
-          });
+        const chosen = await p.tickets.getVersioned(decision.chosen);
+        if (chosen.ticket.status === "done") {
+          writes.push({ current: chosen, status: "todo" });
         }
         const {
           chosen: _c,
@@ -599,10 +670,10 @@ export function decisionApi(p: DecisionHost, lock: DecisionLock): DecisionApi {
           cancelled: _x,
           ...rest
         } = decision;
-        await writeDecision(current, {
+        await applyTransition(current, "reopen", decision.chosen, writes, {
           status: "todo",
           decision: { ...rest, chosen: null },
-        }, true);
+        });
         return evaluate(d.id);
       });
     },
@@ -618,7 +689,10 @@ export function decisionApi(p: DecisionHost, lock: DecisionLock): DecisionApi {
         !parent.ticket.parentId
       ) return;
       const d = await p.tickets.get(parent.ticket.parentId).catch(() => null);
-      if (d?.decision?.chosen !== parent.ticket.id) return;
+      if (
+        d?.decision?.pendingTransition ||
+        d?.decision?.chosen !== parent.ticket.id
+      ) return;
       if (
         (await all()).filter((t) => t.parentId === parent.ticket.id).every(
           (t) => !isOpen(t),

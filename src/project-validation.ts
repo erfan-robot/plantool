@@ -300,6 +300,11 @@ export async function validateProjectRecords(
         );
       }
     });
+    if (isRecord(t.decision) && t.decision.pendingTransition !== undefined) {
+      errors.push(
+        `Ticket ${key}: interrupted or active decision transition; inspect decision.pendingTransition and Git changes before recovery (docs/evolution/DECISION-RECOVERY.md)`,
+      );
+    }
     if (t.status === "done" && !t.completedAt) {
       warnings.push(
         `Ticket ${key} is done without completedAt; run roadmap backfill-completion`,
