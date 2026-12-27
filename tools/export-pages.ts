@@ -32,6 +32,8 @@ interface PublicTicket {
   ready: boolean;
   blockers: string[];
   hiddenBlockers: number;
+  reasons: string[];
+  unblocks: string[];
 }
 interface PublicNext {
   anchor: string;
@@ -79,6 +81,41 @@ export async function collectRoadmap(
   return rows;
 }
 
+// The canonical graph explains readiness with human-readable strings that may
+// contain private titles, ids and agent names. Only fixed labels leave this
+// boundary; unknown reasons fail closed to a generic label, never raw text.
+function publicReasons(row: RoadmapStructureRow): string[] {
+  if (row.ready || row.status === "done" || row.status === "cancelled") {
+    return [];
+  }
+  const labels = row.readyReasons.map((reason) => {
+    if (
+      reason.startsWith("blocked by ") ||
+      /^(ancestor [^ ]+ is blocked by |waits for provider ticket)/.test(reason)
+    ) return "Dependency";
+    if (
+      /^(ticket is still in planning|ancestor [^ ]+ is in planning)/.test(
+        reason,
+      )
+    ) return "Planning";
+    if (/^\d+ open child ticket/.test(reason)) return "Open child work";
+    if (reason.startsWith("waits for the decision")) return "Decision required";
+    if (reason.startsWith("a person has to make")) {
+      return "Human decision required";
+    }
+    if (reason.startsWith("options are answers")) {
+      return "Decision option (not work)";
+    }
+    if (reason.startsWith("claimed by ")) return "Active reservation";
+    if (reason.includes("decision transition requires recovery")) {
+      return "Decision recovery required";
+    }
+    if (/^ancestor [^ ]+ is cancelled/.test(reason)) return "Cancelled parent";
+    if (reason === "parent cycle detected") return "Invalid hierarchy";
+    return "Other readiness requirement";
+  });
+  return [...new Set(labels.length ? labels : ["Other readiness requirement"])];
+}
 // The API produces preorder rows. Excluding a parent excludes descendants.
 // Public anchors are generated, so even hidden/legacy identifiers never leak.
 export function publicSnapshot(
@@ -122,8 +159,17 @@ export function publicSnapshot(
       ready: row.ready,
       blockers: [...new Set(blockers)],
       hiddenBlockers: row.blockedBy.filter(({ id }) => !anchors.has(id)).length,
+      reasons: publicReasons(row),
+      unblocks: [],
     };
   });
+  const byAnchor = new Map(tickets.map((t) => [t.anchor, t]));
+  for (const ticket of tickets) {
+    if (ticket.status === "done" || ticket.status === "cancelled") continue;
+    for (const anchor of ticket.blockers) {
+      byAnchor.get(anchor)?.unblocks.push(ticket.anchor);
+    }
+  }
   // Only public anchors and allowed ranking metadata survive. Raw reasons, paths,
   // private ranks, agent names and IDs from next() must never reach the artifact.
   const next = ranked.flatMap((item): PublicNext[] => {
@@ -152,7 +198,9 @@ export function renderPage(snapshot: PublicSnapshot): string {
   const active = tickets.filter((t) => t.status === "in_progress").length;
   const ready = tickets.filter((t) => t.ready).length;
   const blocked =
-    tickets.filter((t) => t.blockers.length || t.hiddenBlockers).length;
+    tickets.filter((t) =>
+      t.reasons.length && (t.blockers.length || t.hiddenBlockers)
+    ).length;
   const number = (n: number) => html(n);
   const knownClass = (status: string) =>
     ["done", "todo", "in_progress", "in_planning", "cancelled"].includes(status)
@@ -168,9 +216,17 @@ export function renderPage(snapshot: PublicSnapshot): string {
         " nonpublic blocker(s)"
       : "";
     const blockers = dependencyLinks + hidden;
+    const impact = t.unblocks.slice(0, 5).map((a) =>
+      '<a href="#' + html(a) + '">' + html(byAnchor.get(a)?.key ?? "Ticket") +
+      "</a>"
+    ).join(", ");
+    const waiting = t.reasons.length > 0;
+    const dependencyBlocked = waiting &&
+      !!(t.blockers.length || t.hiddenBlockers);
     return '<li id="' + html(t.anchor) + '" class="ticket" data-status="' +
       html(t.status) + '" data-ready="' + html(String(t.ready)) +
-      '" data-blocked="' + String(!!(t.blockers.length || t.hiddenBlockers)) +
+      '" data-blocked="' + String(dependencyBlocked) +
+      '" data-waiting="' + String(waiting) +
       '" style="--depth:' + Math.min(Math.max(0, t.depth), 6) + '">' +
       '<div class="primary"><a class="key" href="#' + html(t.anchor) + '">' +
       html(t.key) + "</a><h2>" + html(t.title) + '</h2><span class="kind">' +
@@ -183,6 +239,16 @@ export function renderPage(snapshot: PublicSnapshot): string {
         : "") +
       (t.ready ? '<span class="ready">Ready</span>' : "") + (blockers
         ? '<span class="blockers">Blocked by ' + blockers + "</span>"
+        : "") +
+      (waiting
+        ? '<span class="waiting-reason">Not ready: ' +
+          html(t.reasons.join(" · ")) + "</span>"
+        : "") +
+      (impact
+        ? '<span class="impact">Unblocks ' + impact + (t.unblocks.length > 5
+          ? " + " + number(t.unblocks.length - 5) + " more"
+          : "") +
+          "</span>"
         : "") +
       "</div></li>";
   }).join("\n");
@@ -207,7 +273,7 @@ export function renderPage(snapshot: PublicSnapshot): string {
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plantool · Roadmap</title><style>
 :root{color-scheme:dark;--bg:#101317;--panel:#1a2028;--line:#303946;--text:#e9edf4;--muted:#a3afbf;--accent:#82dfbc;--blue:#8ebeff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}main{max-width:1120px;padding:32px 18px 56px;margin:auto}header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}h1{font-size:clamp(28px,5vw,40px);margin:0;letter-spacing:-.03em}p{color:var(--muted);margin:6px 0 16px}.label{letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:var(--accent);font-weight:700}.source{text-align:right;font-size:12px;color:var(--muted)}code{color:var(--blue)}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:18px 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--muted)}.card strong{display:block;color:var(--text);font-size:26px}.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:20px 0}input,select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit}input{flex:1;min-width:170px}.filters label{font-size:12px;color:var(--muted)}ul{list-style:none;padding:0;margin:0}.ticket{margin:0 0 7px calc(var(--depth)*min(15px,2vw));padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-left:3px solid #53667c;border-radius:8px;overflow-wrap:anywhere;scroll-margin-top:12px}.ticket:target{outline:2px solid var(--accent)}.primary,.meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.primary h2{flex:1;font-size:15px;font-weight:600;margin:0}.key,a{color:var(--blue);text-decoration:none}.key:hover,a:hover{text-decoration:underline}.key,.kind,.meta{font-size:12px}.kind,.priority,.meta{color:var(--muted)}.meta{margin-top:7px}.badge{display:inline-block;padding:2px 8px;border-radius:99px;background:#313b48;color:#e3e9f1}.badge.done{background:#1d4437;color:#9be8c7}.badge.in_progress{background:#243e60;color:#a8cdff}.badge.cancelled{opacity:.7}.badge.in_planning{background:#454027;color:#f1d98e}.ready{color:var(--accent)}.blockers{color:#f2c08a}.bottom{border-top:1px solid var(--line);margin-top:24px;padding-top:12px;color:var(--muted);font-size:12px}[hidden]{display:none!important}@media(max-width:600px){main{padding-top:20px}.source{text-align:left}.ticket{margin-left:calc(var(--depth)*5px)}.primary h2{flex-basis:100%}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}main{max-width:1120px;padding:32px 18px 56px;margin:auto}header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}h1{font-size:clamp(28px,5vw,40px);margin:0;letter-spacing:-.03em}p{color:var(--muted);margin:6px 0 16px}.label{letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:var(--accent);font-weight:700}.source{text-align:right;font-size:12px;color:var(--muted)}code{color:var(--blue)}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:18px 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--muted)}.card strong{display:block;color:var(--text);font-size:26px}.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:20px 0}input,select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit}input{flex:1;min-width:170px}.filters label{font-size:12px;color:var(--muted)}ul{list-style:none;padding:0;margin:0}.ticket{margin:0 0 7px calc(var(--depth)*min(15px,2vw));padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-left:3px solid #53667c;border-radius:8px;overflow-wrap:anywhere;scroll-margin-top:12px}.ticket:target{outline:2px solid var(--accent)}.primary,.meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.primary h2{flex:1;font-size:15px;font-weight:600;margin:0}.key,a{color:var(--blue);text-decoration:none}.key:hover,a:hover{text-decoration:underline}.key,.kind,.meta{font-size:12px}.kind,.priority,.meta{color:var(--muted)}.meta{margin-top:7px}.badge{display:inline-block;padding:2px 8px;border-radius:99px;background:#313b48;color:#e3e9f1}.badge.done{background:#1d4437;color:#9be8c7}.badge.in_progress{background:#243e60;color:#a8cdff}.badge.cancelled{opacity:.7}.badge.in_planning{background:#454027;color:#f1d98e}.ready{color:var(--accent)}.blockers{color:#f2c08a}.waiting-reason{color:#f2c08a}.impact{color:var(--accent)}.bottom{border-top:1px solid var(--line);margin-top:24px;padding-top:12px;color:var(--muted);font-size:12px}[hidden]{display:none!important}@media(max-width:600px){main{padding-top:20px}.source{text-align:left}.ticket{margin-left:calc(var(--depth)*5px)}.primary h2{flex-basis:100%}}
 .next-panel{border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:18px 0;background:var(--panel)}.next-heading{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.next-heading h2{margin:0;font-size:21px}.next-heading span{color:var(--accent);font-size:12px;font-weight:600}.next-panel p{margin:7px 0 12px;font-size:13px}.next-list{margin:0;padding-left:23px}.next-item{padding:9px 0;border-top:1px solid var(--line)}.next-item::marker{color:var(--accent);font-weight:700}.next-item a{overflow-wrap:anywhere}.next-key{font-family:ui-monospace,monospace;font-size:12px}.next-priority{display:inline-block;margin-left:10px;font-size:12px;background:#313b48;border-radius:20px;padding:2px 8px;color:var(--text)}.next-panel .next-note,.next-panel .next-empty{margin-bottom:0}
 </style></head><body><main>
 <header><div><div class="label">Plantool · Public snapshot</div><h1>Roadmap</h1><p>Read-only view of the committed plan. Changes are made in the local Plantool CLI or UI.</p></div><div class="source">Build <time datetime="${
@@ -234,11 +300,11 @@ export function renderPage(snapshot: PublicSnapshot): string {
       '<option value="' + html(status) + '">' +
       html(status.replaceAll("_", " ")) + "</option>"
     ).join("")
-  }<option value="__ready">Ready</option><option value="__blocked">Blocked</option></select><span id="count" aria-live="polite">${
+  }<option value="__ready">Ready</option><option value="__blocked">Dependency blocked</option><option value="__waiting">Not ready (all reasons)</option></select><span id="count" aria-live="polite">${
     number(tickets.length)
   } shown</span></div>
 <ul id="rows" aria-label="Tickets">${rows}</ul>
-<div class="bottom">Snapshot contains only public ticket summaries and blocker references. It does not expose descriptions, comments, assignees, code plans, logs, project paths, or editable records.</div>
+<div class="bottom">Snapshot contains only public ticket summaries, fixed readiness categories and public dependency references. It does not expose descriptions, comments, assignees, code plans, logs, project paths, or editable records.</div>
 </main><script>
 (()=>{const q=document.getElementById('search'),s=document.getElementById('status'),count=document.getElementById('count'),rows=Array.from(document.querySelectorAll('.ticket'));function filter(){let n=0;const query=q.value.trim().toLowerCase(),state=s.value;for(const row of rows){const ok=(!query||row.textContent.toLowerCase().includes(query))&&(!state||state==='__ready'&&row.dataset.ready==='true'||state==='__blocked'&&row.dataset.blocked==='true'||row.dataset.status===state);row.hidden=!ok;if(ok)n++;}count.textContent=n+' shown';}q.addEventListener('input',filter);s.addEventListener('change',filter);window.addEventListener('hashchange',()=>{const row=document.getElementById(location.hash.slice(1));if(row&&row.hidden){q.value='';s.value='';filter();row.scrollIntoView();}});})();
 </script></body></html>`;
