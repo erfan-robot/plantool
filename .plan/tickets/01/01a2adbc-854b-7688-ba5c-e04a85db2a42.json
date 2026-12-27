@@ -18,15 +18,15 @@
     },
     {
       "text": "No mandatory npm/Node CLI or external package downloads",
-      "met": false
+      "met": true
     },
     {
       "text": "Versioned install, upgrade and rollback documented",
-      "met": false
+      "met": true
     }
   ],
   "size": "m",
   "createdBy": "Dot",
   "createdAt": "2026-12-25T15:05:42.987Z",
-  "updatedAt": "2026-12-25T15:05:42.987Z"
+  "updatedAt": "2026-12-27T00:03:04.327Z"
 }

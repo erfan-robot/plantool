@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b4cd-b676-7e7c-8600-0cba8dfe3499",
+  "number": 203,
+  "title": "Provide pinned Deno setup and standalone installation smoke",
+  "kind": "task",
+  "description": "Document reproducible checkout, version pin, upgrade and rollback; add dependency-free one-command smoke for external project, CLI, HTTP and MCP; run it in release matrix.",
+  "status": "done",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2adbc-854b-7688-ba5c-e04a85db2a42",
+  "why": "Verify actual installed entry and project setup, not merely unit tests.",
+  "acceptance": [
+    {
+      "text": "Pinned setup and upgrade/rollback documented",
+      "met": true
+    },
+    {
+      "text": "Fresh isolated offline smoke succeeds locally and is wired to all three release platforms",
+      "met": true
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-27T00:01:50.198Z",
+  "updatedAt": "2026-12-27T00:03:04.012Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Pinned checkout and rollback guidance, cold-cache standalone smoke from external Git project, explicit no-config/no-npm/no-remote, Linux CI plus release matrix.",
+    "verifiedBy": "Fresh isolated Linux smoke passed --version/init/next/MCP handshake and ping/HTTP UI. Release matrix wiring reviewed; Windows/macOS actual gate remains PLAN-109.",
+    "changedFiles": [
+      "README.md",
+      "deno.json",
+      "tools/smoke-install.ts",
+      ".github/workflows/ci.yml",
+      ".github/workflows/release-check.yml"
+    ]
+  },
+  "completedAt": "2026-12-27T00:03:04.012Z"
+}
