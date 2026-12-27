@@ -21,7 +21,7 @@ function fixture(){
 }
 test('emitted design, code-plan and context panels render real scoped API data',async t=>{
  const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-design-ui-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd});
- const p=await openProject({cwd});await p.types.set('User',{email:'string'});await p.components.create({kind:'service',name:'Service'});await p.components.create({kind:'method',name:'getUser',parentId:'Service'});await p.contracts.set('getUser',{input:{userId:'string'},output:'User'});
+ const p=await openProject({cwd});await p.saveConfig({...p.config,checks:{quick:'deno test --changed',full:'echo <unsafe-check>'}});await p.types.set('User',{email:'string'});await p.components.create({kind:'service',name:'Service'});await p.components.create({kind:'method',name:'getUser',parentId:'Service'});await p.contracts.set('getUser',{input:{userId:'string'},output:'User'});
  const a=await p.tickets.create({title:'<Provider>'}),b=await p.tickets.create({title:'Consumer',description:'Raw <unsafe>'});await p.codePlan.add(a.id,'implements','Service');await p.codePlan.add(b.id,'consumes','getUser',{requires:['userId']});
  const app=await serve({cwd,port:0});t.after(()=>new Promise(r=>{app.server.close(r);app.server.closeAllConnections?.();}));
  const f=fixture();f.state.projectId=app.defaultProjectId;f.state.items=[a,b];const raw=await(await fetch(app.url)).text(),csrf=/"csrf":"([a-f0-9]+)"/.exec(raw)[1];
@@ -30,7 +30,7 @@ test('emitted design, code-plan and context panels render real scoped API data',
  await panel.loadDesign();assert.match(f.node('design-content').innerHTML,/Service.getUser/);assert.match(f.node('design-content').innerHTML,/&lt;Provider&gt;/);assert.match(f.node('design-content').innerHTML,/userId: string/);link.events.click({button:0,preventDefault(){}});assert.equal(f.calls[0][0],a.id);
  f.state.view='tickets';f.state.activeId=b.id;f.state.detailRequest=1;
  await panel.loadTicketPlan(b.id,1);assert.match(f.node('ticket-plan').innerHTML,/Consumes/);assert.match(f.node('ticket-plan').innerHTML,/Service.getUser/);assert.match(f.node('ticket-plan').innerHTML,/userId/);
- await panel.loadContextPacket(b.id,1);assert.match(f.node('context-body').innerHTML,/Complete within/);assert.match(f.node('context-body').innerHTML,/Raw &lt;unsafe&gt;/);assert.match(f.node('context-body').innerHTML,/Raw JSON/);
+ await panel.loadContextPacket(b.id,1);assert.match(f.node('context-body').innerHTML,/Complete within/);assert.match(f.node('context-body').innerHTML,/Raw &lt;unsafe&gt;/);assert.match(f.node('context-body').innerHTML,/Raw JSON/);assert.match(f.node('context-body').innerHTML,/Project verification commands/);assert.match(f.node('context-body').innerHTML,/deno test --changed/);assert.match(f.node('context-body').innerHTML,/echo &lt;unsafe-check&gt;/);assert.ok(!f.node('context-body').innerHTML.includes('<unsafe-check>'));
 });
 test('late panel responses cannot repaint another project or ticket; malformed response is visible',async()=>{
  const f=fixture(),pending=[];const panel=f.make(()=>new Promise(r=>pending.push(r)));

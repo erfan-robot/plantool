@@ -147,9 +147,11 @@ test('MCP stdio CLI keeps parsing after malformed JSON and emits only protocol l
 
 test('MCP context uses the same bounded packet and reports impossible budgets as tool errors',async t=>{
   const p=await setup(t), ticket=await p.tickets.create({title:'Context',description:'🚀'.repeat(2000)});
+  await p.saveConfig({...p.config,checks:{quick:'deno test --changed'}});
   const handle=createMcpHandler(p,{agent:'claude'}), args={ticket:ticket.id,budget:1600};
   const reply=await call(handle,'plantool_context',args);
   assert.equal(reply.isError,false,reply.text);
+  assert.deepEqual(reply.json().checks,{quick:'deno test --changed'});
   assert.deepEqual(reply.json(),JSON.parse(JSON.stringify(await p.context(ticket.id,{budget:1600}))));
   assert.ok(Buffer.byteLength(JSON.stringify(reply.json(),null,2))<=1600);
   const impossible=await call(handle,'plantool_context',{ticket:ticket.id,budget:512});

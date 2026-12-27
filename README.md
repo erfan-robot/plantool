@@ -142,6 +142,30 @@ In the ticket view, search by title, ticket key or UUID to find parents and chil
 
 For all available commands, run `plantool --help`. For an introduction to the planning workflow, run `plantool agent onboard` (read-only, even before creating a project). For Deno command and MCP configuration examples, use `plantool guide setup` or MCP `plantool_guide` with topic `setup`.
 
+### Project verification commands
+
+Optionally add the following to your project's existing `.plan/config.json`:
+
+```json
+"checks": {
+  "quick": "deno task test:changed",
+  "full": "deno task check"
+}
+```
+
+These are inert, project-specific instructions displayed in `plantool context`,
+MCP/HTTP context and the local ticket context panel. Use commands appropriate to
+your project (Godot or other frameworks work just as well). Review new or changed
+commands from Git before execution; do not store secrets in the plan. Plantool
+does not run them, and a declaration is not evidence that a check passed.
+The public Pages exporter never includes them. The optional fields accept one
+nonempty line up to 512 characters each. Existing projects need no configuration
+change.
+
+This fork's quick task uses Deno's native `--changed=origin/main` selection with
+the existing isolated test environment; the full task remains the required CI
+gate. Test selection cannot prove absence of regressions in unselected tests.
+
 ### Bounded agent context
 
 `plantool context PLAN-1 --budget 24000 --format json` returns the ticket and related planning records. The budget limits UTF-8 bytes of the pretty-printed JSON packet (not the transport envelope). The default is 24,000 bytes. Omission counters identify removed content; only the first 20 descendants are eligible. If essential metadata cannot fit even after trimming optional sections and text, the command returns a validation error with a suggested larger budget instead of returning oversized JSON. No tracked records are modified by context reads.

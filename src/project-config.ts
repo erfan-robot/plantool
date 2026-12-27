@@ -32,6 +32,11 @@ import {
 
 export const DOCUMENT_FOLDERS = ["goals", "plans", "decisions"] as const;
 export const DESIGN_FOLDERS = ["components", "types", "contracts"] as const;
+/** Declarative, project-specific verification instructions. Never executed by Plan. */
+export interface ProjectChecks {
+  quick?: string;
+  full?: string;
+}
 export interface ProjectConfig extends Record<string, unknown> {
   schemaVersion: 1;
   projectId: string;
@@ -42,6 +47,7 @@ export interface ProjectConfig extends Record<string, unknown> {
   createdAt?: string;
   properties?: Record<string, unknown>;
   componentKinds?: string[] | null;
+  checks?: ProjectChecks;
 }
 export interface InitProjectOptions {
   cwd?: string;
@@ -129,6 +135,21 @@ export function validateProjectConfig(value: unknown): ProjectConfig {
     throw new ValidationError(
       "Project componentKinds must be a list of nonempty strings",
     );
+  }
+  if (value.checks !== undefined) {
+    const checks = value.checks;
+    if (
+      !isRecord(checks) || !Object.keys(checks).length ||
+      Object.keys(checks).some((k) => k !== "quick" && k !== "full") ||
+      Object.values(checks).some((v) =>
+        typeof v !== "string" || !v.trim() || v.length > 512 ||
+        /[\u0000-\u001f\u007f]/.test(v)
+      )
+    ) {
+      throw new ValidationError(
+        "Project checks must contain quick and/or full nonempty single-line commands (max 512 characters)",
+      );
+    }
   }
   // Unknown extension fields are preserved, not re-serialized into a new schema.
   return value as ProjectConfig;

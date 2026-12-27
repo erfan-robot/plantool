@@ -145,6 +145,7 @@ export type {
   InitProjectOptions,
   OpenProjectOptions,
   ProjectConfig,
+  ProjectChecks,
   ProjectKeysApi,
   ProjectState,
 } from "./project-config.ts";

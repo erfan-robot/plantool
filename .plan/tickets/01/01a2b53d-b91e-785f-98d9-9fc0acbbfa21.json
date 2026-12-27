@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b53d-b91e-785f-98d9-9fc0acbbfa21",
+  "number": 205,
+  "title": "Expose optional project verification commands in agent context",
+  "kind": "task",
+  "description": "Owner requested framework-independent quick/full checks declarations in .plan/config.json, surfaced by CLI/API/MCP and local context. No execution or permission change. Use existing Deno native changed tests for this project via an isolated task, full CI unchanged. Prepare separately from the already-tested release candidate and integrate only after stable acceptance.",
+  "status": "done",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": null,
+  "why": "Agents should discover the correct project checks without repeatedly searching documentation; no test-framework dependency.",
+  "acceptance": [
+    {
+      "text": "Optional bounded checks validated and visible in project context with existing budget",
+      "met": true
+    },
+    {
+      "text": "Commands remain inert and excluded from public Pages",
+      "met": true
+    },
+    {
+      "text": "Deno project quick/full tasks and CLI/MCP/HTTP context parity tested, existing full CI gate unchanged",
+      "met": true
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-27T02:04:10.910Z",
+  "updatedAt": "2026-12-27T02:08:03.972Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Optional quick/full commands in project config, validated as single-line bounded text and surfaced by agent context CLI/MCP/HTTP/local panel without execution. Fresh config read scoped to project identity. Deno native changed-test task in Plantool, full CI unchanged. Deno tooling notes with verified installed flags and official references.",
+    "verifiedBy": "43 focused local tests, 4 Pages tests including redaction, actual Deno test:changed 306 tests, full Deno typecheck/check 306 core+4 Pages tests passed, fresh cold-cache installation smoke, Deno doc --json on project module.",
+    "changedFiles": [
+      ".plan/config.json",
+      "src/project-config.ts",
+      "src/agent-context.ts",
+      "src/project-projections.ts",
+      "src/browser-design.ts",
+      "src/onboard.ts",
+      "src/index.d.ts",
+      "schema/plantool.schema.json",
+      "deno.json",
+      "tools/run-deno-suite.ts",
+      "README.md",
+      "docs/evolution/DENO-TOOLING.md",
+      "test/project-config.test.js",
+      "test/browser-design.test.js",
+      "test/mcp.test.js",
+      "deno-tests/pages-check.ts"
+    ]
+  },
+  "completedAt": "2026-12-27T02:08:03.972Z"
+}

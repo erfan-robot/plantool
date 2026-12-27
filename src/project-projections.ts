@@ -51,6 +51,7 @@ import {
 } from "./record-storage.ts";
 import {
   DESIGN_FOLDERS,
+  loadProjectState,
   type ProjectState,
   ticketRef,
 } from "./project-config.ts";
@@ -254,6 +255,19 @@ export function contextFor(
 ) {
   const host: ContextHost = {
     ...keywordSearchHost(p),
+    // Refresh only the declared commands; don't overwrite a live handle's
+    // configuration revision or silently attach to a replaced project.
+    checks: async () => {
+      const fresh = await loadProjectState({ cwd: p.root });
+      if (
+        fresh.root !== p.root || fresh.config.projectId !== p.config.projectId
+      ) {
+        throw new ValidationError(
+          "Project identity changed; reopen the project",
+        );
+      }
+      return fresh.config.checks;
+    },
     recordPath: (folder, id, ext) => recordPath(p, folder, id, ext),
     resolveTicket: (ref) => ticketRef(p, ref),
     getTicket: (ref) => p.tickets.get(ref),

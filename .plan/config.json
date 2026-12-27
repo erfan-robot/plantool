@@ -10,6 +10,10 @@
     "cancelled"
   ],
   "properties": {},
+  "checks": {
+    "quick": "deno task test:changed",
+    "full": "deno task check"
+  },
   "createdAt": "2026-10-29T21:44:19.214Z",
   "key": "PLAN"
 }
