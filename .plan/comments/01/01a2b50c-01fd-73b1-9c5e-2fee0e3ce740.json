@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b50c-01fd-73b1-9c5e-2fee0e3ce740",
+  "ticketId": "01a2b50b-c81c-72d9-9fa7-1f78a94cc937",
+  "body": "Use native Deno subprocess termination and await status before fixture rm; canonicalize temp root with realpath for exact validation diagnostics; candidate re-request declaration; no tests skipped.",
+  "author": "Dot",
+  "createdAt": "2026-12-27T01:09:52.765Z"
+}

@@ -8,8 +8,11 @@ import { fileURLToPath } from 'node:url';
 import { initProject, openProject, uuidv7 } from '../src/index.js';
 
 async function project(t) {
-  const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool validation '));
-  t.after(()=>fs.rm(cwd,{recursive:true,force:true}));
+  const temp=await fs.mkdtemp(path.join(os.tmpdir(),'plantool validation '));
+  t.after(()=>fs.rm(temp,{recursive:true,force:true}));
+  // macOS temp paths may be /var aliases to /private/var; the spawned CLI's
+  // physical cwd is canonical. Supply the same path to the API fixture.
+  const cwd=await fs.realpath(temp);
   await initProject({cwd,key:'VAL'});
   return openProject({cwd,cache:true});
 }

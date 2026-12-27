@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b50b-c81c-72d9-9fa7-1f78a94cc937",
+  "number": 204,
+  "title": "Correct macOS realpath and Windows test-server teardown for release gate",
+  "kind": "task",
+  "description": "Release run 52035762507: all OS fresh install smoke green; Windows CLI server fixture removes cwd before child exit (EBUSY), macOS /var vs /private/var fixture path mismatch. Fix fixture lifecycle and canonical paths without skipping or weakening tests; trigger next exact candidate matrix.",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2adbc-854b-7688-ba5c-e04a85db2a42",
+  "why": "Preserve actual cross-platform regression coverage and unblock final Deno release.",
+  "acceptance": [
+    {
+      "text": "Leased test server is fully terminated before temporary directory removal",
+      "met": true
+    },
+    {
+      "text": "Validation CLI/API compare identical diagnostics on canonical fixture paths",
+      "met": true
+    },
+    {
+      "text": "All targeted Linux checks pass and exact next candidate matrix is requested",
+      "met": true
+    }
+  ],
+  "size": "s",
+  "createdBy": "Dot",
+  "createdAt": "2026-12-27T01:09:37.947Z",
+  "updatedAt": "2026-12-27T01:09:52.739Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Use native Deno subprocess termination and await status before fixture rm; canonicalize temp root with realpath for exact validation diagnostics; candidate re-request declaration; no tests skipped.",
+    "verifiedBy": "4 focused local tests and fresh cold-cache smoke passed; previous run 52035762507 Linux all green and all three install smokes passed; three-platform recheck remains parent PLAN109.",
+    "changedFiles": [
+      "test/cli-entry.test.js",
+      "test/project-validation.test.js",
+      "docs/evolution/RELEASE-CANDIDATE.md"
+    ]
+  },
+  "completedAt": "2026-12-27T01:09:52.739Z"
+}
