@@ -33,7 +33,38 @@ The Deno task deliberately prohibits package downloads and uses loopback-only ne
 deno run --no-config --no-lock --no-npm --no-remote --allow-read --allow-write --allow-env --allow-sys --allow-run=git --allow-net=127.0.0.1,localhost "/path/to/plantool/bin/plantool.ts" next
 ```
 
-Real model embeddings remain an optional integration and are not enabled by these dependency-free tasks. The canonical CLI entry and command groups are strict TypeScript; the old `bin/plantool.js` remains a Deno-backed compatibility launcher. The remaining HTTP/UI and release migration is in progress. See [the evolution roadmap](docs/evolution/ROADMAP.md).
+Real model embeddings remain an optional integration and are not enabled by these dependency-free tasks. The canonical CLI entry and command groups are strict TypeScript; the old `bin/plantool.js` remains a Deno-backed compatibility launcher. The CLI, HTTP server, browser views and optional semantic ranking now use the strict TypeScript graph; release validation is ongoing. See [the evolution roadmap](docs/evolution/ROADMAP.md).
+
+### Pin, verify, upgrade and roll back
+
+For a repeatable installation, clone once and check out an exact tested revision or
+release tag rather than following a mutable branch. Until a stable release is
+announced, treat individual revisions as candidates.
+
+```sh
+git clone https://github.com/erfan-robot/plantool.git
+cd plantool
+git checkout --detach <verified-commit-or-release-tag>
+git rev-parse HEAD
+deno task smoke:install
+```
+
+Replace the placeholder with the revision you intend to use. The smoke command
+creates a disposable external Git project, a cold Deno cache and isolated
+registry; exercises version, init, ready tickets, MCP and the loopback browser
+server; then removes the fixture. The release matrix runs it on Linux, macOS
+and Windows. It needs Git and Deno 2.9.10 only; optional real-model embeddings
+are not part of this offline setup.
+
+For upgrades, note the previous commit using `git rev-parse HEAD`, fetch
+(`git fetch --tags origin`), check out the new verified commit with the same
+detached command and rerun the smoke. Keep project `.plan/` changes committed
+before upgrading; rollback by checking out the previous recorded commit and
+rerunning the smoke. The runtime checkout is separate from your actual project:
+upgrading the tool does not rewrite project records. If a future version
+requires data migration, follow its release instructions and preserve the
+pre-migration project commit. The optional SQLite index is disposable;
+canonical data remains Git-tracked JSON.
 
 ### Public roadmap (GitHub Pages)
 

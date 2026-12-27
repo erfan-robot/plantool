@@ -27,4 +27,5 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.9.10
+      - run: deno task smoke:install
       - run: deno task check

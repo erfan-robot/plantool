@@ -5,7 +5,7 @@
   "title": "Type semantic vector reads, similarity ranking and hybrid search",
   "kind": "task",
   "description": "Move remaining actual semantic.js ranking, vector matrix cache, hybrid fusion, similar and duplicate hint functions to strict TypeScript using canonical API types; validate SQLite rows and dimensions, isolate cache per registry home, remove legacy declaration facade when complete.",
-  "status": "todo",
+  "status": "done",
   "priority": "urgent",
   "labels": [],
   "properties": {},
@@ -14,15 +14,30 @@
   "acceptance": [
     {
       "text": "Actual semantic ranking and API imports strict TypeScript, JS compatibility reexport without declaration facade",
-      "met": false
+      "met": true
     },
     {
       "text": "Offline deterministic search parity, malformed cache fallback, lineage and tie-break tests pass",
-      "met": false
+      "met": true
     }
   ],
   "size": "s",
   "createdBy": "Dot",
   "createdAt": "2026-12-26T23:10:35.445Z",
-  "updatedAt": "2026-12-26T23:10:35.445Z"
+  "updatedAt": "2026-12-27T00:01:49.945Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Canonical strict semantic.ts replaces the legacy declaration; database-scoped matrix, validated cache rows/query vectors, deterministic ranking and keyword fallback.",
+    "verifiedBy": "29 offline targeted tests green; actual semantic API, HTTP and MCP typecheck; malformed vectors, missing embeddings, same-generation replacement handles and equal ties tested.",
+    "changedFiles": [
+      "src/semantic.ts",
+      "src/semantic.js",
+      "src/semantic-index.ts",
+      "src/semantic-bridge.ts",
+      "src/semantic-legacy.d.ts",
+      "test/semantic.test.js",
+      "deno.json"
+    ]
+  },
+  "completedAt": "2026-12-27T00:01:49.945Z"
 }
