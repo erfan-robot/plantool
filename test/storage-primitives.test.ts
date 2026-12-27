@@ -9,7 +9,7 @@ import { uuidv7, deriveKey, ticketKey, canonical, stableJson, hash, validIsoDate
 
 test('strict storage primitives preserve historic public error/ID identities and canonical bytes',()=>{
   const codes={PlanError:'PLANTOOL_ERROR',NotFoundError:'NOT_FOUND',ValidationError:'VALIDATION',CycleError:'CYCLE',ConflictError:'CONFLICT',UnsupportedSchemaVersionError:'UNSUPPORTED_SCHEMA_VERSION',StorageError:'STORAGE',OpenWorkError:'OPEN_WORK'};
-  for(const [name,code] of Object.entries(codes)){
+  for(const [name,code] of Object.entries(codes) as [keyof typeof codes,string][]){
     assert.equal(legacy[name],errors[name]);
     const e=new errors[name]('message');
     assert.equal(e.code,code);assert.equal(e.name,name);assert.deepEqual(e.details,{});

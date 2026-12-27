@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b6d0-726a-787e-b7cf-aa50151512c7",
+  "ticketId": "01a2b6cc-6d38-7f2d-ae96-008bccce56c0",
+  "body": "Batch 1: all three benchmarks and 12/66 test modules converted to strict checked TypeScript (54 legacy test modules remain). Added shared typed fixture helpers and typecheck:tests full gate. Original assertions retained, deliberate malformed-input casts scoped to validation tests. Deno check passed, 306 core + 4 Pages tests green, one opt-in ignored, public 207-ticket export. Scale smoke 500 records, roadmap 2000, search evaluation with deterministic hash only (no model download). Next batch remaining domain/workflow/CLI followed by browser/server. Do not mark ticket done until all 66 typed and full gates pass.",
+  "author": "Dot",
+  "createdAt": "2026-12-27T09:24:03.818Z"
+}

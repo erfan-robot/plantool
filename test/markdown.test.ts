@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { renderMarkdown, markdownPreview } from '../src/markdown.js';
 
 const ID = '01a189ac-28ff-73c2-8a77-2320703d3924', MISSING = '01a189ac-28ff-73c2-8a77-000000000000';
-const resolve = id => id === ID ? { href: '/?document=' + id, label: 'UI goal', type: 'goal' } : null;
+const resolve = (id: string) => id === ID ? { href: '/?document=' + id, label: 'UI goal', type: 'goal' } : null;
 
 test('raw HTML, scripts and event handlers are escaped, never interpreted', () => {
   const html = renderMarkdown('<script>alert(1)</script>\n\n<img src=x onerror=alert(1)> **<b>x</b>**');

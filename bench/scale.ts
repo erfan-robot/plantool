@@ -27,6 +27,7 @@ try {
   started = time();
   const tree = await project.tree(null, { limit: 100, offset: 0 });
   const treeMs = time() - started;
+  if(!Array.isArray(tree))throw Error('Expected array tree projection');
   started = time();
   const validation = await project.validate();
   const validateMs = time() - started;

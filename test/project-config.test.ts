@@ -1,4 +1,4 @@
-import test from 'node:test';
+import test, {type TestContext} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -7,7 +7,7 @@ import * as legacy from '../src/index.js';
 import { initProject, findProject, loadProjectState, validateProjectConfig, ticketRef } from '../src/project-config.ts';
 import { ValidationError, UnsupportedSchemaVersionError, ConflictError } from '../src/errors.ts';
 
-async function temp(t){
+async function temp(t:TestContext){
   const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-config-'));
   t.after(()=>fs.rm(cwd,{recursive:true,force:true}));
   return cwd;
@@ -82,13 +82,13 @@ test('typed openProject attaches one live state to all APIs without writing the 
   const first=await p.tickets.create({title:'Foundation'});
   const child=await p.tickets.create({title:'Child',parentId:first.id});
   assert.equal((await p.next())[0].id,child.id);
-  assert.equal((await p.tree())[0].id,first.id);
-  assert.equal((await p.tree(null,{fields:'row',withTotal:true})).total,2);
+  const tree=await p.tree();assert.ok(Array.isArray(tree));assert.equal(tree[0].id,first.id);
+  const totalTree=await p.tree(null,{fields:'row',withTotal:true});assert.ok(!Array.isArray(totalTree));assert.equal(totalTree.total,2);
   assert.deepEqual(await p.tree(null,{fields:'plan',withTotal:true}),await p.roadmap.structure(null,{fields:'plan'}));
   await p.keys.init({key:'NEW'});
   assert.equal(p.key,'NEW');
-  assert.equal(await p.resolveTicket(p.ticketKey(first)),first.id);
-  assert.equal((await p.context(p.ticketKey(child))).ticket.id,child.id);
+  const firstKey=p.ticketKey(first);assert.ok(firstKey);assert.equal(await p.resolveTicket(firstKey),first.id);
+  const childKey=p.ticketKey(child);assert.ok(childKey);assert.equal((await p.context(childKey)).ticket.id,child.id);
   await p.saveConfig({...p.config,statuses:[...p.config.statuses,'review']});
   assert.equal((await p.tickets.update(child.id,{status:'review'})).status,'review');
   assert.ok(p.fields('task').some(field=>field.name==='why'));

@@ -146,7 +146,7 @@ This supersedes the earlier single-project server boundary and the "no machine-g
 
 ## Embedding model and duplicate detection (owner decision 2026-11-08)
 
-- Plans are written in English. Default model: `Xenova/multilingual-e5-small` (q8 ONNX via the optional `@huggingface/transformers`), chosen by the quality gate in `bench/search-eval.mjs` (24 queries; Recall@5 English 0.67, overall 0.55; `all-MiniLM-L6-v2` 0.60/0.44, `paraphrase-multilingual-MiniLM-L12-v2` 0.44/0.51). A project can override it with `semantic.model` in `.plan/config.json`. Models download once into `~/.plan/cache/models/`.
+- Plans are written in English. Default model: `Xenova/multilingual-e5-small` (q8 ONNX via the optional `@huggingface/transformers`), chosen by the quality gate in `bench/search-eval.ts` (24 queries; Recall@5 English 0.67, overall 0.55; `all-MiniLM-L6-v2` 0.60/0.44, `paraphrase-multilingual-MiniLM-L12-v2` 0.44/0.51). A project can override it with `semantic.model` in `.plan/config.json`. Models download once into `~/.plan/cache/models/`.
 - e5 needs `query:` for queries and `passage:` for indexed text. Each ticket additionally stores its title as a `query:`-embedded identity vector, used only for similarity between tickets (symmetric task); search uses the passage vectors only.
 - e5 compresses cosine scores into a narrow band, so "likely overlap" is relative: a candidate must stand at least 3.5 standard deviations above the mean similarity of all other tickets (planted duplicate z 3.7, related siblings up to 3.0) and must not already be linked. Ancestors and descendants are excluded. Calibrate again with more real duplicates.
 - Keyword search remains available at all times; besides phrase matches it now also matches when all query words occur.
@@ -253,7 +253,7 @@ This supersedes the earlier single-project server boundary and the "no machine-g
 
 ## Calibration of likely overlap on a fixture plan (PLAN-7)
 
-- `bench/search-eval.mjs` no longer reads this repository's plan. It builds a throwaway project from the 34 fixture tickets in `bench/search-eval.json` (31 related pairs in 7 groups, 1091 unrelated pairs) and reports the search quality and the calibration.
+- `bench/search-eval.ts` no longer reads this repository's plan. It builds a throwaway project from the 34 fixture tickets in `bench/search-eval.json` (31 related pairs in 7 groups, 1091 unrelated pairs) and reports the search quality and the calibration.
 - Search with `multilingual-e5-small` on 24 queries: semantic Recall@5 0.83, MRR 0.93 (en 0.90 / 1.00, de 0.72 / 0.83, mixed 1.00 / 1.00). Keyword only: Recall@5 0.15. Hybrid equals semantic here.
 - Plain z (`strength`): related pairs median 2.15, 6% reach OVERLAP_Z 3.5; unrelated pairs 0% reach it (max 2.79).
 - Robust strength (`robust`, the create hint's measure): related pairs median 2.38, 26% reach HINT_STRENGTH 3.5; unrelated pairs 0.1% reach it (1 pair, max 4.31).

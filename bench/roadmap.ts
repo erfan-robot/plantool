@@ -1,3 +1,4 @@
+import type {Server} from 'node:http';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -9,7 +10,7 @@ import { initProject, openProject, uuidv7 } from '../src/index.js';
 const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'plantool-roadmap-bench-'));
 process.env.PLANTOOL_HOME = path.join(cwd, 'local-home');
 const preview = process.argv.includes('--preview');
-let server;
+let server:Server|undefined;
 try {
   await initProject({cwd, name:'Roadmap verification', key:'DEMO'});
   const rootId=uuidv7(), branchId=uuidv7(), providerId=uuidv7(), consumerId=uuidv7();
@@ -35,7 +36,7 @@ try {
     const dir=path.join(cwd,'.plan','relationships',id.slice(0,2));await fs.mkdir(dir,{recursive:true});
     await fs.writeFile(path.join(dir,id+'.json'),JSON.stringify({schemaVersion:1,id,sourceId,targetId,type:'blocks',createdAt:stamp})+'\n');
   }
-  const measurements={};
+  const measurements:Record<string,number>={};
   for(const name of ['timelineCold','timelineWarm','structure']) {
     const start=performance.now();
     const page=name==='structure'?await project.roadmap.structure(null,{limit:50}):await project.timeline({limit:50,order:'desc'});
@@ -64,6 +65,6 @@ try {
     await new Promise(resolve=>{process.once('SIGINT',resolve);process.once('SIGTERM',resolve);});
   }
 } finally {
-  if(server)await new Promise(resolve=>server.close(resolve));
+  if(server){const current=server;await new Promise<void>((resolve,reject)=>current.close(error=>error?reject(error):resolve()));}
   await fs.rm(cwd,{recursive:true,force:true});
 }

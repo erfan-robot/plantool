@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b6cc-6d38-7f2d-ae96-008bccce56c0",
+  "number": 206,
+  "title": "Migrate remaining Plantool tests and benchmarks to checked TypeScript",
+  "kind": "task",
+  "description": "Migrate all 66 JavaScript test modules and three JS benchmarks to TypeScript. Retain every test and opt-in test, use explicit typed fixtures/decode boundaries, and add strict type checking for the migrated suite. No broad ts-nocheck, blanket suppression, fake success or removed cases. Work in small batches if necessary.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": null,
+  "why": "Finish the owner's Deno-first cleanup without weakening existing behavioral regression coverage.",
+  "acceptance": [
+    {
+      "text": "All old test and benchmark bodies have TypeScript counterparts",
+      "met": false
+    },
+    {
+      "text": "Type-check migrated tests and benchmarks, preserving intentional invalid-input coverage",
+      "met": false
+    },
+    {
+      "text": "Full Deno suite, quick selection, and Pages build remain green",
+      "met": false
+    }
+  ],
+  "createdBy": "Dot",
+  "createdAt": "2026-12-27T09:19:40.344Z",
+  "updatedAt": "2026-12-27T09:24:03.975Z",
+  "todos": [
+    {
+      "text": "Type benchmarks and foundational domain tests",
+      "met": false
+    },
+    {
+      "text": "Type workflow and CLI tests",
+      "met": false
+    },
+    {
+      "text": "Type server and MCP tests",
+      "met": false
+    },
+    {
+      "text": "Type browser UI fixtures and tests",
+      "met": false
+    },
+    {
+      "text": "Verify complete strict Deno suite and quick selection",
+      "met": false
+    }
+  ],
+  "assignee": null
+}

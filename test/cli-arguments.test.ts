@@ -45,14 +45,14 @@ test('actual Deno CLI preserves list metadata, aliases, boolean flags and usage 
   const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'cli arguments '));
   t.after(()=>fs.rm(cwd,{recursive:true,force:true}));
   const bin=fileURLToPath(new URL('../bin/plantool.js',import.meta.url));
-  const run=(...args)=>spawnSync(process.execPath,['run','--no-config','--no-lock','--no-npm','--no-remote','--allow-read','--allow-write','--allow-env','--allow-sys','--allow-run=git',bin,...args],{cwd,encoding:'utf8',env:{...process.env,PLANTOOL_NO_REGISTER:'1',PLANTOOL_SIMILAR:'off'}});
-  const ok=(...args)=>{const r=run(...args);assert.equal(r.status,0,r.stderr);return r;};
+  const run=(...args:string[])=>spawnSync(process.execPath,['run','--no-config','--no-lock','--no-npm','--no-remote','--allow-read','--allow-write','--allow-env','--allow-sys','--allow-run=git',bin,...args],{cwd,encoding:'utf8',env:{...process.env,PLANTOOL_NO_REGISTER:'1',PLANTOOL_SIMILAR:'off'}});
+  const ok=(...args:string[])=>{const r=run(...args);assert.equal(r.status,0,r.stderr);return r;};
   ok('init','--name','Arguments','--key','ARG');
   ok('ticket','create','--title','First');
   ok('ticket','create','--title','Second','--why','old','--why','new','--description','test','--accept','First, with comma; second','--accept','third','--labels','a,b','--labels','c','--files','src/a.ts','--files','src/b.ts','--blocked_by','ARG-1','--evaluation','--no-evaluation');
   const ticket=JSON.parse(ok('ticket','show','ARG-2','--format','json').stdout);
   assert.equal(ticket.why,'new');
-  assert.deepEqual(ticket.acceptance.map(a=>a.text),['First, with comma','second','third']);
+  assert.deepEqual(ticket.acceptance.map((a:{text:string})=>a.text),['First, with comma','second','third']);
   assert.deepEqual(ticket.labels,['a','b','c']);
   assert.deepEqual(ticket.files,['src/a.ts','src/b.ts']);
   assert.equal(ticket.evaluation,false);

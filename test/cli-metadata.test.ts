@@ -10,11 +10,11 @@ import { customFlags, fieldFlags, resolveLinks } from '../src/cli-metadata.ts';
 import { gitFiles, parseGitStatus } from '../src/git-changed-files.ts';
 import { fieldsFor } from '../src/fields.ts';
 const bin=fileURLToPath(new URL('../bin/plantool.js',import.meta.url));
-const options=(...args)=>parse(args).opts;
-function cli(cwd,...args){
+const options=(...args:string[])=>parse(args).opts;
+function cli(cwd:string,...args:string[]){
   return spawnSync(process.execPath,['run','--no-config','--no-lock','--no-npm','--no-remote','--allow-read','--allow-write','--allow-env','--allow-sys','--allow-run=git',bin,...args],{cwd,encoding:'utf8',env:{...process.env,PLANTOOL_NO_REGISTER:'1',PLANTOOL_SIMILAR:'off'}});
 }
-function ok(cwd,...args){const result=cli(cwd,...args);assert.equal(result.status,0,result.stderr);return result;}
+function ok(cwd:string,...args:string[]){const result=cli(cwd,...args);assert.equal(result.status,0,result.stderr);return result;}
 test('typed metadata preserves empty lists, final scalar values, custom properties and resolves aliases before mutation',async()=>{
   assert.deepEqual(fieldFlags(options('--size','s','--size','m','--why','old','--why','last','--accept','with, comma; second','--todo',';','--files','a.ts,b.ts','--assume','one;two','--refs','x,y','--risks','risk, phrase','--evaluation','--no-evaluation','--steps','A;B','--expected','ok','--actual','bad','--environment','local')),{
     size:'m',why:'last',acceptance:[{text:'with, comma',met:false},{text:'second',met:false}],todos:[],files:['a.ts','b.ts'],assumptions:['one','two'],refs:['x','y'],risks:['risk, phrase'],evaluation:false,repro:{steps:['A','B'],expected:'ok',actual:'bad',environment:'local'}
@@ -23,10 +23,10 @@ test('typed metadata preserves empty lists, final scalar values, custom properti
   assert.throws(()=>fieldFlags(options('--files','--files','anything')),/Expected text for --files/);
   assert.throws(()=>fieldFlags(options('--size','bad')),{code:'VALIDATION'});
   const config={fields:[{name:'effort',type:'number'},{name:'enabled',type:'bool'},{name:'constructor',type:'text'},{name:'tags',type:'list'}]};
-  const host={fields:kind=>fieldsFor(kind,config)};
+  const host={fields:(kind:string)=>fieldsFor(kind,config)};
   const patch=customFlags(host,'task',options('--set','effort=3','--set','enabled=false','--set','constructor=kept','--set','tags=one,two;three'),{other:'preserve'});
   assert.deepEqual(patch,{other:'preserve',effort:3,enabled:false,constructor:'kept',tags:['one,two','three']});
-  assert.equal(customFlags(host,'task',options('--set','effort='),patch).effort,undefined);
+  const cleared=customFlags(host,'task',options('--set','effort='),patch);assert.ok(cleared);assert.equal(cleared.effort,undefined);
   assert.throws(()=>customFlags(host,'task',options('--set','effort=NaN')),{code:'VALIDATION'});
   assert.throws(()=>customFlags(host,'task',options('--set','enabled=maybe')),{code:'VALIDATION'});
   const refs={resolveTicket:async()=> 'same-uuid'};
@@ -51,7 +51,7 @@ test('actual CLI rejects malformed typed custom fields without changing the exis
 });
 test('Git status and commit evidence preserve real filenames, rename destinations and reject option-looking refs',async t=>{
   const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'cli git evidence '));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));
-  const git=(...args)=>execFileSync('git',args,{cwd,encoding:'utf8',stdio:['ignore','pipe','pipe']});
+  const git=(...args:string[])=>execFileSync('git',args,{cwd,encoding:'utf8',stdio:['ignore','pipe','pipe']});
   git('init','-q');git('config','user.name','Plantool test');git('config','user.email','plantool@example.invalid');
   const source='old file.txt',destination='new file.txt',unicode='ä test.txt';
   await fs.writeFile(path.join(cwd,source),'content');git('add','--',source);git('commit','-qm','Initial');
