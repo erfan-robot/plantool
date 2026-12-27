@@ -251,7 +251,7 @@ export async function hybridSearch(
 
 /** Tickets whose text is close to the given ticket; ancestors and descendants are excluded. */
 // Calibrated on the first plan of this repository (a planted duplicate scored z 3.7, related siblings up to 3.0) and checked on the
-// fixture plan of bench/search-eval.mjs (PLAN-7): plain z reaches 3.5 for 6% of related pairs and 0% of unrelated ones.
+// fixture plan of bench/search-eval.ts (PLAN-7): plain z reaches 3.5 for 6% of related pairs and 0% of unrelated ones.
 export const OVERLAP_Z = 3.5;
 /** How far each score stands above the mean of all scores, in standard deviations. */
 export function strengths(values: number[]) {
@@ -314,7 +314,7 @@ export async function similarTickets(
   const linked = new Map(rels);
   // Models differ in how they spread scores, so "likely overlap" is judged relative to this ticket's
   // own distribution: how many standard deviations a candidate stands above the mean of all others.
-  // `robust` (median and MAD, the create hint's measure) is reported beside it; see bench/search-eval.mjs and PLAN-7.
+  // `robust` (median and MAD, the create hint's measure) is reported beside it; see bench/search-eval.ts and PLAN-7.
   const values = [...best.values()],
     z = strengths(values),
     rz = robustStrengths(values);

@@ -1,11 +1,12 @@
-import test from 'node:test';
+import test, {type TestContext} from 'node:test';
+import type {TicketCreateInput,TicketPatch} from '../src/planning-types.ts';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { initProject, openProject } from '../src/index.js';
 
-async function project(t) {
+async function project(t:TestContext) {
   const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'plantool ticket input '));
   t.after(() => fs.rm(cwd, { recursive: true, force: true }));
   await initProject({ cwd });
@@ -17,10 +18,10 @@ test('invalid input envelopes and reserved metadata cannot change tickets', asyn
   const a = await p.tickets.create({ title: 'Valid' });
   const before = await p.tickets.getVersioned(a.id);
   for (const input of [null, [], 'text', {title:'Bad', status:''}, {title:'Bad', status:null}, {title:'Bad', parentId:0}, {title:'Bad', number:99}, {title:'Bad', assignee:null}, {title:'Bad', requestHash:'f'.repeat(64)}]) {
-    await assert.rejects(() => p.tickets.create(input), { code: 'VALIDATION' });
+    await assert.rejects(() => p.tickets.create(input as TicketCreateInput) /* deliberately malformed runtime input */, { code: 'VALIDATION' });
   }
   for (const patch of [null, [], 'text', {status:''}, {status:null}, {status:undefined}, {description:undefined}, {labels:undefined}, {parentId:0}, {number:99}, {id:a.id}, {completedAt:undefined}, {requestKey:'create-request-00000001'}, {assignee:{agent:'A',expiresAt:123}}]) {
-    await assert.rejects(() => p.tickets.update(a.id, patch), { code: 'VALIDATION' });
+    await assert.rejects(() => p.tickets.update(a.id, patch as TicketPatch) /* deliberately malformed runtime input */, { code: 'VALIDATION' });
     assert.equal((await p.tickets.getVersioned(a.id)).revision, before.revision);
   }
   assert.equal((await p.tickets.list()).length, 1);

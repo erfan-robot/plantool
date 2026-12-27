@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { initProject, openProject } from '../src/index.js';
-import { decisionReasons, parseCriteria, validatePlanningFields } from '../src/decision-model.ts';
+import { decisionReasons, parseCriteria, validatePlanningFields, type DecisionMetadata } from '../src/decision-model.ts';
 
 test('decision criteria and option scores reject malformed fields with domain errors',()=>{
   const criterion={id:'speed',name:'Speed',weight:2};
@@ -25,9 +25,9 @@ test('decision criteria and option scores reject malformed fields with domain er
 });
 
 test('decision readiness retains human and evaluation rules and terminates on malformed parent cycles',()=>{
-  const d={id:'d',parentId:null,kind:'decision',title:'Framework',decision:{owner:'human'}};
-  const o={id:'o',parentId:d.id,kind:'option',title:'A'};
-  const task={id:'t',parentId:o.id,kind:'task',title:'Build'};
+  const d={id:'d',parentId:null,kind:'decision' as const,title:'Framework',decision:{owner:'human'} as DecisionMetadata};
+  const o={id:'o',parentId:d.id,kind:'option' as const,title:'A'};
+  const task={id:'t',parentId:o.id,kind:'task' as const,title:'Build'};
   const g={byId:new Map([d,o,task].map(x=>[x.id,x]))};
   assert.match(decisionReasons(g,d)[0],/person/);
   assert.match(decisionReasons(g,o)[0],/options are answers/);
@@ -35,7 +35,7 @@ test('decision readiness retains human and evaluation rules and terminates on ma
   assert.deepEqual(decisionReasons(g,{...task,evaluation:true}),[]);
   d.decision.chosen=o.id;
   assert.deepEqual(decisionReasons(g,task),[]);
-  const a={id:'a',parentId:'b',kind:'task',title:'A'},b={id:'b',parentId:'a',kind:'task',title:'B'};
+  const a={id:'a',parentId:'b',kind:'task' as const,title:'A'},b={id:'b',parentId:'a',kind:'task' as const,title:'B'};
   assert.deepEqual(decisionReasons({byId:new Map([['a',a],['b',b]])},a),[]);
 });
 
@@ -45,7 +45,7 @@ test('ticket validation and project diagnostics share the canonical model withou
   await initProject({cwd,key:'DM'});
   const p=await openProject({cwd});
   const {decision:d}=await p.decisions.ask('Which?',{criteria:'Speed:2'});
-  await assert.rejects(()=>p.tickets.update(d.id,{decision:{criteria:[null]}}),{code:'VALIDATION'});
+  await assert.rejects(()=>p.tickets.update(d.id,{decision:{criteria:[null]} as unknown as DecisionMetadata}) /* deliberately malformed runtime input */,{code:'VALIDATION'});
   const legacy={...d.decision,criteria:[{id:'speed',name:'Speed',weight:'2'}],vendor:{keep:true}};
   await p.tickets.update(d.id,{decision:legacy});
   assert.deepEqual((await p.tickets.get(d.id)).decision,legacy);

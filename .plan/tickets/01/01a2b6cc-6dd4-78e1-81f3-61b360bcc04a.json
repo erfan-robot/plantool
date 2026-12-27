@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b6cc-6dd4-78e1-81f3-61b360bcc04a",
+  "number": 207,
+  "title": "Remove legacy JavaScript entry points after TypeScript migration",
+  "kind": "task",
+  "description": "After the remaining suite is typed, migrate imports to canonical TS entrypoints, remove all 19 JS forwarders and the JS CLI shim, update package metadata/docs/AGENTS/scripts and project installation/smoke tests. Maintain exported API behavior; existing projects pinned to previous revisions remain valid. Verify all platforms, CLI, MCP, Web, Pages; no JS runtime source files remain.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": null,
+  "why": "A clean Deno-only source distribution no longer needs legacy JS forwarding modules.",
+  "acceptance": [
+    {
+      "text": "No tracked JS/MJS/CJS source, test or benchmark files",
+      "met": false
+    },
+    {
+      "text": "Canonical TypeScript CLI and entry imports work from fresh checkout",
+      "met": false
+    },
+    {
+      "text": "Linux Windows macOS release verification and public Pages green",
+      "met": false
+    }
+  ],
+  "createdBy": "Dot",
+  "createdAt": "2026-12-27T09:19:40.500Z",
+  "updatedAt": "2026-12-27T09:19:40.500Z"
+}

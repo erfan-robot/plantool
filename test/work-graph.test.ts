@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { buildWorkGraph, readinessOf } from '../src/work-graph.ts';
+import { buildWorkGraph, readinessOf, type ProviderEdge } from '../src/work-graph.ts';
 import { initProject, openProject } from '../src/index.js';
 
-const row=(id,parentId=null,status='todo',extension={})=>({id,title:id,parentId,status,kind:'task',...extension});
-const relation=(sourceId,targetId,type='blocks')=>({id:sourceId+'-'+targetId,sourceId,targetId,type});
-const design=(providerEdges=[])=>({providerEdges,names:new Map()});
+import type {Ticket} from '../src/planning-types.ts';
+import {graphTicket,graphEdge as relation,present} from './typed-fixtures.ts';
+const row=(id:string,parentId:string|null=null,status='todo',extension:Partial<Ticket>={})=>graphTicket(id,{parentId,status,...extension});
+const design=(providerEdges:ProviderEdge[]=[])=>({providerEdges,names:new Map<string,string>()});
 test('typed work graph preserves edge order, provider deduplication and cached root-first inherited reasons',()=>{
   const root=row('root',null,'in_planning'),parent=row('parent','root','cancelled'),child=row('child','parent');
   const a=row('a'),b=row('b'),c=row('c'),d=row('d',null,'done');
@@ -30,11 +31,11 @@ test('long hierarchies remain iterative and corrupt cycles make affected tickets
   const graph=buildWorkGraph(tickets,[],design());
   assert.equal(graph.descendants('n0').length,11999);
   assert.equal(graph.ancestors('n11999').length,11999);
-  assert.equal(readinessOf(graph,tickets.at(-1),1).ready,true);
+  assert.equal(readinessOf(graph,present(tickets.at(-1)),1).ready,true);
   tickets[0]={...tickets[0],parentId:'n1'};
   const corrupt=buildWorkGraph(tickets,[],design());
   assert.equal(corrupt.invalidAncestry.size,12000);
-  assert.match(readinessOf(corrupt,tickets.at(-1),1).reasons.join('; '),/parent cycle detected/);
+  assert.match(readinessOf(corrupt,present(tickets.at(-1)),1).reasons.join('; '),/parent cycle detected/);
   assert.throws(()=>corrupt.descendants('n0'),{code:'CYCLE'});
 });
 test('persisted parent cycle is diagnosed and a cyclic descendant is not selected by Next',async t=>{
