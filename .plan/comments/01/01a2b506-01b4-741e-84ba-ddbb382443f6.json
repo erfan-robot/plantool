@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b506-01b4-741e-84ba-ddbb382443f6",
+  "ticketId": "01a2adbc-854b-7688-ba5c-e04a85db2a42",
+  "body": "Final runtime candidate after PLAN-97 and PLAN-126. Run full Deno release compatibility on Linux, macOS and Windows. Do not mark accepted until actual all-three exact candidate jobs are green.",
+  "author": "Dot",
+  "createdAt": "2026-12-27T01:03:19.476Z"
+}
