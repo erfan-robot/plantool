@@ -1,5 +1,7 @@
 import { isRepairableCacheError } from '../src/sqlite-errors.ts';
-import test from 'node:test';
+import test,{type TestContext} from 'node:test';
+import {present} from './typed-fixtures.ts';
+import type {Embedder} from '../src/semantic-api-types.ts';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -8,7 +10,7 @@ import { initProject, openProject } from '../src/index.js';
 import { splitText, cacheDir, openCache, closeCaches } from '../src/semantic.js';
 
 process.env.PLANTOOL_EMBEDDER = 'hash';
-async function setup(t) {
+async function setup(t:TestContext) {
   const home = await fs.mkdtemp(path.join(os.tmpdir(), 'plantool-sem-home-')); const prev = process.env.PLANTOOL_HOME; process.env.PLANTOOL_HOME = home;
   const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'plantool-sem-'));
   t.after(async () => { closeCaches(); process.env.PLANTOOL_HOME = prev; await fs.rm(home, { recursive: true, force: true }); await fs.rm(cwd, { recursive: true, force: true }); });
@@ -38,7 +40,7 @@ test('index builds incrementally, survives deletes and lives outside the reposit
   const extra = await p.tickets.create({ title: 'Temporary' }); await p.semantic.update();
   await fs.rm(path.join(p.dir, 'tickets', extra.id.slice(0, 2), extra.id + '.json'));
   const afterDelete = await p.semantic.update(); assert.equal(afterDelete.sources, 5);
-  const st = await p.semantic.status(); assert.equal(st.available, true); assert.equal(st.mode, 'hybrid'); assert.ok(st.generation >= 3);
+  const st = await p.semantic.status(); assert.equal(st.available, true); assert.equal(st.mode, 'hybrid'); assert.ok(present(st.generation) >= 3);
 });
 
 test('semantic, hybrid and similar search rank related texts and fall back to keywords', async t => {
@@ -48,13 +50,13 @@ test('semantic, hybrid and similar search rank related texts and fall back to ke
   const other = await p.tickets.create({ title: 'Navigation menu at the top' });
   await p.tickets.create({ title: 'Invoice PDF export' });
   const fallback = await p.semantic.hybrid('navigation');
-  assert.equal(fallback.mode, 'keyword'); assert.match(fallback.fallbackReason, /not been built|not built/);
+  assert.equal(fallback.mode, 'keyword'); assert.match(present(fallback.fallbackReason), /not been built|not built/);
   await p.semantic.update();
   const sem = await p.semantic.search('navigation menu', { types: ['ticket'] });
   assert.ok(sem.hits.findIndex(h => h.id === other.id) < sem.hits.findIndex(h => h.title === 'Invoice PDF export'));
   const hybrid = await p.semantic.hybrid('navigation');
-  assert.equal(hybrid.mode, 'hybrid'); assert.ok(hybrid.hits.some(h => h.matchedBy.includes('semantic')));
-  const similar = await p.semantic.similar(p.ticketKey(nav), { minScore: 0, minStrength: -Infinity });
+  assert.equal(hybrid.mode, 'hybrid'); assert.ok(hybrid.hits.some(h => Array.isArray(h.matchedBy)&&h.matchedBy.includes('semantic')));
+  const similar = await p.semantic.similar(present(p.ticketKey(nav)), { minScore: 0, minStrength: -Infinity });
   assert.equal(similar[0].id, other.id, 'closest unrelated-by-hierarchy ticket first'); assert.ok(!similar.some(s => s.id === header.id), 'ancestors are excluded');
   const byText = await p.semantic.similarText('navigation menu at the top', { limit: 2 });
   assert.equal(byText.length, 2, 'free text lists the top matches without a strength cut');
@@ -83,7 +85,7 @@ test('a non-database open failure is propagated without quarantining the cache p
 test('relatedByEmbedding flags tickets that stand out, also in groups, needs enough tickets and returns nothing when the model is missing', async t => {
   const { relatedByEmbedding, robustStrengths, HINT_STRENGTH, MIN_HINT_POPULATION } = await import('../src/semantic.js');
   // Titles about trading point the same way as the new ticket; every other title is a little off, each by a different amount.
-  const fake = { async embed(texts) { return texts.map(x => { const n = Number(/\d+/.exec(x)?.[0] ?? 0); return x.toLocaleLowerCase().includes('trade') ? Float32Array.from([1, 0.05]) : Float32Array.from([1, 1 + n / 40]); }); } };
+  const fake = { async embed(texts:string[]) { return texts.map(x => { const n = Number(/\d+/.exec(x)?.[0] ?? 0); return x.toLocaleLowerCase().includes('trade') ? Float32Array.from([1, 0.05]) : Float32Array.from([1, 1 + n / 40]); }); } };
   const p = { config: {} };
   const ticket = { title: 'Trade offer flow' };
   const filler = Array.from({ length: 20 }, (_, i) => ({ id: `f${i}`, title: `Unrelated work ${i}` }));
@@ -107,7 +109,7 @@ test('with an index the create hint embeds only the new ticket and reuses the st
   const { relatedByEmbedding } = await import('../src/semantic.js');
   const p = await setup(t);
   const base = await getEmbedder({});
-  const calls = []; const counting = { id: base.id, dim: base.dim, embed: async (texts, o) => { calls.push(texts.length); return base.embed(texts, o); } };
+  const calls:number[] = []; const counting:Embedder = { id: base.id, model:base.model, dim: base.dim, embed: async (texts, o) => { calls.push(texts.length); return base.embed(texts, o); } };
   const tickets = [];
   for (let i = 0; i < 12; i++) tickets.push(await p.tickets.create({ title: `Filler topic ${i}`, description: `Details ${i}` }));
   const withoutIndex = await relatedByEmbedding(p, { title: 'Trade offer flow' }, tickets, { embedder: counting, minStrength: -Infinity });
@@ -146,17 +148,17 @@ test('typed SQLite cache uses project UUIDs and isolates registry homes, closing
   process.env.PLANTOOL_HOME=second;
   const other=await typedOpen(id);assert.notEqual(first,other);
   assert.equal(other.prepare("SELECT value FROM meta WHERE key='test'").get(),undefined);
-  assert.equal(first.prepare("SELECT value FROM meta WHERE key='test'").get().value,'first');
+  assert.equal(present(first.prepare("SELECT value FROM meta WHERE key='test'").get()).value,'first');
   process.env.PLANTOOL_HOME=firstHome;typedClose();
   const pending=typedOpen(id);typedClose();await assert.rejects(pending,/closed while opening/);
-  const reopened=await typedOpen(id);assert.equal(reopened.prepare("SELECT value FROM meta WHERE key='test'").get().value,'first');
+  const reopened=await typedOpen(id);assert.equal(present(reopened.prepare("SELECT value FROM meta WHERE key='test'").get()).value,'first');
 });
 
 test('obsolete typed cache schema is quarantined and rebuilt, never changing canonical JSON',async t=>{
   const p=await setup(t);const ticket=await p.tickets.create({title:'Canonical'});
   const file=path.join(p.dir,'tickets',ticket.id.slice(0,2),ticket.id+'.json'),before=await fs.readFile(file);
   const db=await openCache(p.config.projectId);db.prepare("UPDATE meta SET value='99' WHERE key='schema'").run();closeCaches();
-  const restored=await openCache(p.config.projectId);assert.equal(restored.prepare("SELECT value FROM meta WHERE key='schema'").get().value,'1');
+  const restored=await openCache(p.config.projectId);assert.equal(present(restored.prepare("SELECT value FROM meta WHERE key='schema'").get()).value,'1');
   assert.ok((await fs.readdir(cacheDir(p.config.projectId))).some(f=>f.startsWith('db.sqlite.broken-')));
   assert.deepEqual(await fs.readFile(file),before);
 });
@@ -177,8 +179,8 @@ test('typed index resumes committed batches after interruption, rejects malforme
   for(let i=0;i<33;i++)await p.tickets.create({title:'Typed source '+i,description:'Description '+i});
   const db=await openCache(p.config.projectId);
   await assert.rejects(()=>p.semantic.update({embedder:base,onProgress:()=>{throw new Error('injected interruption');}}),/injected interruption/);
-  const row=()=>db.prepare('SELECT generation,status FROM index_state WHERE root=? AND model=?').get(path.resolve(p.root),base.id);
-  const sources=()=>db.prepare('SELECT count(*) AS n FROM sources').get().n;
+  const row=()=>{const result=present(db.prepare('SELECT generation,status FROM index_state WHERE root=? AND model=?').get(path.resolve(p.root),base.id));assert.equal(typeof result.generation,'number');assert.equal(typeof result.status,'string');return result as {generation:number;status:string};};
+  const sources=()=>present(db.prepare('SELECT count(*) AS n FROM sources').get()).n;
   assert.equal(sources(),32);assert.equal(row().status,'error');assert.equal((await p.semantic.status()).available,false);assert.equal((await p.semantic.hybrid('Typed')).mode,'keyword');
   const before=row().generation;const resumed=await p.semantic.update({embedder:base});assert.equal(resumed.changed,1);assert.equal(resumed.sources,33);assert.ok(row().generation>before);
   const stable=row().generation;assert.equal((await p.semantic.update({embedder:base})).changed,0);assert.equal(row().generation,stable);
@@ -187,7 +189,7 @@ test('typed index resumes committed batches after interruption, rejects malforme
   assert.equal(sources(),33);assert.equal(row().generation,stable);
   db.exec("CREATE TRIGGER reject_test_chunk BEFORE INSERT ON chunks WHEN NEW.source_id='"+b.id+"' BEGIN SELECT RAISE(ABORT,'injected SQL failure'); END");
   await assert.rejects(()=>p.semantic.update({embedder:base}),/injected SQL failure/);
-  assert.equal(sources(),33);assert.equal(row().generation,stable);assert.equal(db.prepare('SELECT count(*) AS n FROM chunks WHERE source_id=?').get(a.id).n,0);
+  assert.equal(sources(),33);assert.equal(row().generation,stable);assert.equal(present(db.prepare('SELECT count(*) AS n FROM chunks WHERE source_id=?').get(a.id)).n,0);
   db.exec('DROP TRIGGER reject_test_chunk');
   const recovered=await p.semantic.update({embedder:base});assert.equal(recovered.changed,2);assert.equal(recovered.sources,35);assert.equal(row().status,'ready');
 });
@@ -207,7 +209,7 @@ test('typed ranking sorts equal matches deterministically and rejects corrupt ve
   await assert.rejects(()=>p.semantic.search('navigation',{embedder}), /Invalid semantic cache/);
   const fallback=await p.semantic.hybrid('navigation',{embedder});
   assert.equal(fallback.mode,'keyword');
-  assert.match(fallback.fallbackReason,/Invalid semantic cache/);
+  assert.match(present(fallback.fallbackReason),/Invalid semantic cache/);
   assert.deepEqual(fallback.hits.map(h=>h.id).sort(),[a.id,b.id].sort());
   assert.equal((await p.tickets.list({limit:Infinity})).length,2);
 });

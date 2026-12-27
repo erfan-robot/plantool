@@ -1,4 +1,6 @@
-import test from 'node:test';
+import test,{type TestContext} from 'node:test';
+import {present} from './typed-fixtures.ts';
+import type {RpcResponse} from '../src/mcp.ts';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -8,33 +10,43 @@ import { closeCaches } from '../src/semantic.js';
 import { createMcpHandler, MCP_PROTOCOL } from '../src/mcp.js';
 
 process.env.PLANTOOL_EMBEDDER = 'hash';
-async function setup(t) {
+async function setup(t:TestContext) {
   const home = await fs.mkdtemp(path.join(os.tmpdir(), 'plantool-mcp-home-')); const prev = process.env.PLANTOOL_HOME; process.env.PLANTOOL_HOME = home;
   const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'plantool-mcp-'));
   t.after(async () => { closeCaches(); process.env.PLANTOOL_HOME = prev; await fs.rm(home, { recursive: true, force: true }); await fs.rm(cwd, { recursive: true, force: true }); });
   await initProject({ cwd, name: 'Mcp', key: 'MCP' });
   return openProject({ cwd });
 }
+function rpcResult<T>(response:RpcResponse|null):T {
+  assert.ok(response&&"result" in response);return response.result as T;
+}
+function rpcError(response:RpcResponse|null){
+  assert.ok(response&&"error" in response);return response.error;
+}
+interface ToolReply {isError?:boolean;content?:{text:string}[];}
 let nextId = 1;
-const call = async (handle, name, args = {}) => {
+const call = async (handle:ReturnType<typeof createMcpHandler>, name:string, args:Record<string,unknown> = {}) => {
   const res = await handle({ jsonrpc: '2.0', id: nextId++, method: 'tools/call', params: { name, arguments: args } });
-  return { isError: !!res.result?.isError, text: res.result?.content?.[0]?.text ?? res.error?.message, json: () => JSON.parse(res.result.content[0].text) };
+  assert.ok(res);
+  const result='result' in res?res.result as ToolReply:undefined;
+  const text=result?.content?.[0]?.text??('error' in res?res.error.message:undefined);
+  return {isError:!!result?.isError,text:present(text),json:()=>JSON.parse(present(present(result).content)[0].text)};
 };
 
 test('the handshake names the server and notifications get no answer', async t => {
   const p = await setup(t); const handle = createMcpHandler(p, { agent: 'claude' });
-  const init = await handle({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
-  assert.equal(init.result.protocolVersion, MCP_PROTOCOL);
-  assert.equal(init.result.serverInfo.name, 'plantool');
-  assert.match(init.result.instructions, /plantool_next/);
+  const init = rpcResult<{protocolVersion:string;serverInfo:{name:string};instructions:string}>(await handle({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} }));
+  assert.equal(init.protocolVersion, MCP_PROTOCOL);
+  assert.equal(init.serverInfo.name, 'plantool');
+  assert.match(init.instructions, /plantool_next/);
   assert.equal(await handle({ jsonrpc: '2.0', method: 'notifications/initialized' }), null);
-  assert.equal((await handle({ jsonrpc: '2.0', id: 9, method: 'nope' })).error.code, -32601);
+  assert.equal(rpcError(await handle({ jsonrpc: '2.0', id: 9, method: 'nope' })).code, -32601);
   assert.throws(() => createMcpHandler(p, {}), /agent name/);
 });
 
 test('no tool lets the caller choose who decides or who owns a decision', async t => {
   const p = await setup(t); const handle = createMcpHandler(p, { agent: 'claude' });
-  const tools = (await handle({ jsonrpc: '2.0', id: 2, method: 'tools/list' })).result.tools;
+  const tools = rpcResult<{tools:{name:string;inputSchema:{properties?:Record<string,unknown>}}[]}>(await handle({ jsonrpc: '2.0', id: 2, method: 'tools/list' })).tools;
   assert.ok(tools.length >= 15);
   for (const tool of tools) {
     const props = Object.keys(tool.inputSchema.properties ?? {});
@@ -57,28 +69,28 @@ test('the agent works the loop: next, claim, todo, done; the name comes from the
   const done = await call(handle, 'plantool_done', { ticket: 'MCP-1', note: 'docs written', verified: 'read through' });
   assert.equal(done.json().ticket.status, 'done');
   const stored = await p.tickets.get('MCP-1');
-  assert.equal(stored.outcome.summary, 'docs written');
-  assert.equal(stored.outcome.verifiedBy, 'read through');
+  assert.equal((stored.outcome as {summary:string;verifiedBy:string}).summary, 'docs written');
+  assert.equal((stored.outcome as {summary:string;verifiedBy:string}).verifiedBy, 'read through');
 });
 
 test('a person decides; the agent cannot, and the agent can decide its own question', async t => {
   const p = await setup(t); const handle = createMcpHandler(p, { agent: 'claude' });
   await p.decisions.ask('Which vendor?', { owner: 'human', options: ['Acme', 'Beta'] });
   const human = await call(handle, 'plantool_decisions', { all: false });
-  const decision = human.json().find(d => d.question === 'Which vendor?');
+  const decision = present((human.json() as {question:string;owner:string;id:string;key?:string}[]).find(d=>d.question==='Which vendor?'));
   assert.equal(decision.owner, 'human');
   const option = (await p.tickets.list()).find(x => x.kind === 'option' && x.parentId === decision.id);
-  const refused = await call(handle, 'plantool_decision_decide', { decision: decision.key ?? decision.id, option: option.id, why: 'cheapest' });
+  const refused = await call(handle, 'plantool_decision_decide', { decision: decision.key ?? decision.id, option: present(option).id, why: 'cheapest' });
   assert.equal(refused.isError, true);
   assert.match(refused.text, /CONFLICT/);
-  assert.equal((await p.decisions.list({ all: true })).find(d => d.id === decision.id).status, 'open');
+  assert.equal(present((await p.decisions.list({ all: true })).find(d => d.id === decision.id)).status, 'open');
 
   const ask = await call(handle, 'plantool_decision_ask', { question: 'Which colour?', options: ['Blue', 'Green'], why: 'for the header' });
   assert.equal(ask.isError, false);
-  const own = (await p.decisions.list()).find(d => d.question === 'Which colour?');
+  const own = present((await p.decisions.list()).find(d => d.question === 'Which colour?'));
   assert.equal(own.owner, 'agent');
   const blue = (await p.tickets.list()).find(x => x.kind === 'option' && x.parentId === own.id);
-  assert.equal((await call(handle, 'plantool_decision_decide', { decision: own.id, option: blue.id, why: 'matches the logo' })).isError, false);
+  assert.equal((await call(handle, 'plantool_decision_decide', { decision: own.id, option: present(blue).id, why: 'matches the logo' })).isError, false);
 });
 
 test('the read tools answer, and an unknown topic or ticket is reported as a tool error', async t => {
@@ -102,7 +114,7 @@ test('create and update tickets, add comments and relations as the agent', async
   assert.equal(created.json().key, 'MCP-1');
   assert.equal(created.json().createdBy, 'codex');
   assert.equal((await call(handle, 'plantool_ticket_update', { ticket: 'MCP-1', accept: ['finds a ticket', 'ranks it'] })).isError, false);
-  assert.equal((await p.tickets.get('MCP-1')).acceptance.length, 2);
+  assert.equal(present((await p.tickets.get('MCP-1')).acceptance).length, 2);
   assert.equal((await call(handle, 'plantool_ticket_update', { ticket: 'MCP-1' })).isError, true);
   assert.equal((await call(handle, 'plantool_comment_add', { ticket: 'MCP-1', body: 'start with the index' })).isError, false);
   assert.equal((await p.comments.list((await p.tickets.get('MCP-1')).id))[0].author, 'codex');
@@ -115,18 +127,18 @@ test('MCP validates envelopes and arguments, rejects spoofed agent identity, and
   const p=await setup(t), handle=createMcpHandler(p,{agent:'agent'});
   const ticket=await p.tickets.create({title:'Protected'});
   for(const msg of [null,[],42,{jsonrpc:'1.0',id:1,method:'ping'},{jsonrpc:'2.0',id:{},method:'ping'}]){
-    assert.equal((await handle(msg)).error.code,-32600);
+    assert.equal(rpcError(await handle(msg)).code,-32600);
   }
-  assert.equal((await handle({jsonrpc:'2.0',id:1,method:'tools/call',params:null})).error.code,-32602);
+  assert.equal(rpcError(await handle({jsonrpc:'2.0',id:1,method:'tools/call',params:null})).code,-32602);
   for(const args of [null,[],{},{ticket:ticket.id,lease_minutes:-1},{ticket:ticket.id,lease_minutes:'60'},{ticket:ticket.id,agent:'imposter'}]){
     const res=await handle({jsonrpc:'2.0',id:5,method:'tools/call',params:{name:'plantool_claim',arguments:args}});
-    assert.equal(res.result.isError,true);
+    assert.equal(rpcResult<ToolReply>(res).isError,true);
   }
   const note={jsonrpc:'2.0',method:'tools/call',params:{name:'plantool_claim',arguments:{ticket:ticket.id}}};
   assert.equal(await handle(note),null);
   assert.equal((await p.tickets.get(ticket.id)).status,'todo');
   assert.equal((await call(handle,'plantool_claim',{ticket:ticket.id})).isError,false);
-  assert.equal((await p.tickets.get(ticket.id)).assignee.agent,'agent');
+  assert.equal(present((await p.tickets.get(ticket.id)).assignee).agent,'agent');
   const failed=await call(handle,'plantool_done',{ticket:ticket.id,note:42});
   assert.equal(failed.isError,true);
   assert.equal((await p.tickets.get(ticket.id)).status,'in_progress');
@@ -138,7 +150,7 @@ test('MCP stdio CLI keeps parsing after malformed JSON and emits only protocol l
   const input=['not json',JSON.stringify(null),JSON.stringify({jsonrpc:'2.0',id:1,method:'initialize'}),JSON.stringify({jsonrpc:'2.0',method:'notifications/initialized'}),JSON.stringify({jsonrpc:'2.0',id:2,method:'ping'})].join('\n')+'\n';
   const child=spawnSync(process.execPath,[cli,'mcp','--agent','stdio-test'],{cwd:p.root,env:{...process.env,PLANTOOL_NO_REGISTER:'1'},encoding:'utf8',input,timeout:10000});
   assert.equal(child.status,0,child.stderr);
-  const rows=child.stdout.trim().split('\n').map(JSON.parse);
+  const rows=child.stdout.trim().split('\n').map(line=>JSON.parse(line));
   assert.equal(rows.length,4);
   assert.equal(rows[0].error.code,-32700);assert.equal(rows[1].error.code,-32600);
   assert.equal(rows[2].id,1);assert.equal(rows[2].result.serverInfo.name,'plantool');
