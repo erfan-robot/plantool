@@ -14,7 +14,7 @@ import { browserFoundationScript } from '../src/browser-foundation.ts';
 import { browserDesignScript } from '../src/browser-design.ts';
 import { esc } from '../src/browser-projects.ts';
 import { statusLabel } from '../src/browser-workspace.ts';
-import { initProject,openProject } from '../src/index.js';
+import { initProject,openProject } from '../src/index.ts';
 import { serve } from '../src/server.ts';
 class Element {
  declare dataset: Record<string,string>;

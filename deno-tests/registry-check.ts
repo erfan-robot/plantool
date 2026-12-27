@@ -1,4 +1,4 @@
-import type { Project } from "../src/index.d.ts";
+import type { Project } from "../src/index.ts";
 import {
   addProjectPath,
   listProjects,

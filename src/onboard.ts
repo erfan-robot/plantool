@@ -29,7 +29,7 @@ You are working in a project that plans its work with Plan. Plan keeps the plan 
 ## How you reach Plan
 
 - CLI: this fork runs on Deno and Git without a Node.js installation or package downloads. Use \`deno task plan\` in the Plantool checkout, or the Deno-backed \`plantool\` wrapper from the README in another project. \`plantool --help\` lists commands; list commands accept \`--format json\`.
-- Programmatic API: import the typed \`openProject\` from \`src/project.ts\` in the cloned tool. Compatibility exports and public types are in \`src/index.js\` and \`src/index.d.ts\`.
+- Programmatic API: import the typed \`openProject\` from \`src/project.ts\` in the cloned tool. Canonical public types and exports are in \`src/index.ts\`.
 - MCP server: plantool mcp --agent NAME serves this project's plan over stdio with curated read and work tools. The agent identity is fixed at startup; MCP cannot decide a person-owned decision.
 - Local web view: \`plantool serve\` (or \`deno task serve\` in the tool checkout). Editing there changes the same data; GitHub Pages is read-only.
 - Deno setup and MCP launch command: \`plantool guide setup\` or MCP \`plantool_guide\` with topic \`setup\`.

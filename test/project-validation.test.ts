@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { initProject, openProject, uuidv7 } from '../src/index.js';
+import { initProject, openProject, uuidv7 } from '../src/index.ts';
 
 async function project(t:TestContext) {
   const temp=await fs.mkdtemp(path.join(os.tmpdir(),'plantool validation '));
@@ -38,7 +38,7 @@ test('validation collects malformed records without rewriting them or abandoning
   assert.equal(result.counts.tickets,2);
   assert.equal(await fs.readFile(fileOf(p,'tickets',a.id),'utf8'),'{ broken');
   assert.equal(result.errors.some(e=>e.includes('Missing parent')),false);
-  const cli=fileURLToPath(new URL('../bin/plantool.js',import.meta.url));
+  const cli=fileURLToPath(new URL('../bin/plantool.ts',import.meta.url));
   const run=spawnSync(process.execPath,[cli,'validate','--format','json'],{cwd:p.root,encoding:'utf8'});
   assert.equal(run.status,1,run.stderr);
   assert.deepEqual(JSON.parse(run.stdout).errors,result.errors);

@@ -7,9 +7,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { initProject, openProject, uuidv7 } from '../src/index.js';
+import { initProject, openProject, uuidv7 } from '../src/index.ts';
 
-const cli=fileURLToPath(new URL('../bin/plantool.js',import.meta.url));
+const cli=fileURLToPath(new URL('../bin/plantool.ts',import.meta.url));
 async function project(t:TestContext){
   const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-roadmap-deps-'));
   t.after(()=>fs.rm(cwd,{recursive:true,force:true}));

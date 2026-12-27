@@ -6,10 +6,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { initProject, openProject, RELATION_TYPES } from '../src/index.js';
-import { serve } from '../src/server.js';
+import { initProject, openProject, RELATION_TYPES } from '../src/index.ts';
+import { serve } from '../src/server.ts';
 
-const cli = fileURLToPath(new URL('../bin/plantool.js', import.meta.url));
+const cli = fileURLToPath(new URL('../bin/plantool.ts', import.meta.url));
 async function project(t:TestContext) {
   const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'plantool-graph-'));
   t.after(() => fs.rm(cwd, { recursive: true, force: true }));
@@ -164,7 +164,7 @@ test('CLI, project API and HTTP return the same data', async t => {
 
 test('graph validates envelopes and missing UUIDs, tolerates legacy cycles and dangling relations', async t => {
   const {p}=await project(t);
-  const {uuidv7}=await import('../src/index.js');
+  const {uuidv7}=await import('../src/index.ts');
   const {relationGraphFrom}=await import('../src/graph-projections.ts');
   for(const options of [null, [], 12, 'not options']) await assert.rejects(()=>p.relationGraph(malformed<Parameters<typeof p.relationGraph>[0]>(options)),{code:'VALIDATION'});
   await assert.rejects(()=>p.relationGraph({root:uuidv7()}),{code:'NOT_FOUND'});

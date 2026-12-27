@@ -4,7 +4,7 @@ import {
   type DesignApi,
   type DesignBase,
 } from "../src/design-api.ts";
-import type { CodePlan, Project, Ticket } from "../src/index.d.ts";
+import type { CodePlan, Project, Ticket } from "../src/index.ts";
 async function check(p: CodePlanHost, base: DesignBase, project: Project) {
   const api = codePlanApi(p);
   const ticket: Ticket = await api.add("PLAN-1", "implements", "Service", {

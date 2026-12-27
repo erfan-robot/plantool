@@ -2,7 +2,7 @@ import type {
   Project,
   TicketCreateInput,
   TicketPatch,
-} from "../src/index.d.ts";
+} from "../src/index.ts";
 
 const valid: TicketCreateInput = {
   title: "Work",

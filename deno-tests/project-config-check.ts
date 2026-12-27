@@ -6,7 +6,7 @@ import {
   ticketRef,
   validateProjectConfig,
 } from "../src/project-config.ts";
-import type { Project } from "../src/index.d.ts";
+import type { Project } from "../src/index.ts";
 async function contracts(project: Project) {
   const cfg: ProjectConfig = project.config;
   const id: string = cfg.projectId;

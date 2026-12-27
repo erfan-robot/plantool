@@ -8,7 +8,7 @@ import {
   qualifiedNames,
   resolveComponentFrom,
 } from "../src/design-model.ts";
-import type { CodePlanEntry, Component, Ticket } from "../src/index.d.ts";
+import type { CodePlanEntry, Component, Ticket } from "../src/index.ts";
 import type { WorkGraphDesign } from "../src/work-graph.ts";
 async function check(host: DesignHost, component: Component, ticket: Ticket) {
   const m = await designModelFrom(host);

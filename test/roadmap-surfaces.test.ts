@@ -6,10 +6,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { initProject, openProject } from '../src/index.js';
-import { serve } from '../src/server.js';
+import { initProject, openProject } from '../src/index.ts';
+import { serve } from '../src/server.ts';
 
-const cli = fileURLToPath(new URL('../bin/plantool.js', import.meta.url));
+const cli = fileURLToPath(new URL('../bin/plantool.ts', import.meta.url));
 async function fixture(t:TestContext) {
   const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'plantool-roadmap-surfaces-'));
   t.after(() => fs.rm(cwd, {recursive:true, force:true}));
@@ -77,7 +77,7 @@ test('roadmap HTTP routes preserve parity, project scoping, filters and stale-pa
 
 test('typed project projection adapters share canonical API exports and preserve live record identity', async t => {
   const {p,first,waiting}=await fixture(t);
-  const api=await import('../src/index.js');
+  const api=await import('../src/index.ts');
   const typed=await import('../src/project-projections.ts');
   for(const name of ['buildTree','timeline','validateProject','searchProject','searchPage','contextFor'] as const)assert.equal(api[name],typed[name],name);
   assert.deepEqual(await typed.buildTree(p),await p.tree());

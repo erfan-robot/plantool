@@ -33,7 +33,7 @@ Split E02 into independently verifiable leaves after E01 evidence:
 - E02d — isolate optional semantic/embedding/model adapters; demonstrate local keyword search and core functionality offline with no third-party packages installed.
 - E02e — audit the full import graph, migrate remaining first-party JavaScript and tests to TypeScript, verify browser JavaScript emission if needed, and document migration/rollback. The CLI, local UI, validation, planning and MCP must work from a clean checkout via Deno with Git present, no Node/pnpm/npm CLI, and no mandatory package downloads.
 
-The core runtime TypeScript migration is complete; compatibility JS launchers/reexports and legacy Node-compatible regression tests are kept deliberately. Verify the exact candidate on all three supported platforms before accepting the stable release. Only move the stable worker to the new version after the parity and release gates succeed. Until then keep existing pinned Plantool installations working.
+The runtime, test and benchmark TypeScript migration is complete. Former JavaScript compatibility launchers/reexports have been removed; Deno-provided standard-library compatibility APIs remain where tested. Verify the exact candidate on all three supported platforms before accepting the stable release. Only move the stable worker to the new version after the parity and release gates succeed. Until then keep existing pinned Plantool installations working.
 
 Prioritize a working vertical slice over infrastructure breadth. E03 and E05 can progress alongside migration. E09 is optional for the first runner. Do not introduce distributed infrastructure until single-worker execution is reliable.
 

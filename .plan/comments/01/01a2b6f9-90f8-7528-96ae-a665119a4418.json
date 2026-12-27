@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b6f9-90f8-7528-96ae-a665119a4418",
+  "ticketId": "01a2b6cc-6dd4-78e1-81f3-61b360bcc04a",
+  "body": "Candidate: all tracked JS/MJS/CJS entrypoints removed; canonical TypeScript API/CLI, no package downloads, actual installed global Deno launcher verified in isolated path with spaces. CI guard prevents tracked JS; strict check and quick selection each pass all 306 core tests plus 4 Pages tests in full, one real-model opt-in intentionally ignored. Fresh install CLI/MCP/HTTP/UI and Pages build pass locally. Third acceptance remains open pending exact main Linux/macOS/Windows release matrix and Pages.",
+  "author": "Dot",
+  "createdAt": "2026-12-27T10:08:58.616Z"
+}

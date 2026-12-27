@@ -9,7 +9,7 @@ import { parse } from '../src/cli-arguments.ts';
 import { customFlags, fieldFlags, resolveLinks } from '../src/cli-metadata.ts';
 import { gitFiles, parseGitStatus } from '../src/git-changed-files.ts';
 import { fieldsFor } from '../src/fields.ts';
-const bin=fileURLToPath(new URL('../bin/plantool.js',import.meta.url));
+const bin=fileURLToPath(new URL('../bin/plantool.ts',import.meta.url));
 const options=(...args:string[])=>parse(args).opts;
 function cli(cwd:string,...args:string[]){
   return spawnSync(process.execPath,['run','--no-config','--no-lock','--no-npm','--no-remote','--allow-read','--allow-write','--allow-env','--allow-sys','--allow-run=git',bin,...args],{cwd,encoding:'utf8',env:{...process.env,PLANTOOL_NO_REGISTER:'1',PLANTOOL_SIMILAR:'off'}});

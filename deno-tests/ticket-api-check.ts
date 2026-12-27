@@ -3,7 +3,7 @@ import type {
   TicketApi,
   TicketReadiness,
   TicketVersion,
-} from "../src/index.d.ts";
+} from "../src/index.ts";
 import { ticketApi, type TicketApiHooks } from "../src/ticket-api.ts";
 import type { ProjectState } from "../src/project-config.ts";
 

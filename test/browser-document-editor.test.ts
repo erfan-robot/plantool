@@ -16,7 +16,7 @@ import { browserDocumentDecoders } from '../src/browser-documents.ts';
 import { renderMarkdown } from '../src/markdown.ts';
 import { esc } from '../src/browser-projects.ts';
 import { statusLabel } from '../src/browser-workspace.ts';
-import { initProject,openProject } from '../src/index.js';
+import { initProject,openProject } from '../src/index.ts';
 import { serve } from '../src/server.ts';
 class Element {
  declare dataset: Record<string,string>;

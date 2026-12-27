@@ -44,7 +44,7 @@ test('arbitrary option names do not inherit Object.prototype or alter it',()=>{
 test('actual Deno CLI preserves list metadata, aliases, boolean flags and usage errors',async t=>{
   const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'cli arguments '));
   t.after(()=>fs.rm(cwd,{recursive:true,force:true}));
-  const bin=fileURLToPath(new URL('../bin/plantool.js',import.meta.url));
+  const bin=fileURLToPath(new URL('../bin/plantool.ts',import.meta.url));
   const run=(...args:string[])=>spawnSync(process.execPath,['run','--no-config','--no-lock','--no-npm','--no-remote','--allow-read','--allow-write','--allow-env','--allow-sys','--allow-run=git',bin,...args],{cwd,encoding:'utf8',env:{...process.env,PLANTOOL_NO_REGISTER:'1',PLANTOOL_SIMILAR:'off'}});
   const ok=(...args:string[])=>{const r=run(...args);assert.equal(r.status,0,r.stderr);return r;};
   ok('init','--name','Arguments','--key','ARG');

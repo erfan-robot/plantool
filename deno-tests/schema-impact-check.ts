@@ -5,7 +5,7 @@ import {
   type SchemaImpact,
   summarise,
 } from "../src/schema-impact.ts";
-import type { Schema, Ticket } from "../src/index.d.ts";
+import type { Schema, Ticket } from "../src/index.ts";
 function check(tickets: readonly Ticket[], before: Schema, after: Schema) {
   const changes: SchemaChange[] = diffSchemas(before, after, {
     side: "output",

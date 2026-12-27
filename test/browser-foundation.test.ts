@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { renderAppHtml, parseAppRoute, appPath } from '../src/ui.ts';
 import { browserFoundationScript } from '../src/browser-foundation.ts';
-import { initProject, openProject } from '../src/index.js';
+import { initProject, openProject } from '../src/index.ts';
 import { serve } from '../src/server.ts';
 
 function emittedBrowser(){

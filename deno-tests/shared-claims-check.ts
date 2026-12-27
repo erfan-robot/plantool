@@ -5,7 +5,7 @@ import {
   sharedClaim,
   sharedRelease,
 } from "../src/shared-claims.ts";
-import type { Assignee } from "../src/index.d.ts";
+import type { Assignee } from "../src/index.ts";
 async function check(p: ClaimHost, id: string, a: Assignee) {
   const claimed: SharedClaim | null = await sharedClaim(p, id, a, {
     now: Date.now(),

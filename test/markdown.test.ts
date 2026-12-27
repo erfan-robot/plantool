@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { renderMarkdown, markdownPreview } from '../src/markdown.js';
+import { renderMarkdown, markdownPreview } from '../src/markdown.ts';
 
 const ID = '01a189ac-28ff-73c2-8a77-2320703d3924', MISSING = '01a189ac-28ff-73c2-8a77-000000000000';
 const resolve = (id: string) => id === ID ? { href: '/?document=' + id, label: 'UI goal', type: 'goal' } : null;

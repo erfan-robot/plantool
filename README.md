@@ -33,7 +33,22 @@ The Deno task deliberately prohibits package downloads and uses loopback-only ne
 deno run --no-config --no-lock --no-npm --no-remote --allow-read --allow-write --allow-env --allow-sys --allow-run=git --allow-net=127.0.0.1,localhost "/path/to/plantool/bin/plantool.ts" next
 ```
 
-Real model embeddings remain an optional integration and are not enabled by these dependency-free tasks. The canonical CLI entry and command groups are strict TypeScript; the old `bin/plantool.js` remains a Deno-backed compatibility launcher. The CLI, HTTP server, browser views and optional semantic ranking now use the strict TypeScript graph; release validation is ongoing. See [the evolution roadmap](docs/evolution/ROADMAP.md).
+Real model embeddings remain an optional integration and are not enabled by these dependency-free tasks. The canonical CLI entry is `bin/plantool.ts`; the public library entry is `src/index.ts`. All tracked runtime, test and benchmark code is TypeScript. Deno supplies the remaining `node:` standard-library compatibility imports without installing Node or npm packages. The CLI, HTTP server, browser views and optional semantic ranking now use the strict TypeScript graph; release validation is ongoing. See [the evolution roadmap](docs/evolution/ROADMAP.md).
+
+### Optional global Deno command
+
+Install from a local checkout of a verified commit; use an absolute path so the
+same command can be run from any project. No Node or npm installation is needed:
+
+```sh
+deno install --global --name plantool --no-config --no-lock --no-npm --no-remote --allow-read --allow-write --allow-env --allow-sys --allow-run=git --allow-net=127.0.0.1,localhost "/absolute/path/to/plantool/bin/plantool.ts"
+plantool --version
+```
+
+Deno prints the installation directory to add to PATH if needed. The command
+references the checked-out TypeScript source: updating that checkout updates
+the shared local CLI once. For CI, pin a tested Git revision per project instead
+of following a mutable branch, and update that pin deliberately.
 
 ### Pin, verify, upgrade and roll back
 

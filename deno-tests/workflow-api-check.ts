@@ -5,7 +5,7 @@ import type {
   Project,
   ReleaseOptions,
   Ticket,
-} from "../src/index.d.ts";
+} from "../src/index.ts";
 import {
   claimTicketFrom,
   finishTicketFrom,

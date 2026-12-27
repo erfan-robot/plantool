@@ -2,7 +2,7 @@ import type {
   CompletionBackfillResult,
   Project,
   TimelineItem,
-} from "../src/index.d.ts";
+} from "../src/index.ts";
 import {
   backfillCompletionFrom,
   type CompletionBackfillHost,

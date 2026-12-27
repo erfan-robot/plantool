@@ -9,7 +9,7 @@ import type {
   BlueprintDescription,
   BlueprintExpected,
   Project,
-} from "../src/index.d.ts";
+} from "../src/index.ts";
 
 const record: unknown = {
   kind: "bug",

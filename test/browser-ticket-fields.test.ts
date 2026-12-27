@@ -13,7 +13,7 @@ import { browserFoundationScript } from '../src/browser-foundation.ts';
 import { browserTicketFieldsScript } from '../src/browser-ticket-fields.ts';
 import { ticketDetailDecoders } from '../src/browser-ticket-detail.ts';
 import { esc } from '../src/browser-projects.ts';
-import { initProject,openProject } from '../src/index.js';
+import { initProject,openProject } from '../src/index.ts';
 import { serve } from '../src/server.ts';
 class Element {
  declare dataset: Record<string,string>;

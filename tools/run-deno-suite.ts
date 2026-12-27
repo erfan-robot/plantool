@@ -1,4 +1,4 @@
-// Run the unchanged Node-compatible tests through Deno, in an isolated
+// Run the checked TypeScript regression tests through Deno, in an isolated
 // Plantool home and without package downloads or external network access.
 // This prevents the suite from registering fixtures in the user's registry.
 // Full suite remains the default. The project-specific quick task selects
@@ -18,7 +18,6 @@ try {
     signal: controller.signal,
     args: [
       "test",
-      "--no-check",
       "--no-lock",
       "--no-npm",
       "--no-remote",

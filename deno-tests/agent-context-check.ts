@@ -2,7 +2,7 @@ import type {
   ContextOmissions,
   ContextPacket,
   Project,
-} from "../src/index.d.ts";
+} from "../src/index.ts";
 import { contextFrom, type ContextHost } from "../src/agent-context.ts";
 async function check(p: Project, host: ContextHost) {
   const packet: ContextPacket = await contextFrom(host, "PLAN-1", {

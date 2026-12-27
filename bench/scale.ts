@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
-import { initProject, openProject, uuidv7 } from '../src/index.js';
+import { initProject, openProject, uuidv7 } from '../src/index.ts';
 
 const total = Number(process.env.PLANTOOL_BENCH_RECORDS ?? 100_000);
 if (!Number.isSafeInteger(total) || total < 2) throw new Error('PLANTOOL_BENCH_RECORDS must be an integer >= 2');

@@ -12,7 +12,7 @@ import { renderAppHtml } from '../src/ui.ts';
 import { browserFoundationScript } from '../src/browser-foundation.ts';
 import { browserDecisionScript } from '../src/browser-decisions.ts';
 import { esc } from '../src/browser-projects.ts';
-import { initProject,openProject } from '../src/index.js';
+import { initProject,openProject } from '../src/index.ts';
 import { serve } from '../src/server.ts';
 class Element {
  declare dataset: Record<string,string>;

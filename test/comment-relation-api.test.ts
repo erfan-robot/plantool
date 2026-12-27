@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { initProject, openProject, uuidv7 } from '../src/index.js';
+import { initProject, openProject, uuidv7 } from '../src/index.ts';
 import { wouldBlockCycle, blockingCycleNodes } from '../src/comment-relation-api.ts';
 
 async function project(t:TestContext) {

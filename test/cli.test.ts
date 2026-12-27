@@ -11,7 +11,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),cli=path.join(root,'bin','plantool.js');
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),cli=path.join(root,'bin','plantool.ts');
 function run(cwd:string,...args:string[]){return spawnSync(process.execPath,[cli,...args],{cwd,encoding:'utf8'});}
 test('CLI init, create, tree, JSON and validation work from a path with spaces',async t=>{
   const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plan '));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));
@@ -25,7 +25,7 @@ test('CLI init, create, tree, JSON and validation work from a path with spaces',
 test('existing projects can add in_planning without changing existing tickets', async t => {
   const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'plantool status ')); t.after(() => fs.rm(cwd, { recursive: true, force: true }));
   const env = { ...process.env, PLANTOOL_NO_REGISTER: '1', PLANTOOL_SIMILAR: 'off' };
-  const cli = (...args:string[]) => spawnSync(process.execPath, [path.join(root, 'bin', 'plantool.js'), ...args], { cwd, env, encoding: 'utf8' });
+  const cli = (...args:string[]) => spawnSync(process.execPath, [path.join(root, 'bin', 'plantool.ts'), ...args], { cwd, env, encoding: 'utf8' });
   assert.equal(cli('init', '--name', 'Status test', '--key', 'STA').status, 0);
   const existing = cli('ticket', 'create', '--title', 'Existing'); assert.equal(existing.status, 0, existing.stderr);
   const configPath = path.join(cwd, '.plan', 'config.json');
@@ -40,7 +40,7 @@ test('existing projects can add in_planning without changing existing tickets', 
 
 test('ticket create points at possibly related tickets by title', async t => {
   const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'plantool related ')); t.after(() => fs.rm(cwd, { recursive: true, force: true }));
-  const bin = path.resolve('bin/plantool.js'); const env = { ...process.env, PLANTOOL_NO_REGISTER: '1' };
+  const bin = path.resolve('bin/plantool.ts'); const env = { ...process.env, PLANTOOL_NO_REGISTER: '1' };
   const cli = (...a:string[]) => spawnSync(process.execPath, [bin, ...a], { cwd, env, encoding: 'utf8' });
   assert.equal(cli('init', '--name', 'shop').status, 0);
   for (const flag of ['--version', '-v', 'version']) assert.match(cli(flag).stdout, /^@mmilad\/plantool \d+\.\d+\.\d+\n$/);
@@ -118,7 +118,7 @@ test('ticket create and update link tickets with --blocked-by, --blocks and --re
 test('context prints one stderr line for a cut packet and keeps stdout as JSON', async t => {
   const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'plantool cut ')); t.after(() => fs.rm(cwd, { recursive: true, force: true }));
   const env = { ...process.env, PLANTOOL_NO_REGISTER: '1' };
-  const cliBin = path.resolve('bin/plantool.js');
+  const cliBin = path.resolve('bin/plantool.ts');
   const cli = (...a:string[]) => spawnSync(process.execPath, [cliBin, ...a], { cwd, encoding: 'utf8', env });
   assert.equal(cli('init', '--name', 'Cut test').status, 0);
   const made = cli('ticket', 'create', '--title', 'Long', '--description', 'x'.repeat(5000));

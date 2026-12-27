@@ -6,9 +6,8 @@ import {
   renderPage,
   writePublicPage,
 } from "../tools/export-pages.ts";
-// @deno-types="../src/index.d.ts"
-import { initProject, openProject } from "../src/index.js";
-import type { Project } from "../src/index.d.ts";
+import { initProject, openProject } from "../src/index.ts";
+import type { Project } from "../src/index.ts";
 
 Deno.test("public roadmap exports validated hierarchy, readiness and references, never raw records", async () => {
   const cwd = await Deno.makeTempDir({ prefix: "plantool-pages-" });

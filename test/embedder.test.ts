@@ -2,12 +2,12 @@ import test, {type TestContext} from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { createEmbedderLoader,getEmbedder,DEFAULT_MODEL,KNOWN_MODELS } from '../src/embedder.ts';
-import * as legacy from '../src/embedder.js';
+import * as publicApi from '../src/index.ts';
 function env(t:TestContext,values:Record<string,string|undefined>){const prev:Record<string,string|undefined>={};for(const [k,v] of Object.entries(values)){prev[k]=process.env[k];if(v===undefined)delete process.env[k];else process.env[k]=v;}t.after(()=>{for(const [k,v] of Object.entries(prev)){if(v===undefined)delete process.env[k];else process.env[k]=v;}});}
 test('typed deterministic hash embedder never imports optional model provider',async t=>{
  env(t,{PLANTOOL_EMBEDDER:'hash'});
  let imports=0;const loader=createEmbedderLoader(async()=>{imports++;throw new Error('must not import');});
- const a=await loader(),b=await getEmbedder();assert.equal(legacy.getEmbedder,getEmbedder);assert.equal(a.id,'hash-trigram-64');assert.equal(a.dim,64);assert.deepEqual(await a.embed(['Hello','world']),await b.embed(['hello','world']));assert.equal(imports,0);
+ const a=await loader(),b=await getEmbedder();assert.equal(publicApi.getEmbedder,getEmbedder);assert.equal(a.id,'hash-trigram-64');assert.equal(a.dim,64);assert.deepEqual(await a.embed(['Hello','world']),await b.embed(['hello','world']));assert.equal(imports,0);
 });
 test('optional provider adapter preserves fingerprint and roles, batches and coalesces load',async t=>{
  env(t,{PLANTOOL_EMBEDDER:undefined,PLANTOOL_OFFLINE:'1',PLANTOOL_EMBED_MODEL:undefined,PLANTOOL_HOME:'/tmp/plantool-embedder-mock'});

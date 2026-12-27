@@ -7,8 +7,8 @@ import { request, type IncomingHttpHeaders, type OutgoingHttpHeaders } from 'nod
 import type {SemanticStatus} from '../src/semantic-api-types.ts';
 import {present,malformed} from './typed-fixtures.ts';
 interface HttpReply {status:number|undefined;body:string;headers:IncomingHttpHeaders;}
-import { initProject, PlanError } from '../src/index.js';
-import { serve } from '../src/server.js';
+import { initProject, PlanError } from '../src/index.ts';
+import { serve } from '../src/server.ts';
 
 function send(url:string,method:string,headers:OutgoingHttpHeaders={},body:string|Uint8Array=''):Promise<HttpReply> { return new Promise((resolve,reject)=>{const u=new URL(url);const req=request({hostname:u.hostname,port:u.port,path:u.pathname+u.search,method,headers},res=>{let d='';res.setEncoding('utf8');res.on('data',x=>d+=x);res.on('end',()=>resolve({status:res.statusCode,body:d,headers:res.headers}));});req.on('error',reject);req.end(body);}); }
 
@@ -34,13 +34,13 @@ test('ticket create API replays an uncertain request after server restart',async
   const restartedHeaders={...restartedHost,origin:app.url,'content-type':'application/json','x-plantool-csrf':restartedToken};
   const replay=await send(app.url+'/api/tickets','POST',restartedHeaders,JSON.stringify(payload));assert.equal(replay.status,201,replay.body);assert.equal(JSON.parse(replay.body).id,ticket.id);
   const mismatch=await send(app.url+'/api/tickets','POST',restartedHeaders,JSON.stringify({...payload,title:'Changed payload'}));assert.equal(mismatch.status,409,mismatch.body);
-  const p=await (await import('../src/index.js')).openProject({cwd});assert.equal((await p.tickets.list({limit:Infinity})).length,1);
+  const p=await (await import('../src/index.ts')).openProject({cwd});assert.equal((await p.tickets.list({limit:Infinity})).length,1);
   t.after(()=>new Promise(resolve=>app.server.close(resolve)));
 });
 
 test('document API lists metadata only and fetches one document by kind and id',async t=>{
   const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-ui-docs-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd});
-  const {openProject}=await import('../src/index.js');const p=await openProject({cwd});
+  const {openProject}=await import('../src/index.ts');const p=await openProject({cwd});
   const docs=[];for(let i=0;i<3;i++)docs.push(await p.documents.create('goals',{title:`Goal ${i}`,body:'x'.repeat(10000)}));
   const app=await serve({cwd,port:0});t.after(()=>new Promise(r=>app.server.close(r)));const host={host:new URL(app.url).host};
   const page=JSON.parse((await send(`${app.url}/api/documents?kind=goals&limit=2`,'GET',host)).body);
@@ -54,7 +54,7 @@ test('document API lists metadata only and fetches one document by kind and id',
 
 test('finishing a parent with open children over HTTP is a 409 conflict',async t=>{
   const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-ui-open-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd});
-  const {openProject}=await import('../src/index.js');const p=await openProject({cwd});const parent=await p.tickets.create({title:'Header'});await p.tickets.create({title:'Subnav',parentId:parent.id});
+  const {openProject}=await import('../src/index.ts');const p=await openProject({cwd});const parent=await p.tickets.create({title:'Header'});await p.tickets.create({title:'Subnav',parentId:parent.id});
   const app=await serve({cwd,port:0});t.after(()=>new Promise(r=>app.server.close(r)));const host=new URL(app.url).host;
   const page=await send(app.url,'GET',{host});const token=present(/"csrf":"([a-f0-9]+)"/.exec(page.body))[1];
   const r=await send(`${app.url}/api/tickets/${parent.id}`,'PATCH',{host,origin:app.url,'x-plantool-csrf':token,'content-type':'application/json'},JSON.stringify({status:'done'}));
@@ -63,7 +63,7 @@ test('finishing a parent with open children over HTTP is a 409 conflict',async t
 
 test('tree API returns lightweight paginated rows with child counts',async t=>{
   const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-ui-tree-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd});
-  const {openProject}=await import('../src/index.js');const p=await openProject({cwd});
+  const {openProject}=await import('../src/index.ts');const p=await openProject({cwd});
   const root=await p.tickets.create({title:'Root',description:'y'.repeat(5000),properties:{big:'z'.repeat(5000)}});for(let i=0;i<3;i++)await p.tickets.create({title:`Child ${i}`,parentId:root.id});
   const app=await serve({cwd,port:0});t.after(()=>new Promise(r=>app.server.close(r)));const host={host:new URL(app.url).host};
   const page=JSON.parse((await send(`${app.url}/api/tree?limit=2`,'GET',host)).body);
@@ -74,7 +74,7 @@ test('tree API returns lightweight paginated rows with child counts',async t=>{
 
 test('search API pages results and rejects stale snapshots with 409',async t=>{
   const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-ui-search-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd});
-  const {openProject}=await import('../src/index.js');const p=await openProject({cwd});for(let i=0;i<25;i++)await p.tickets.create({title:`Task ${String(i).padStart(2,'0')}`});
+  const {openProject}=await import('../src/index.ts');const p=await openProject({cwd});for(let i=0;i<25;i++)await p.tickets.create({title:`Task ${String(i).padStart(2,'0')}`});
   const app=await serve({cwd,port:0});t.after(()=>new Promise(r=>app.server.close(r)));const host={host:new URL(app.url).host};
   const a=JSON.parse((await send(`${app.url}/api/search?q=task`,'GET',host)).body);assert.equal(a.items.length,20);assert.equal(a.total,25);assert.equal(a.nextOffset,20);
   const b=JSON.parse((await send(`${app.url}/api/search?q=task&offset=20&snapshot=${a.snapshot}`,'GET',host)).body);assert.equal(b.items.length,5);assert.equal(b.nextOffset,null);
@@ -85,7 +85,7 @@ test('search API pages results and rejects stale snapshots with 409',async t=>{
 
 test('documents can be created and updated over HTTP with revision checks',async t=>{
   const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-ui-docedit-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd});
-  const {openProject}=await import('../src/index.js');const p=await openProject({cwd});const tk=await p.tickets.create({title:'T'});
+  const {openProject}=await import('../src/index.ts');const p=await openProject({cwd});const tk=await p.tickets.create({title:'T'});
   const app=await serve({cwd,port:0});t.after(()=>new Promise(r=>app.server.close(r)));const host=new URL(app.url).host;
   const token=present(/"csrf":"([a-f0-9]+)"/.exec((await send(app.url,'GET',{host})).body))[1];const w={host,origin:app.url,'x-plantool-csrf':token,'content-type':'application/json'};
   const created=await send(`${app.url}/api/documents/decisions`,'POST',w,JSON.stringify({title:'Use JSON',body:'Because',links:[tk.id]}));assert.equal(created.status,201);const d=JSON.parse(created.body);assert.ok(d.revision);
@@ -99,7 +99,7 @@ test('documents can be created and updated over HTTP with revision checks',async
 
 test('version endpoint changes per area when files change on disk',async t=>{
   const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-ui-version-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd});
-  const {openProject}=await import('../src/index.js');const p=await openProject({cwd});const tk=await p.tickets.create({title:'A'});
+  const {openProject}=await import('../src/index.ts');const p=await openProject({cwd});const tk=await p.tickets.create({title:'A'});
   const app=await serve({cwd,port:0});t.after(()=>new Promise(r=>app.server.close(r)));const host={host:new URL(app.url).host};
   const get=async()=>JSON.parse((await send(`${app.url}/api/version`,'GET',host)).body);
   const a=await get();await new Promise(r=>setTimeout(r,2100));await p.documents.create('goals',{title:'G'});const b=await get();
@@ -109,7 +109,7 @@ test('version endpoint changes per area when files change on disk',async t=>{
 
 test('plan and design endpoints expose readiness, code plans and check results',async t=>{
   const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-ui-design-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd});
-  const {openProject}=await import('../src/index.js');const p=await openProject({cwd});
+  const {openProject}=await import('../src/index.ts');const p=await openProject({cwd});
   await p.types.set('User',{email:'string'});await p.components.create({kind:'service',name:'UserService'});await p.components.create({kind:'method',name:'getUser',parentId:'UserService'});await p.contracts.set('getUser',{input:{userId:'string'},output:'User'});
   const prov=await p.tickets.create({title:'Build users'}),cons=await p.tickets.create({title:'Cart'});await p.codePlan.add(prov.id,'implements','UserService');await p.codePlan.add(cons.id,'consumes','getUser',{requires:['userId']});
   const app=await serve({cwd,port:0});t.after(()=>new Promise(r=>app.server.close(r)));const host={host:new URL(app.url).host};
@@ -121,7 +121,7 @@ test('plan and design endpoints expose readiness, code plans and check results',
 
 test('relations endpoint returns both directions with counterpart tickets',async t=>{
   const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-ui-rel-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd});
-  const {openProject}=await import('../src/index.js');const p=await openProject({cwd});const a=await p.tickets.create({title:'A'}),b=await p.tickets.create({title:'B'}),c=await p.tickets.create({title:'C'});
+  const {openProject}=await import('../src/index.ts');const p=await openProject({cwd});const a=await p.tickets.create({title:'A'}),b=await p.tickets.create({title:'B'}),c=await p.tickets.create({title:'C'});
   await p.relations.add(a.id,b.id,'blocks');await p.relations.add(b.id,c.id,'implements');
   const app=await serve({cwd,port:0});t.after(()=>new Promise(r=>app.server.close(r)));const host={host:new URL(app.url).host};
   const rels=JSON.parse((await send(`${app.url}/api/tickets/${b.id}/relations`,'GET',host)).body);
@@ -131,7 +131,7 @@ test('relations endpoint returns both directions with counterpart tickets',async
 
 test('comments API pages from the newest window and can centre on one comment',async t=>{
   const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-ui-comments-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd});
-  const {openProject}=await import('../src/index.js');const p=await openProject({cwd});const tk=await p.tickets.create({title:'T'});const ids:string[]=[];for(let i=0;i<45;i++){ids.push((await p.comments.add(tk.id,{body:`c${i}`})).id);await new Promise<void>(resolve=>{const after=Date.now();const next=()=>Date.now()>after?resolve():setTimeout(next,1);next();});}
+  const {openProject}=await import('../src/index.ts');const p=await openProject({cwd});const tk=await p.tickets.create({title:'T'});const ids:string[]=[];for(let i=0;i<45;i++){ids.push((await p.comments.add(tk.id,{body:`c${i}`})).id);await new Promise<void>(resolve=>{const after=Date.now();const next=()=>Date.now()>after?resolve():setTimeout(next,1);next();});}
   const app=await serve({cwd,port:0});t.after(()=>new Promise(r=>app.server.close(r)));const host={host:new URL(app.url).host};const get=async (q:string)=>JSON.parse((await send(`${app.url}/api/tickets/${tk.id}/comments${q}`,'GET',host)).body);
   const newest=await get('');assert.equal(newest.total,45);assert.equal(newest.offset,25);assert.deepEqual(newest.items.map((c:{body:string})=>c.body).slice(-1),['c44']);
   const first=await get('?offset=0&limit=10');assert.equal(first.items[0].body,'c0');assert.equal(first.items.length,10);
@@ -142,7 +142,7 @@ test('comments API pages from the newest window and can centre on one comment',a
 
 test('serve from any directory lists registered projects and scopes the API per project',async t=>{
   const home=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-home-'));const prev=process.env.PLANTOOL_HOME;process.env.PLANTOOL_HOME=home;t.after(async()=>{process.env.PLANTOOL_HOME=prev;await fs.rm(home,{recursive:true,force:true});});
-  const {openProject}=await import('../src/index.js');const {registerProject}=await import('../src/registry.js');
+  const {openProject}=await import('../src/index.ts');const {registerProject}=await import('../src/registry.ts');
   const mk=async (name:string)=>{const cwd=await fs.mkdtemp(path.join(os.tmpdir(),`plantool-multi-${name}-`));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd,name});return openProject({cwd});};
   const shop=await mk('Shop'),game=await mk('Game');await shop.tickets.create({title:'Cart'});await shop.tickets.create({title:'Checkout',status:'in_progress'});const level=await game.tickets.create({title:'Level 1'});
   await registerProject(shop);
@@ -199,7 +199,7 @@ test('blueprint and comment routes let a person change what is expected and leav
 
 test('HTTP context exposes the same bounded packet as project API',async t=>{
   const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-context-http-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd});
-  const {openProject}=await import('../src/index.js'), p=await openProject({cwd}), ticket=await p.tickets.create({title:'Context',description:'🚀'.repeat(10000)});
+  const {openProject}=await import('../src/index.ts'), p=await openProject({cwd}), ticket=await p.tickets.create({title:'Context',description:'🚀'.repeat(10000)});
   const app=await serve({cwd,port:0});t.after(()=>new Promise(r=>app.server.close(r)));
   const response=await send(`${app.url}/api/context/${ticket.id}`,'GET',{host:new URL(app.url).host});
   assert.equal(response.status,200);const packet=JSON.parse(response.body);
@@ -233,7 +233,7 @@ test('HTTP transport rejects malformed or oversized bodies and unsafe request ta
   const split=payload.indexOf(Buffer.from('🤖'))+1;
   const valid=await new Promise<{status:number|undefined;data:string}>((resolve,reject)=>{const req=request(endpoint,{method:'POST',headers:w},res=>{let data='';res.setEncoding('utf8');res.on('data',c=>data+=c);res.on('end',()=>resolve({status:res.statusCode,data}));});req.on('error',reject);req.write(payload.subarray(0,split));setTimeout(()=>req.end(payload.subarray(split)),20);});
   assert.equal(valid.status,201,valid.data);assert.equal(JSON.parse(valid.data).title,'Grüße 🤖');
-  const p=await (await import('../src/index.js')).openProject({cwd});assert.equal((await p.tickets.list({limit:Infinity})).length,1);
+  const p=await (await import('../src/index.ts')).openProject({cwd});assert.equal((await p.tickets.list({limit:Infinity})).length,1);
 });
 
 test('loopback transport rejects invalid and occupied ports, supports a free port',async t=>{
@@ -248,9 +248,9 @@ test('loopback transport rejects invalid and occupied ports, supports a free por
 test('unregistering the launch checkout preserves default API and nondefault removal evicts scoped requests',async t=>{
   const home=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-context-home-'));
   const prev=process.env.PLANTOOL_HOME;process.env.PLANTOOL_HOME=home;t.after(async()=>{if(prev===undefined)delete process.env.PLANTOOL_HOME;else process.env.PLANTOOL_HOME=prev;await fs.rm(home,{recursive:true,force:true});});
-  const mk=async (name:string)=>{const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-http-context-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd,name});return (await import('../src/index.js')).openProject({cwd});};
+  const mk=async (name:string)=>{const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-http-context-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd,name});return (await import('../src/index.ts')).openProject({cwd});};
   const a=await mk('Default'),b=await mk('Other');await a.tickets.create({title:'First'});await b.tickets.create({title:'Second'});
-  const {registerProject,entryId}=await import('../src/registry.js');await registerProject(a);await registerProject(b);
+  const {registerProject,entryId}=await import('../src/registry.ts');await registerProject(a);await registerProject(b);
   const app=await serve({cwd:a.root,port:0});t.after(()=>new Promise(r=>app.server.close(r)));
   const host=new URL(app.url).host;const token=present(/"csrf":"([a-f0-9]+)"/.exec((await send(app.url,'GET',{host})).body))[1];const w={host,origin:app.url,'x-plantool-csrf':token,'content-type':'application/json'};
   const aid=entryId(a.root),bid=entryId(b.root);
@@ -273,7 +273,7 @@ test('typed server contexts coalesce opens and stop pending semantic polls after
   const home=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-context-registry-'));
   const prev=process.env.PLANTOOL_HOME;process.env.PLANTOOL_HOME=home;t.after(async()=>{if(prev===undefined)delete process.env.PLANTOOL_HOME;else process.env.PLANTOOL_HOME=prev;await fs.rm(home,{recursive:true,force:true});});
   const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-context-project-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd});
-  const {openProject}=await import('../src/index.js');const {registerProject}=await import('../src/registry.js');const {ServerProjects}=await import('../src/server-context.ts');
+  const {openProject}=await import('../src/index.ts');const {registerProject}=await import('../src/registry.ts');const {ServerProjects}=await import('../src/server-context.ts');
   const p=await openProject({cwd});const entry=await registerProject(p);
   const registry=await ServerProjects.open(home,false);t.after(()=>registry.dispose());
   const contexts=await Promise.all(Array.from({length:8},()=>registry.contextFor(entry.id)));assert.ok(contexts.every(c=>c===contexts[0]));
@@ -289,7 +289,7 @@ test('typed server contexts coalesce opens and stop pending semantic polls after
 
 test('typed HTTP read dispatcher preserves canonical projection results and rejects invalid enums',async t=>{
   const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-http-read-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd});
-  const p=await (await import('../src/index.js')).openProject({cwd});const a=await p.tickets.create({title:'Foundation'}),b=await p.tickets.create({title:'Follow-up'});await p.relations.add(a.id,b.id,'blocks');
+  const p=await (await import('../src/index.ts')).openProject({cwd});const a=await p.tickets.create({title:'Foundation'}),b=await p.tickets.create({title:'Follow-up'});await p.relations.add(a.id,b.id,'blocks');
   const app=await serve({cwd,port:0});t.after(()=>new Promise(r=>app.server.close(r)));const host=new URL(app.url).host;
   const get=async (route:string)=>{const r=await send(app.url+route,'GET',{host});assert.equal(r.status,200,r.body);return JSON.parse(r.body);};
   const json=(x:unknown)=>JSON.parse(JSON.stringify(x));
@@ -307,7 +307,7 @@ test('typed HTTP read dispatcher preserves canonical projection results and reje
 
 test('typed HTTP search enrichment returns ticket ancestry and comment owner without record paths',async t=>{
   const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-http-enrichment-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd});
-  const p=await (await import('../src/index.js')).openProject({cwd});const a=await p.tickets.create({title:'Foundation'}),b=await p.tickets.create({title:'Needle ticket',parentId:a.id});await p.comments.add(b.id,{body:'Needle comment',author:'test'});
+  const p=await (await import('../src/index.ts')).openProject({cwd});const a=await p.tickets.create({title:'Foundation'}),b=await p.tickets.create({title:'Needle ticket',parentId:a.id});await p.comments.add(b.id,{body:'Needle comment',author:'test'});
   const app=await serve({cwd,port:0});t.after(()=>new Promise(r=>app.server.close(r)));const host=new URL(app.url).host;
   const r=await send(app.url+'/api/search?q=needle','GET',{host});assert.equal(r.status,200,r.body);const items=JSON.parse(r.body).items;
   const ticket=items.find((x:{type:string})=>x.type==='ticket'),comment=items.find((x:{type:string})=>x.type==='comment');assert.equal(ticket.id,b.id);assert.equal(ticket.parent.id,a.id);assert.equal(comment.ticket.id,b.id);
@@ -316,7 +316,7 @@ test('typed HTTP search enrichment returns ticket ancestry and comment owner wit
 
 test('typed HTTP record routes validate raw mutations and preserve optimistic ticket revisions',async t=>{
   const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-http-records-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd});
-  const p=await (await import('../src/index.js')).openProject({cwd});const seed=await p.tickets.create({title:'Foundation'}),other=await p.tickets.create({title:'Other'});
+  const p=await (await import('../src/index.ts')).openProject({cwd});const seed=await p.tickets.create({title:'Foundation'}),other=await p.tickets.create({title:'Other'});
   const app=await serve({cwd,port:0});t.after(()=>new Promise(r=>app.server.close(r)));const host=new URL(app.url).host;
   const token=present(/"csrf":"([a-f0-9]+)"/.exec((await send(app.url,'GET',{host})).body))[1];const w={host,origin:app.url,'x-plantool-csrf':token,'content-type':'application/json'};
   const write=(route:string,method:string,input:unknown)=>send(app.url+route,method,w,JSON.stringify(input));
@@ -336,7 +336,7 @@ test('typed HTTP record routes validate raw mutations and preserve optimistic ti
 
 test('typed HTTP decision inputs reject malformed values and preserve human-owner guards',async t=>{
   const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-http-decision-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd});
-  const p=await (await import('../src/index.js')).openProject({cwd});
+  const p=await (await import('../src/index.ts')).openProject({cwd});
   const app=await serve({cwd,port:0});t.after(()=>new Promise(r=>app.server.close(r)));const host=new URL(app.url).host;
   const token=present(/"csrf":"([a-f0-9]+)"/.exec((await send(app.url,'GET',{host})).body))[1];const w={host,origin:app.url,'x-plantool-csrf':token,'content-type':'application/json'};
   const write=(route:string,input:unknown)=>send(app.url+route,'POST',w,JSON.stringify(input));
@@ -360,7 +360,7 @@ test('typed HTTP decision inputs reject malformed values and preserve human-owne
 
 test('typed HTTP method routes reject unsafe option shapes and keep checklist dry-run read-only',async t=>{
   const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-http-method-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd});
-  const p=await (await import('../src/index.js')).openProject({cwd});const ticket=await p.tickets.create({title:'Product app',kind:'feature'});
+  const p=await (await import('../src/index.ts')).openProject({cwd});const ticket=await p.tickets.create({title:'Product app',kind:'feature'});
   const app=await serve({cwd,port:0});t.after(()=>new Promise(r=>app.server.close(r)));const host=new URL(app.url).host;
   const token=present(/"csrf":"([a-f0-9]+)"/.exec((await send(app.url,'GET',{host})).body))[1];const w={host,origin:app.url,'x-plantool-csrf':token,'content-type':'application/json'};
   const write=(route:string,method:string,input:unknown)=>send(app.url+route,method,w,JSON.stringify(input));
@@ -384,7 +384,7 @@ test('typed HTTP method routes reject unsafe option shapes and keep checklist dr
 test('canonical TS server and legacy JS entry are identical; design diagnostics resolve ticket keys and project scope',async t=>{
   const {serve:typedServe}=await import('../src/server.ts');assert.equal(typedServe,serve);
   const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool-typed-server-'));t.after(()=>fs.rm(cwd,{recursive:true,force:true}));await initProject({cwd,name:'Design'});
-  const p=await (await import('../src/index.js')).openProject({cwd});await p.types.set('User',{email:'string'});await p.components.create({kind:'service',name:'Service'});await p.components.create({kind:'method',name:'getUser',parentId:'Service'});await p.contracts.set('getUser',{input:{},output:'User'});
+  const p=await (await import('../src/index.ts')).openProject({cwd});await p.types.set('User',{email:'string'});await p.components.create({kind:'service',name:'Service'});await p.components.create({kind:'method',name:'getUser',parentId:'Service'});await p.contracts.set('getUser',{input:{},output:'User'});
   const a=await p.tickets.create({title:'Provider'}),b=await p.tickets.create({title:'Consumer'});await p.codePlan.add(a.id,'implements','Service');await p.codePlan.add(b.id,'consumes','getUser',{requires:['missing']});
   const app=await typedServe({cwd,port:0});t.after(()=>new Promise(r=>app.server.close(r)));const host=new URL(app.url).host;
   const get=async (route:string)=>{const r=await send(app.url+route,'GET',{host});assert.equal(r.status,200,r.body);return JSON.parse(r.body);};

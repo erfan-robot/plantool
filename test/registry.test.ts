@@ -6,10 +6,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { initProject, openProject } from '../src/index.js';
-import { registerProject, addProjectPath, removeProject, listProjects, pruneProjects, entryId } from '../src/registry.js';
+import { initProject, openProject } from '../src/index.ts';
+import { registerProject, addProjectPath, removeProject, listProjects, pruneProjects, entryId } from '../src/registry.ts';
 
-const cli = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'plantool.js');
+const cli = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'plantool.ts');
 async function home(t:TestContext) { const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'plantool-home-')); const prev = process.env.PLANTOOL_HOME; process.env.PLANTOOL_HOME = dir; t.after(async () => { process.env.PLANTOOL_HOME = prev; await fs.rm(dir, { recursive: true, force: true }); }); return dir; }
 async function proj(t:TestContext, name:string) { const cwd = await fs.mkdtemp(path.join(os.tmpdir(), `plantool reg ${name} `)); t.after(() => fs.rm(cwd, { recursive: true, force: true })); await initProject({ cwd, name }); return cwd; }
 

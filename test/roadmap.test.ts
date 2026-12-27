@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { initProject, openProject } from '../src/index.js';
+import { initProject, openProject } from '../src/index.ts';
 
 async function project(t:TestContext) {
   const cwd=await fs.mkdtemp(path.join(os.tmpdir(),'plantool roadmap '));

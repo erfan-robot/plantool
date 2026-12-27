@@ -1,4 +1,4 @@
-import type { NextOptions, NextTicket, Project } from "../src/index.d.ts";
+import type { NextOptions, NextTicket, Project } from "../src/index.ts";
 import { type NextHost, nextTicketsFrom } from "../src/next-ranking.ts";
 async function check(p: Project, host: NextHost) {
   const options: NextOptions = {

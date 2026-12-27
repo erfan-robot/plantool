@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import type {Project} from '../src/project-api-types.ts';
 import type {CheckResult,Schema} from '../src/planning-types.ts';
-import { initProject, openProject, normalizeSchema } from '../src/index.js';
+import { initProject, openProject, normalizeSchema } from '../src/index.ts';
 
 async function project(t:TestContext) { const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'plantool design ')); t.after(() => fs.rm(cwd, { recursive: true, force: true })); await initProject({ cwd, name: 'Shop' }); return openProject({ cwd }); }
 const codes = (r:CheckResult) => r.errors.map(e => e.code);
@@ -376,7 +376,7 @@ test('versioned schema APIs serialize same-type and same-contract changes betwee
 });
 test('schema record validation preserves legacy version defaults, rejects corrupt history and refuses duplicate names',async t=>{
   const p=await project(t);
-  const {uuidv7}=await import('../src/index.js');
+  const {uuidv7}=await import('../src/index.ts');
   const c=await p.components.create({kind:'function',name:'Read'});
   const original=await p.types.set('Legacy','string');
   const {version,history,impact,...raw}=original;
@@ -425,7 +425,7 @@ test('code-plan CLI preserves stage and needs flags and rejects options on the w
   const component=await p.components.create({kind:'function',name:'Service'});
   const ticket=await p.tickets.create({title:'CLI actor'});
   const {spawnSync}=await import('node:child_process');const {fileURLToPath}=await import('node:url');
-  const cli=fileURLToPath(new URL('../bin/plantool.js',import.meta.url));
+  const cli=fileURLToPath(new URL('../bin/plantool.ts',import.meta.url));
   const run=(...args:string[])=>spawnSync(process.execPath,[cli,...args],{cwd:p.root,env:{...process.env,PLANTOOL_NO_REGISTER:'1'},encoding:'utf8'});
   const key=present(p.ticketKey(ticket));
   const add=run('codeplan','add',key,'implements','Service','--stage','mock','--format','json');

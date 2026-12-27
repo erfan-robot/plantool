@@ -5,7 +5,7 @@ import type {
   RelationshipApi,
   RelationshipRecord,
   RelationType,
-} from "../src/index.d.ts";
+} from "../src/index.ts";
 import {
   commentApi,
   relationApi,

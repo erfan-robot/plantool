@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { initProject, openProject } from '../src/index.js';
+import { initProject, openProject } from '../src/index.ts';
 import { buildWorkGraph } from '../src/work-graph.ts';
 import { nextTicketsFrom, rankNext, type NextHost, type NextRankOptions, type NextOptions } from '../src/next-ranking.ts';
 
@@ -50,7 +50,7 @@ test('actual CLI and library Next accept parent key and preserve UUID scope',asy
   const byKey=await p.next({parentId:present(p.ticketKey(parent)),includeSharedClaims:false});
   assert.deepEqual(byKey.map(r=>r.id),[child.id]);
   assert.deepEqual(byKey,await p.next({parentId:parent.id,includeSharedClaims:false}));
-  const cli=fileURLToPath(new URL('../bin/plantool.js',import.meta.url));
+  const cli=fileURLToPath(new URL('../bin/plantool.ts',import.meta.url));
   const result=spawnSync(process.execPath,[cli,'next','--parent','NXT-1','--format','json'],{cwd,encoding:'utf8'});
   assert.equal(result.status,0,result.stderr);
   assert.deepEqual((JSON.parse(result.stdout) as NextTicket[]).map(r=>r.id),[child.id]);
