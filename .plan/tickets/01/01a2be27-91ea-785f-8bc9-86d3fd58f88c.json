@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2be27-91ea-785f-8bc9-86d3fd58f88c",
+  "number": 209,
+  "title": "Adopt pinned architecture generator and contextual source lookup",
+  "kind": "task",
+  "description": "Optional offline graph and context after setup; Pages shows scoped committed TypeScript architecture.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": null,
+  "why": "Reduce repeated source discovery without adding runtime dependencies.",
+  "acceptance": [
+    {
+      "text": "Pin generator and verify checkout",
+      "met": true
+    },
+    {
+      "text": "Verify graph CLI and context",
+      "met": true
+    },
+    {
+      "text": "Publish only metadata through existing Pages build",
+      "met": false
+    }
+  ],
+  "createdBy": "Dot",
+  "createdAt": "2026-12-28T19:36:34.026Z",
+  "updatedAt": "2026-12-28T19:37:07.665Z",
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2026-12-28T19:37:07.293Z",
+    "expiresAt": "2026-12-28T20:37:07.293Z"
+  }
+}

@@ -7,6 +7,8 @@ on:
       - '.plan/**'
       - 'src/**'
       - 'tools/export-pages.ts'
+      - 'tools/architecture-*.ts'
+      - 'architecture.config.json'
       - 'deno-tests/pages-check.ts'
       - 'deno.json'
       - '.github/workflows/pages.yml'
@@ -15,6 +17,8 @@ on:
       - '.plan/**'
       - 'src/**'
       - 'tools/export-pages.ts'
+      - 'tools/architecture-*.ts'
+      - 'architecture.config.json'
       - 'deno-tests/pages-check.ts'
       - 'deno.json'
       - '.github/workflows/pages.yml'
@@ -40,6 +44,9 @@ jobs:
           deno-version: v2.9.10
       - run: deno task pages:check
       - run: deno task pages:build
+      - run: deno task architecture:setup
+      - run: deno task architecture:generate
+      - run: deno task architecture:pages
       - name: Configure public Pages source (must already be enabled)
         if: github.repository == 'erfan-robot/plantool' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/configure-pages@v5
