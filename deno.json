@@ -10,6 +10,10 @@
     "check": "deno task typecheck && deno task test && deno task pages:check",
     "pages:build": "deno run --no-lock --no-npm --no-remote --allow-read --allow-write=dist --allow-env=GITHUB_SHA --allow-sys tools/export-pages.ts",
     "pages:check": "deno test --no-lock --no-npm --no-remote --allow-read --allow-write --allow-env --allow-sys deno-tests/pages-check.ts",
-    "typecheck:tests": "deno check --no-lock --no-npm --no-remote test/*.test.ts bench/*.ts"
+    "typecheck:tests": "deno check --no-lock --no-npm --no-remote test/*.test.ts bench/*.ts",
+    "architecture:setup": "deno run --no-lock --no-npm --no-remote --allow-read=.architecture-tool --allow-run=git,deno tools/architecture-launch.ts setup",
+    "architecture:generate": "deno run --no-lock --no-npm --no-remote --allow-read=.architecture-tool --allow-run=git,deno tools/architecture-launch.ts generate --out dist/architecture",
+    "architecture:context": "deno run --no-lock --no-npm --no-remote --allow-read=.architecture-tool --allow-run=git,deno tools/architecture-launch.ts context",
+    "architecture:pages": "deno run --no-lock --no-npm --no-remote --allow-read=dist/architecture,dist/plantool-pages --allow-write=dist/plantool-pages/architecture,dist/plantool-pages/index.html tools/architecture-pages.ts"
   }
 }

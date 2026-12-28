@@ -196,3 +196,21 @@ Milad's original published `@mmilad/plantool` npm package targets Node.js 22 or 
 ## Acknowledgements
 
 A heartfelt thank you to **[Milad](https://github.com/mmilad)** for creating [the original Plantool](https://github.com/mmilad/plantool) and for the excellent work behind it. The thoughtful Git-native approach is the foundation that makes this fork possible. We build on that work with gratitude and respect.
+
+### Optional deterministic architecture and ticket context
+
+```sh
+deno task architecture:setup
+deno task architecture:generate
+deno task architecture:context --seed src/next-ranking.ts --budget 64000
+```
+
+Open `dist/architecture/architecture.html`. The external architecture generator
+is pinned to `a254c1b9cbd0c9f173306898fb5d1524b11282bd`, checked before running, and installed locally
+without recursive submodules; its compiler is cached by Deno. Runtime and
+ordinary tests remain unchanged. Graphs are scoped to committed TypeScript
+sources; nonliteral calls, external APIs and import-map aliases can remain
+unresolved. Context includes actual source and must stay local. Generated
+artifacts are ignored; no private data is published by this local command.
+
+When the Pages integration is merged, the roadmap links to the current scoped graph. Only generated metadata and diagrams are published, not raw context packets.

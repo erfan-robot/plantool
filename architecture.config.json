@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "name": "Plantool",
+  "roots": [
+    {
+      "path": "src",
+      "mode": "module",
+      "module": "core"
+    },
+    {
+      "path": "bin",
+      "mode": "module",
+      "module": "cli"
+    },
+    {
+      "path": "tools",
+      "mode": "module",
+      "module": "tools"
+    },
+    {
+      "path": "test",
+      "mode": "module",
+      "module": "tests"
+    },
+    {
+      "path": "deno-tests",
+      "mode": "module",
+      "module": "deno-tests"
+    },
+    {
+      "path": "bench",
+      "mode": "module",
+      "module": "bench"
+    }
+  ],
+  "repositoryUrl": "https://github.com/erfan-robot/plantool"
+}

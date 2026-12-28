@@ -3,3 +3,6 @@ coverage/
 *.log
 Claude outputs/
 dist/plantool-pages/
+
+/.architecture-tool/
+/dist/architecture/
