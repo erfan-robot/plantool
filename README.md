@@ -1,9 +1,9 @@
 # Plan (`plantool`)
 
+[Roadmap](https://erfan-robot.github.io/plantool/) · [Live architecture](https://erfan-robot.github.io/plantool/architecture/architecture.html)
+
 Plan is a Git-native planning tool for projects and coding agents. It stores goals, tickets and their relationships in a `.plan/` folder in your repository, so project data can be reviewed and shared with Git.
 
-
-**[Open the live project roadmap →](https://erfan-robot.github.io/plantool/)**
 
 Follow the current tickets, priorities, blockers and shipped progress directly in your browser. The public dashboard is rebuilt automatically from the Git-tracked plan after changes to main. It is read-only; the CLI, MCP and local web UI are the editing interfaces.
 
