@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2be30-029d-71b3-93e3-283c031a0ca3",
+  "ticketId": "01a2be27-91ea-785f-8bc9-86d3fd58f88c",
+  "body": "Merged reviewed PR #83; live graph verified HTTP 200 on merge revision 46e2a5d, 224 files, 2445 symbols, 7201 resolved call sites. README and roadmap link the generated metadata.",
+  "author": "Dot",
+  "createdAt": "2026-12-28T19:45:47.165Z"
+}
