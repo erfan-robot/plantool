@@ -181,6 +181,38 @@ This fork's quick task uses Deno's native `--changed=origin/main` selection with
 the existing isolated test environment; the full task remains the required CI
 gate. Test selection cannot prove absence of regressions in unselected tests.
 
+### Bounded serial work batches (experimental)
+
+```sh
+plantool next batch --limit 12 --budget 24000 --format json
+plantool next batch --exclude MY-1,MY-2 --budget 12000 --format json
+```
+
+The existing `next` ranking and readiness rules remain authoritative.
+`next batch` preserves their order, groups consecutive ready tickets by
+shared ancestors, declared file/reference strings or code-plan components,
+and deduplicates identical planning records within each batch. These are
+**serial** work bundles, not an assurance of conflict-free parallel writes.
+The limit counts candidates after exclusions; `remainingReady` reports
+ready candidates beyond that bound. `--exclude` accepts external
+reservations by ticket ID or key (for example, open PRs); exclusions are
+explicit and never persisted. Unmatched exclusions are reported.
+
+The budget limits the UTF-8 bytes of each standalone pretty-printed JSON
+batch, not the complete result envelope or a model's token count. Oversized
+or already-truncated contexts are deferred rather than silently trimmed.
+The JSON result contains `batches`, `batchBytes`, `excluded`, `deferred` and
+the remaining candidate count. The library exports `nextBatch(project,
+options)`, `unpackBatch(packet)` and `batchBytes(packet)`; unpacking restores
+the same context records and acceptance criteria.
+
+This is read-only, not an atomic claim: refresh readiness and external PR
+reservations before taking work and use the normal `claim`/verification
+workflow. The ready queue is rechecked before returning. Blocked successors
+are never promoted speculatively. Language-specific code indexing,
+content-addressed source caches and optional model suggestions belong in
+independent adapters, not Plantool.
+
 ### Bounded agent context
 
 `plantool context PLAN-1 --budget 24000 --format json` returns the ticket and related planning records. The budget limits UTF-8 bytes of the pretty-printed JSON packet (not the transport envelope). The default is 24,000 bytes. Omission counters identify removed content; only the first 20 descendants are eligible. If essential metadata cannot fit even after trimming optional sections and text, the command returns a validation error with a suggested larger budget instead of returning oversized JSON. No tracked records are modified by context reads.

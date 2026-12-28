@@ -244,3 +244,6 @@ export { attachChecklistApi } from "./checklists.ts";
 export { FIELD_DEFS, validateFields } from "./fields.ts";
 export { getEmbedder } from "./embedder.ts";
 export { workGraph, nextTickets, claimTicket, releaseTicket, finishTicket, withLock, isFinished, readinessOf, PRIORITY_RANK } from "./workflow.ts";
+
+export { batchBytes, nextBatch, unpackBatch } from "./next-batch.ts";
+export type { BatchContextEntry, BatchItem, BatchPacket, NextBatchOptions, NextBatchResult } from "./next-batch.ts";

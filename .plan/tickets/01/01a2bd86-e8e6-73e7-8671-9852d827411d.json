@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2bd86-e8e6-73e7-8671-9852d827411d",
+  "number": 208,
+  "title": "Read-only next batch with bounded shared planning context",
+  "kind": "task",
+  "description": "Add an experimental next batch CLI and TypeScript library projection based on canonical next readiness. Preserve order and group by shared parent/files/code-plan components; explicit exclusions for external PR reservations; UTF-8 per-batch budget, lossless deduplication and visible deferred candidates. No claim/finish, no new dependencies, no model or technical source parsing.",
+  "status": "done",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": null,
+  "why": "Let agents process related ready tickets without duplicated planning context; keep technical language-specific indexing outside Plantool.",
+  "acceptance": [
+    {
+      "text": "Existing Next readiness and priority preserved",
+      "met": true
+    },
+    {
+      "text": "externally supplied exclusions do not mutate tickets",
+      "met": true
+    },
+    {
+      "text": "Shared planning records round-trip without loss and precise byte limits",
+      "met": true
+    },
+    {
+      "text": "Oversized/incomplete candidates explicitly deferred, no blocked successor promoted",
+      "met": true
+    },
+    {
+      "text": "Actual CLI and full Deno regressions pass",
+      "met": true
+    }
+  ],
+  "createdBy": "Dot",
+  "createdAt": "2026-12-28T16:41:04.998Z",
+  "updatedAt": "2026-12-28T16:45:02.481Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Read-only next batch CLI plus exported nextBatch/unpackBatch/batchBytes API. Canonical queue, explicit exclusions, serial affinity, lossless shared records, exact standalone UTF-8 budgets, deferred oversized/truncated candidates, recheck queue. Actual Ragdoll probe: four existing draft reservations excluded; preview 4 packets 25,319 bytes at 9k/12k versus 3 packets 22,717 at 24k. No GitHub dependency, no technical source cache in Plantool, no writes to Ragdoll.",
+    "verifiedBy": "312 local tests passed (308 regression + 4 Pages, 1 optional ignored), strict typecheck and fresh Deno-only global installation smoke. Actual CLI on RAG exact main. Draft branch, not deployed. Remote CI pending.",
+    "changedFiles": [
+      "README.md",
+      "bin/plantool.ts",
+      "docs/implementation-decisions.md",
+      "src/cli-ticket-workflow.ts",
+      "src/index.ts",
+      "src/next-batch.ts",
+      "test/next-batch.test.ts",
+      ".plan/tickets/01/01a2bd86-e8e6-73e7-8671-9852d827411d.json"
+    ]
+  },
+  "completedAt": "2026-12-28T16:45:02.481Z"
+}

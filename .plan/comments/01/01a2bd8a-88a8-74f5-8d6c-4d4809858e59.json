@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2bd8a-88a8-74f5-8d6c-4d4809858e59",
+  "ticketId": "01a2bd86-e8e6-73e7-8671-9852d827411d",
+  "body": "Read-only next batch CLI plus exported nextBatch/unpackBatch/batchBytes API. Canonical queue, explicit exclusions, serial affinity, lossless shared records, exact standalone UTF-8 budgets, deferred oversized/truncated candidates, recheck queue. Actual Ragdoll probe: four existing draft reservations excluded; preview 4 packets 25,319 bytes at 9k/12k versus 3 packets 22,717 at 24k. No GitHub dependency, no technical source cache in Plantool, no writes to Ragdoll.",
+  "author": "Dot",
+  "createdAt": "2026-12-28T16:45:02.504Z"
+}
