@@ -1,6 +1,6 @@
 # Plan (`plantool`)
 
-[Roadmap](https://erfan-robot.github.io/plantool/) · [Live architecture](https://erfan-robot.github.io/plantool/architecture/architecture.html)
+[Roadmap](https://erfan-robot.github.io/plantool/) · [Live architecture](https://erfan-robot.github.io/plantool/architecture/architecture.html) · [Code quality / Codequalität](https://erfan-robot.github.io/plantool/quality/quality.html)
 
 Plan is a Git-native planning tool for projects and coding agents. It stores goals, tickets and their relationships in a `.plan/` folder in your repository, so project data can be reviewed and shared with Git.
 
@@ -202,15 +202,16 @@ A heartfelt thank you to **[Milad](https://github.com/mmilad)** for creating [th
 ```sh
 deno task architecture:setup
 deno task architecture:generate
+deno task architecture:quality
 deno task architecture:context --seed src/next-ranking.ts --budget 64000
 ```
 
-Open `dist/architecture/architecture.html`. The external architecture generator
-is pinned to `a254c1b9cbd0c9f173306898fb5d1524b11282bd`, checked before running, and installed locally
+Open `dist/architecture/architecture.html` and `dist/quality/quality.html`. The external architecture generator
+is pinned to `c2f3d2acd130a4a7b414bc1bf42797747aac6d06`, checked before running, and installed locally
 without recursive submodules; its compiler is cached by Deno. Runtime and
 ordinary tests remain unchanged. Graphs are scoped to committed TypeScript
 sources; nonliteral calls, external APIs and import-map aliases can remain
 unresolved. Context includes actual source and must stay local. Generated
 artifacts are ignored; no private data is published by this local command.
 
-When the Pages integration is merged, the roadmap links to the current scoped graph. Only generated metadata and diagrams are published, not raw context packets.
+The public roadmap links to the current scoped architecture and advisory code quality report. Both reports use the same committed revision. Quality findings are review candidates, not errors or a score; they do not block tests or PRs. Coverage limitations are displayed. Only the allowlisted generated metadata and diagrams are published, not raw context packets or private verification commands. Existing local generator caches at another pin must be recreated explicitly.
