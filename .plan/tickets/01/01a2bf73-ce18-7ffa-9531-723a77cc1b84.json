@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2bf73-ce18-7ffa-9531-723a77cc1b84",
+  "number": 210,
+  "title": "Publish pinned architecture and advisory code quality reports",
+  "kind": "task",
+  "description": "Extend existing optional generator launcher and public Pages allowlist with a revision-matched code quality report. Keep runtime and ordinary tests unchanged, no source packets or private verification commands.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": null,
+  "acceptance": [
+    {
+      "text": "Pinned generator setup and both reports share Git revision",
+      "met": true
+    },
+    {
+      "text": "Public artifact contains only allowlisted sanitized metadata and working links",
+      "met": true
+    },
+    {
+      "text": "Full Deno check and Pages pipeline green",
+      "met": true
+    }
+  ],
+  "createdBy": "Dot",
+  "createdAt": "2026-12-29T01:39:27.384Z",
+  "updatedAt": "2026-12-29T01:43:32.536Z",
+  "why": "Expose architecture and advisory quality metadata from the same commit, without changing Plantool runtime or publishing source packets.",
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2026-12-29T01:39:58.703Z",
+    "expiresAt": "2026-12-29T02:39:58.703Z"
+  }
+}

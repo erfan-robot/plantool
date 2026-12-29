@@ -14,6 +14,7 @@
     "architecture:setup": "deno run --no-lock --no-npm --no-remote --allow-read=.architecture-tool --allow-run=git,deno tools/architecture-launch.ts setup",
     "architecture:generate": "deno run --no-lock --no-npm --no-remote --allow-read=.architecture-tool --allow-run=git,deno tools/architecture-launch.ts generate --out dist/architecture",
     "architecture:context": "deno run --no-lock --no-npm --no-remote --allow-read=.architecture-tool --allow-run=git,deno tools/architecture-launch.ts context",
-    "architecture:pages": "deno run --no-lock --no-npm --no-remote --allow-read=dist/architecture,dist/plantool-pages --allow-write=dist/plantool-pages/architecture,dist/plantool-pages/index.html tools/architecture-pages.ts"
+    "architecture:quality": "deno run --no-lock --no-npm --no-remote --allow-read=.architecture-tool --allow-run=git,deno tools/architecture-launch.ts quality --out dist/quality",
+    "architecture:pages": "deno run --no-lock --no-npm --no-remote --allow-read=dist/architecture,dist/quality,dist/plantool-pages --allow-write=dist/plantool-pages/architecture,dist/plantool-pages/quality,dist/plantool-pages/index.html tools/architecture-pages.ts"
   }
 }

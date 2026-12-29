@@ -8,6 +8,7 @@ import {
 } from "../tools/export-pages.ts";
 import { initProject, openProject } from "../src/index.ts";
 import type { Project } from "../src/index.ts";
+import { publishArchitectureReports } from "../tools/architecture-pages.ts";
 
 Deno.test("public roadmap exports validated hierarchy, readiness and references, never raw records", async () => {
   const cwd = await Deno.makeTempDir({ prefix: "plantool-pages-" });
@@ -386,5 +387,96 @@ Deno.test("public completion timeline follows canonical chronology, labels legac
     assert.equal(await Deno.readTextFile(cwd + "/site/index.html"), page);
   } finally {
     await Deno.remove(cwd, { recursive: true });
+  }
+});
+
+Deno.test("public architecture and quality reports use the same revision and explicit allowlists", async () => {
+  const temp = await Deno.makeTempDir({ prefix: "plantool-reports-" });
+  const a = temp + "/architecture",
+    q = temp + "/quality",
+    site = temp + "/site";
+  const sha = "a".repeat(40);
+  try {
+    await Promise.all([a, q, site].map((path) => Deno.mkdir(path)));
+    for (
+      const name of [
+        "architecture.html",
+        "architecture.svg",
+        "files.puml",
+        "modules.puml",
+      ]
+    ) {
+      await Deno.writeTextFile(a + "/" + name, "public");
+    }
+    await Deno.writeTextFile(
+      a + "/architecture.json",
+      JSON.stringify({ revision: sha }),
+    );
+    await Deno.writeTextFile(
+      q + "/quality.html",
+      '<a href="./quality.json">JSON</a>',
+    );
+    await Deno.writeTextFile(
+      q + "/quality.json",
+      JSON.stringify({ revision: sha }),
+    );
+    await Deno.writeTextFile(a + "/context.json", "PRIVATE_RAW_CONTEXT");
+    await Deno.writeTextFile(q + "/.quality-output.json", "PRIVATE_MARKER");
+    await Deno.writeTextFile(
+      site + "/index.html",
+      '<html><body><code data-revision="' + sha + '"></code></body></html>',
+    );
+    await Deno.writeTextFile(site + "/.nojekyll", "");
+
+    await publishArchitectureReports(a, q, site);
+    const files = async (path: string) => {
+      const result = [];
+      for await (const entry of Deno.readDir(path)) result.push(entry.name);
+      return result.sort();
+    };
+    assert.deepEqual(await files(site), [
+      ".nojekyll",
+      "architecture",
+      "index.html",
+      "quality",
+    ]);
+    assert.deepEqual(await files(site + "/architecture"), [
+      "architecture.html",
+      "architecture.json",
+      "architecture.svg",
+      "files.puml",
+      "modules.puml",
+    ]);
+    assert.deepEqual(await files(site + "/quality"), [
+      "quality.html",
+      "quality.json",
+    ]);
+    const html = await Deno.readTextFile(site + "/index.html");
+    assert.ok(html.includes('href="./architecture/architecture.html"'));
+    assert.ok(html.includes('href="./quality/quality.html"'));
+    await publishArchitectureReports(a, q, site);
+    assert.equal(await Deno.readTextFile(site + "/index.html"), html);
+    await Deno.writeTextFile(
+      q + "/quality.json",
+      JSON.stringify({ revision: "b".repeat(40) }),
+    );
+    await assert.rejects(
+      () => publishArchitectureReports(a, q, site),
+      /same Git revision/,
+    );
+    await Deno.writeTextFile(
+      q + "/quality.json",
+      JSON.stringify({ revision: sha }),
+    );
+    await Deno.writeTextFile(
+      site + "/quality/unapproved.txt",
+      "PRIVATE_RECORD",
+    );
+    await assert.rejects(
+      () => publishArchitectureReports(a, q, site),
+      /Unexpected file/,
+    );
+  } finally {
+    await Deno.remove(temp, { recursive: true });
   }
 });

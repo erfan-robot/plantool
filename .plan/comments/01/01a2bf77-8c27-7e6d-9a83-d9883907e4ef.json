@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2bf77-8c27-7e6d-9a83-d9883907e4ef",
+  "ticketId": "01a2bf73-ce18-7ffa-9531-723a77cc1b84",
+  "body": "Local verification against merged Generator c2f3d2acd130a4a7b414bc1bf42797747aac6d06 (tree c45d14aea64a730b4118cccc3d3eb9e8134b62aa), source revision f0e38c2462a8c9062d4c99c2faa29609c080685a: full Deno gate 306 tests passed, 1 existing ignored, 5 Pages tests passed, no failures; install smoke and exact Pages commands passed. Architecture and quality report same commit; 224 files, 4247 functions, 181 advisory lint hints, 273 complexity/size hints, 0 structure hints. Nine allowlisted public files, no checked private verification strings or raw context. Default context 63851 bytes. Ticket remains in progress pending hosted CI and live deployment.",
+  "author": "Dot",
+  "createdAt": "2026-12-29T01:43:32.648Z"
+}

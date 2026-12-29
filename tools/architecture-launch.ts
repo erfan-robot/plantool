@@ -1,6 +1,6 @@
 // Optional local architecture analysis, independent of the project's runtime.
 // A pinned, nonrecursive checkout avoids a recursive Plantool submodule chain.
-const PIN = "a254c1b9cbd0c9f173306898fb5d1524b11282bd";
+const PIN = "c2f3d2acd130a4a7b414bc1bf42797747aac6d06";
 const URL = "https://github.com/erfan-robot/der_architektur_generator.git";
 const cache = ".architecture-tool";
 const run = async (command: string, args: string[], capture = false) => {
@@ -73,12 +73,13 @@ try {
         ...flags,
         ...(args.includes("--cached-only") ? ["--cached-only"] : []),
         cache + "/bin/semantic.ts",
+        cache + "/bin/quality.ts",
       ]);
     }
   } else {
     await verify();
-    if (!["generate", "context", "check"].includes(action)) {
-      throw Error("Expected setup, generate, context, or check");
+    if (!["generate", "context", "check", "quality"].includes(action)) {
+      throw Error("Expected setup, generate, context, check, or quality");
     }
     if ("typescript" === "typescript") {
       await run("deno", [
@@ -88,9 +89,10 @@ try {
         "--allow-env=TSC_*,NODE_INSPECTOR_IPC,VSCODE_INSPECTOR_OPTIONS,NODE_ENV",
         "--allow-read",
         "--allow-write",
-        "--allow-run=git",
-        cache + "/bin/semantic.ts",
-        action,
+        action === "quality" ? "--allow-run=git,deno" : "--allow-run=git",
+        ...(action === "quality"
+          ? [cache + "/bin/quality.ts", "--language", "typescript"]
+          : [cache + "/bin/semantic.ts", action]),
         "--project",
         ".",
         "--config",
