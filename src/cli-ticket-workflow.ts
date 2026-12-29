@@ -15,6 +15,7 @@ import {
 import { createCliOutput, ticketText } from "./cli-output.ts";
 import { gitFiles } from "./git-changed-files.ts";
 import { PlanError, ValidationError } from "./errors.ts";
+import { nextBatch } from "./next-batch.ts";
 import {
   type Priority,
   type Ticket,
@@ -309,6 +310,27 @@ export async function workflowCommand(
   if (!["next", "claim", "release", "done"].includes(command)) return false;
   const { opts, positional } = parse(args);
   if (command === "next") {
+    if (positional[0] === "batch") {
+      if (positional.length !== 1) throw new ValidationError("Usage: plantool next batch [--limit N] [--budget BYTES] [--parent ID] [--exclude IDS]");
+      const result = await nextBatch(project, {
+        limit: numeric(opts, "limit", 5),
+        budget: numeric(opts, "budget", 24000),
+        parentId: scalar(opts, "parent"),
+        exclude: labels(opts.exclude),
+      });
+      if (opts.format === "json") out(result, "json");
+      else {
+        for (const [i, batch] of result.batches.entries()) {
+          console.log(`Batch ${i+1} (${result.batchBytes[i]}/${result.budget} bytes, serial): ${batch.items.map(x => x.row.key ?? x.row.id).join(", ")}`);
+        }
+        if (!result.batches.length) console.log("No batches available.");
+        for (const {row,reason} of result.deferred) console.log(`Deferred ${row.key ?? row.id}: ${reason}`);
+        if (result.excluded.length) console.log(`Excluded: ${result.excluded.map(x=>x.key ?? x.id).join(", ")}`);
+        if (result.unmatchedExclusions.length) console.log(`Unmatched exclusions: ${result.unmatchedExclusions.join(", ")}`);
+        if (result.remainingReady) console.log(`${result.remainingReady} ready beyond candidate limit`);
+      }
+      return true;
+    }
     const rows = await project.next({
       limit: numeric(opts, "limit", 5),
       parentId: scalar(opts, "parent"),

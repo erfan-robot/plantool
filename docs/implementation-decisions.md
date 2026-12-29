@@ -315,3 +315,28 @@ The renamed 0.1.0 release candidate passed `npm run check` locally (119 passed, 
 ## Shared worktree claim paths (implemented 2026-11-24)
 
 Git can expose one common directory through multiple filesystem paths, notably `/var/...` and `/private/var/...` on macOS. Hashing the unresolved paths created separate machine-local claim registries for linked worktrees, so one checkout could offer a ticket claimed from another. Resolve the common Git directory with `realpath` before deriving its registry key; fall back to the normalized path if resolution fails. The existing worktree integration test covers shared claims and conflicting claims. CI for the preceding UI-navigation commit failed this test on macOS and Windows, so the fix still needs a fresh cross-platform Actions run after it is pushed.
+
+## 2026-12-28: Bounded serial work batches (PLAN-208)
+
+The read-only batch projection reuses the existing ready queue and context
+API; no duplicate source-of-truth, GitHub-specific service, model or language
+compiler is introduced into Plantool. A common ancestor/file/contract
+component is an affinity signal only. An explicit caller-provided exclusion
+protects against external duplicate work but never silently updates project
+state. Budgeting is per serialized packet, and essential/truncated contexts
+are deferred rather than shortened to fit. The normal claim/finish and full
+verification workflow remains authoritative; a batch is not an atomic
+reservation or a promise of parallel safety.
+
+Real regression probe on Ragdoll main `3609e3ea0b12e66d87125f9cb24153f75f01b2cf`:
+four ready entries (RAG-86/14/63/66). Explicitly excluding the corresponding
+four independently verified open PR reservations returned zero batches,
+without changing the Ragdoll checkout. Without exclusions (preview only),
+9,000 and 12,000 bytes produce four standalone packets totaling 25,319
+UTF-8 bytes; 24,000 bytes groups RAG-86 and RAG-14 in a 13,328-byte packet,
+then RAG-63 and RAG-66 separately, totaling 22,717 bytes (10.28% smaller
+with the same planning information). Single-process command wall times
+were about 0.27–0.31 seconds. This is just planning packet size and local
+lookup, not evidence of end-to-end labor or token savings. The separate
+Factory experiment includes technical source pointers and is not required
+by Plantool.

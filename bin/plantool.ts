@@ -74,6 +74,7 @@ Usage:
 
 Agent workflow (agent name defaults to $PLANTOOL_AGENT):
   plantool next [--limit N] [--parent ID] [--format json]
+  plantool next batch [--limit N] [--budget BYTES] [--parent ID] [--exclude KEYS] [--format json]
   plantool claim ID [--agent NAME] [--lease MINUTES] [--force]
   plantool release ID [--agent NAME] [--force]
   plantool done ID [--note TEXT] [--agent NAME] [--force]
