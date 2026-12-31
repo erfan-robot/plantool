@@ -57,6 +57,8 @@ export interface InitProjectOptions {
 export interface OpenProjectOptions {
   cwd?: string;
   cache?: boolean;
+  /** Explicit selected root; never search ancestors. */
+  exactRoot?: boolean;
 }
 export interface ProjectState extends RecordStorageHost {
   root: string;
@@ -224,9 +226,10 @@ export async function initProject(
   return config;
 }
 export async function loadProjectState(
-  { cwd = process.cwd(), cache = false }: OpenProjectOptions = {},
+  { cwd = process.cwd(), cache = false, exactRoot = false }:
+    OpenProjectOptions = {},
 ): Promise<ProjectState> {
-  const root = await findProject(cwd);
+  const root = exactRoot ? path.resolve(cwd) : await findProject(cwd);
   if (!root) {
     throw new NotFoundError(`No .plan project found from ${path.resolve(cwd)}`);
   }
