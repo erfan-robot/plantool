@@ -1,4 +1,4 @@
-#!/usr/bin/env -S deno run --no-config --no-lock --no-npm --no-remote --allow-read --allow-write --allow-env --allow-sys --allow-run=git --allow-net=127.0.0.1,localhost
+#!/usr/bin/env -S deno run --no-config --no-lock --no-npm --no-remote --no-prompt -R -W --allow-env=PLANTOOL_*,HOME,USERPROFILE,HOMEDRIVE,HOMEPATH,TMPDIR,TEMP,TMP --allow-sys=homedir,uid,gid --allow-run=git --allow-net=127.0.0.1,localhost
 import { initProject } from "../src/project-config.ts";
 import { openProject } from "../src/project.ts";
 import { PlanError } from "../src/errors.ts";
@@ -32,6 +32,12 @@ import { decisionsCommand } from "../src/cli-decisions.ts";
 import { methodsCommand } from "../src/cli-methods.ts";
 import { serve } from "../src/server.ts";
 import { guide, GUIDE_TOPICS } from "../src/guide.ts";
+import {
+  localMode,
+  localScope,
+  validateLocalCommand,
+  validateLocalPermissions,
+} from "../src/cli-permissions.ts";
 
 const usage = `plantool — Git-native planning and issue tracking
 
@@ -39,6 +45,9 @@ New here (agent or person)? Run: plantool agent onboard
 plantool --version (or -v) prints the installed version.
 
 Usage:
+  plantool --local-scope                 print selected checkout permission paths (see docs/PERMISSIONS.md)
+  plantool --local-read COMMAND          local read-only command subset with scoped flags
+  plantool --local-edit COMMAND          local record edit subset with scoped flags
   plantool init [--name NAME] [--key KEY]
   plantool projects [list|add PATH|remove ID|KEY|PATH|prune] [--format json]
   plantool keys init [--key KEY]        set the project key and number existing tickets
@@ -154,9 +163,9 @@ Schemas: full JSON Schema subset or shorthand, e.g. '{"userId":"string","nick":"
   plantool serve [--port N] [--open]   all registered projects, from any directory (default: 127.0.0.1:4000)
   plantool mcp --agent NAME            MCP server over stdio for this project: next, claim, done and notes as the named agent
 
-All commands operate on the nearest project-local .plan/ directory. Ticket IDs can be given as UUIDs or keys such as PM-42.`;
+Trusted commands operate on the nearest project-local .plan/ directory; local roles require the exact checkout root. Ticket IDs can be given as UUIDs or keys such as PM-42.`;
 
-async function main(argv: readonly string[]): Promise<void> {
+async function main(argv: readonly string[], local = false): Promise<void> {
   let out = createCliOutput();
   if (
     argv[0] === "--version" || argv[0] === "-v" || argv[0] === "-V" ||
@@ -179,7 +188,7 @@ async function main(argv: readonly string[]): Promise<void> {
       name: scalarOption(opts, "name"),
       key: scalarOption(opts, "key"),
     });
-    await autoRegister(await openProject());
+    if (!local) await autoRegister(await openProject());
     out(`Initialized ${c.name} (${c.key}) at .plan/`);
     return;
   }
@@ -282,9 +291,9 @@ async function main(argv: readonly string[]): Promise<void> {
     console.log(onboardText());
     return;
   }
-  const project = await openProject();
+  const project = await openProject({ exactRoot: local });
   out = createCliOutput(project.key);
-  await autoRegister(project);
+  if (!local) await autoRegister(project);
   if (command === "status" && sub === "list") {
     const { opts } = parse(rest);
     out(project.config.statuses, opts.format);
@@ -316,7 +325,9 @@ async function main(argv: readonly string[]): Promise<void> {
     );
     return;
   }
-  if (command === "ticket" && await ticketCommand(project, sub, rest, out)) {
+  if (
+    command === "ticket" && await ticketCommand(project, sub, rest, out, !local)
+  ) {
     return;
   }
   if (await roadmapCommand(project, command, sub, rest, out)) return;
@@ -361,7 +372,18 @@ async function main(argv: readonly string[]): Promise<void> {
 // Keep legacy exit-code and JSON error contracts for both launch paths.
 export async function runCli(argv: readonly string[]): Promise<void> {
   try {
-    await main(argv);
+    if (argv[0] === "--local-scope") {
+      if (argv.length !== 1) throw new Error("Usage: plantool --local-scope");
+      console.log(JSON.stringify(await localScope(), null, 2));
+      return;
+    }
+    const role = localMode(argv[0]);
+    if (role) {
+      const args = argv.slice(1);
+      validateLocalCommand(role, args);
+      await validateLocalPermissions(role);
+      await main(args, true);
+    } else await main(argv);
   } catch (error) {
     const obj = typeof error === "object" && error !== null ? error : {};
     console.error(JSON.stringify(

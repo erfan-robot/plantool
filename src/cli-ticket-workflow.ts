@@ -94,6 +94,7 @@ async function relatedHints(
   project: Host,
   t: Ticket,
   opts: CliOptions,
+  semanticHints = true,
 ): Promise<void> {
   if (opts.format === "json") return;
   const norm = (x: string) => x.toLocaleLowerCase().replace(/\s+/g, " ").trim();
@@ -121,7 +122,8 @@ async function relatedHints(
   ).slice(0, 3);
   const label = (x: Ticket) => project.ticketKey(x) ?? x.id;
   if (
-    Deno.env.get("PLANTOOL_SIMILAR") !== "off" && !related.some((r) => r.same)
+    semanticHints && Deno.env.get("PLANTOOL_SIMILAR") !== "off" &&
+    !related.some((r) => r.same)
   ) {
     const byMeaning = await relatedByEmbedding(project, t, others).catch(
       () => [],
@@ -165,6 +167,7 @@ export async function ticketCommand(
   sub: string | undefined,
   args: readonly string[],
   out: Output,
+  semanticHints = true,
 ): Promise<boolean> {
   if (
     sub === undefined ||
@@ -190,7 +193,7 @@ export async function ticketCommand(
       ...(props ? { properties: props } : {}),
     });
     await applyLinks(project, t.id, links, opts.format);
-    await relatedHints(project, t, opts);
+    await relatedHints(project, t, opts, semanticHints);
     out(t, opts.format, "ticket");
   } else if (sub === "list") {
     out(

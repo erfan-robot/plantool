@@ -27,10 +27,12 @@ deno task serve
 deno task check
 ```
 
+For agent inspection or explicitly selected project record edits, prefer the [scoped local roles](docs/PERMISSIONS.md). For example, `deno task plan:read ticket list` in this checkout performs read-only inspection without registry access. The ordinary task and global launcher remain trusted developer modes with broad filesystem access.
+
 The Deno task deliberately prohibits package downloads and uses loopback-only networking for the local server. Run the CLI from another project by invoking the checkout's `bin/plantool.ts` with equivalent Deno permissions:
 
 ```sh
-deno run --no-config --no-lock --no-npm --no-remote --allow-read --allow-write --allow-env --allow-sys --allow-run=git --allow-net=127.0.0.1,localhost "/path/to/plantool/bin/plantool.ts" next
+deno run --no-config --no-lock --no-npm --no-remote --no-prompt --allow-read --allow-write --allow-env=PLANTOOL_AGENT,PLANTOOL_HOME,PLANTOOL_NO_REGISTER,PLANTOOL_SHARED_CLAIMS,PLANTOOL_SIMILAR,PLANTOOL_EMBEDDER,PLANTOOL_EMBED_MODEL,PLANTOOL_OFFLINE,HOME,USERPROFILE,HOMEDRIVE,HOMEPATH,TMPDIR,TEMP,TMP --allow-sys=homedir,uid,gid --allow-run=git --allow-net=127.0.0.1,localhost "/path/to/plantool/bin/plantool.ts" next
 ```
 
 Real model embeddings remain an optional integration and are not enabled by these dependency-free tasks. The canonical CLI entry is `bin/plantool.ts`; the public library entry is `src/index.ts`. All tracked runtime, test and benchmark code is TypeScript. Deno supplies the remaining `node:` standard-library compatibility imports without installing Node or npm packages. The CLI, HTTP server, browser views and optional semantic ranking now use the strict TypeScript graph; release validation is ongoing. See [the evolution roadmap](docs/evolution/ROADMAP.md).
@@ -41,7 +43,7 @@ Install from a local checkout of a verified commit; use an absolute path so the
 same command can be run from any project. No Node or npm installation is needed:
 
 ```sh
-deno install --global --name plantool --no-config --no-lock --no-npm --no-remote --allow-read --allow-write --allow-env --allow-sys --allow-run=git --allow-net=127.0.0.1,localhost "/absolute/path/to/plantool/bin/plantool.ts"
+deno install --global --name plantool --no-config --no-lock --no-npm --no-remote --no-prompt --allow-read --allow-write --allow-env=PLANTOOL_AGENT,PLANTOOL_HOME,PLANTOOL_NO_REGISTER,PLANTOOL_SHARED_CLAIMS,PLANTOOL_SIMILAR,PLANTOOL_EMBEDDER,PLANTOOL_EMBED_MODEL,PLANTOOL_OFFLINE,HOME,USERPROFILE,HOMEDRIVE,HOMEPATH,TMPDIR,TEMP,TMP --allow-sys=homedir,uid,gid --allow-run=git --allow-net=127.0.0.1,localhost "/absolute/path/to/plantool/bin/plantool.ts"
 plantool --version
 ```
 
@@ -99,7 +101,7 @@ Open `dist/plantool-pages/index.html` in a browser. Public data is restricted to
 From your own project directory, initialize Plan once using the Deno entry point from your Plantool checkout (replace the path with its absolute location):
 
 ```sh
-deno run --no-config --no-lock --no-npm --no-remote --allow-read --allow-write --allow-env --allow-sys --allow-run=git --allow-net=127.0.0.1,localhost "/path/to/plantool/bin/plantool.ts" init --name "My project"
+deno run --no-config --no-lock --no-npm --no-remote --no-prompt --allow-read --allow-write --allow-env=PLANTOOL_AGENT,PLANTOOL_HOME,PLANTOOL_NO_REGISTER,PLANTOOL_SHARED_CLAIMS,PLANTOOL_SIMILAR,PLANTOOL_EMBEDDER,PLANTOOL_EMBED_MODEL,PLANTOOL_OFFLINE,HOME,USERPROFILE,HOMEDRIVE,HOMEPATH,TMPDIR,TEMP,TMP --allow-sys=homedir,uid,gid --allow-run=git --allow-net=127.0.0.1,localhost "/path/to/plantool/bin/plantool.ts" init --name "My project"
 ```
 
 For convenience, define a shell function once per session so that the examples below work verbatim. Replace the path with your checkout's absolute path.
@@ -108,7 +110,7 @@ PowerShell (Windows):
 
 ```powershell
 function plantool {
-  deno run --no-config --no-lock --no-npm --no-remote --allow-read --allow-write --allow-env --allow-sys --allow-run=git --allow-net=127.0.0.1,localhost "C:/path/to/plantool/bin/plantool.ts" @args
+  deno run --no-config --no-lock --no-npm --no-remote --no-prompt --allow-read --allow-write --allow-env=PLANTOOL_AGENT,PLANTOOL_HOME,PLANTOOL_NO_REGISTER,PLANTOOL_SHARED_CLAIMS,PLANTOOL_SIMILAR,PLANTOOL_EMBEDDER,PLANTOOL_EMBED_MODEL,PLANTOOL_OFFLINE,HOME,USERPROFILE,HOMEDRIVE,HOMEPATH,TMPDIR,TEMP,TMP --allow-sys=homedir,uid,gid --allow-run=git --allow-net=127.0.0.1,localhost "C:/path/to/plantool/bin/plantool.ts" @args
 }
 ```
 
@@ -116,7 +118,7 @@ Bash or Zsh (Linux/macOS):
 
 ```sh
 plantool() {
-  deno run --no-config --no-lock --no-npm --no-remote --allow-read --allow-write --allow-env --allow-sys --allow-run=git --allow-net=127.0.0.1,localhost "/path/to/plantool/bin/plantool.ts" "$@"
+  deno run --no-config --no-lock --no-npm --no-remote --no-prompt --allow-read --allow-write --allow-env=PLANTOOL_AGENT,PLANTOOL_HOME,PLANTOOL_NO_REGISTER,PLANTOOL_SHARED_CLAIMS,PLANTOOL_SIMILAR,PLANTOOL_EMBEDDER,PLANTOOL_EMBED_MODEL,PLANTOOL_OFFLINE,HOME,USERPROFILE,HOMEDRIVE,HOMEPATH,TMPDIR,TEMP,TMP --allow-sys=homedir,uid,gid --allow-run=git --allow-net=127.0.0.1,localhost "/path/to/plantool/bin/plantool.ts" "$@"
 }
 ```
 
